@@ -85,6 +85,19 @@ These are hypotheses drawn from the public websites reviewed on 2026-12-19, to b
 - Brand logos of car makers as implied clients.
 - AI-search promises (ChatGPT/Gemini ranking).
 
+## 5. Off-page opportunities (Phase 9, 2026-12-19)
+
+Listed only; **nothing submitted, joined or sent**. Each needs owner approval. No paid links, link exchanges or mass directory submissions.
+
+| Opportunity                                    | Source                                                   | Fit and notes                                                                                                                                                  |
+| ---------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Instagram profile consistency                  | https://www.instagram.com/operantscale/                  | Same name, one-line description and link as the site (main referral source today)                                                                              |
+| LinkedIn company page                          | https://www.linkedin.com/company/setup/new/              | Entity consistency; free. Same description as `organizationDescription`                                                                                        |
+| Clutch free profile                            | https://clutch.co/get-listed                             | Free basic profile has no website link from directory pages; only useful once there are real client reviews                                                    |
+| International Detailing Association            | https://the-ida.com/page/Join_Us                         | Paid membership (Supplier - Distributor $350/year listed 2026-12-19) or free newsletter account to follow the industry; sponsorships cost more. Owner decision |
+| Detailing business podcasts (guest spots)      | https://www.millionpodcasts.com/auto-detailing-podcasts/ | e.g. The Detailing Business Class Podcast, The Business of Detailing. Pitch a useful topic (missed enquiries), not a sales pitch                               |
+| Software vendor partner or integrator listings | Vendor sites (Urable, QuoteIQ, OrbisX, Fieldd)           | Only for tools the owner has really set up; check each vendor's partner page first                                                                             |
+
 ## Sources
 
 - Competitor sites listed above, fetched 2026-12-19.
