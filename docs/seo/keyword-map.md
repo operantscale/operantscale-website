@@ -118,6 +118,28 @@ car detailing near me 368,000 US / 12,100 UK / 40,500 CA / 22,200 AU · mobile d
 - Service pages own clusters A to D. Guides target informational questions and link to one service page; they never target the service page's commercial phrase.
 - Before adding a page, check this map for an existing owner of the topic.
 
+## Page ownership (Phase 9, 2026-12-19)
+
+| Page                                            | Owns                                                                   | Must not target                          |
+| ----------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------- |
+| `/`                                             | Brand ("OperantScale"), "digital agency for auto detailing businesses" | The A and B commercial phrases           |
+| `/services/website-design-for-detailers`        | Cluster A                                                              | Consumer "car detailing website" phrases |
+| `/services/booking-and-follow-up-for-detailers` | Cluster B                                                              | Software brand names as targets          |
+| Clusters C and D                                | No page yet; homepage and contact topics only                          | -                                        |
+
+The homepage title change in PR #15 removes the overlap between `/` and the two service pages.
+
+### Should the Google visibility and marketing pages be built now?
+
+Rule (owner brief, Phase 9): build only if (1) the intent is distinct, (2) OperantScale can deliver the service accurately, and (3) the page adds unique value.
+
+| Page                                        | 1. Distinct intent           | 2. Deliverable as described                                                                             | 3. Unique value                                              | Decision  |
+| ------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------- |
+| `/services/google-visibility-for-detailers` | Yes (cluster C, agency SERP) | **Unconfirmed**: no owner confirmation of hands-on GBP and local SEO work, or how results are explained | Possible (honest, no ranking promises) but needs owner facts | Not built |
+| `/services/marketing-for-detailers`         | Yes (cluster D)              | **Unconfirmed**: no owner confirmation of ad account management experience, budgets policy or reporting | Possible, tied to the booking flow                           | Not built |
+
+Both stay planned. They are built when the owner confirms what is delivered in practice and approves copy.
+
 ## Next research steps
 
 1. Connect Search Console and record actual queries and impressions here (the only source that shows what Google already associates with the site).

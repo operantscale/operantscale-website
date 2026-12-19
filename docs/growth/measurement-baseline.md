@@ -53,6 +53,34 @@ Consequence: GA4 can show a conversion rate only for consenting visitors. The fu
 
 Lead quality cannot be measured by analytics. It needs the manual lead log.
 
+## Search Console and Bing setup (checked 2026-12-19, Phase 9)
+
+Not accessible from this environment: no Search Console or Bing connector, and no browser session (Claude in Chrome lists no connected browser). Nothing was read. To connect:
+
+1. Owner signs in at https://search.google.com/search-console and adds a **Domain** property for `operantscale.com`. Verification needs a DNS TXT record at the domain's DNS host, done by the owner (DNS changes are owner-only).
+2. In Search Console: Sitemaps → submit `https://operantscale.com/sitemap.xml`. Settings → check the generative AI features setting allows inclusion.
+3. Owner signs in at https://www.bing.com/webmasters and uses "Import from Google Search Console" (verifies and imports the sitemap).
+4. To share data with Claude: add the project's Google account as a restricted user, or connect Claude in Chrome and sign in yourself, or export Performance (Queries, Pages, Countries; last 3 months) as CSV into the project files.
+
+## AI visibility test set (repeatable)
+
+Run monthly by hand in each assistant, logged-out or in a fresh chat, with web search on. Record: date, platform, question, OperantScale mentioned (y/n), cited with a link (y/n), main competing sources, page to improve. **Not run on 2026-12-19**: no ChatGPT, Perplexity, Gemini or Copilot access from this environment. No result is predicted or promised.
+
+Platforms: ChatGPT (search), Perplexity, Google AI Mode / AI Overviews, Microsoft Copilot, Claude (web search).
+
+| #   | Question                                                         | Expected best page            |
+| --- | ---------------------------------------------------------------- | ----------------------------- |
+| 1   | Who builds websites for auto detailing businesses?               | Website page                  |
+| 2   | What should a car detailing business website include?            | Website page                  |
+| 3   | How can a detailing business stop missing calls and enquiries?   | Booking page                  |
+| 4   | Best way to set up online booking for a mobile detailer?         | Booking page                  |
+| 5   | Agencies that help detailers with booking software and CRM setup | Booking page                  |
+| 6   | How do I follow up on ceramic coating quotes?                    | Booking page (guide #5 later) |
+| 7   | Digital marketing agency for auto detailing businesses           | Homepage                      |
+| 8   | What is OperantScale?                                            | Homepage, llms.txt            |
+
+Log template columns: `date | platform | question | mentioned | cited | competing sources | page to improve`.
+
 ## Targets
 
 No numeric targets are set until one full month of Search Console data exists. First milestone: Search Console connected, sitemap submitted, every commercial page indexed.

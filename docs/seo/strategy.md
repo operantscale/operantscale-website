@@ -27,31 +27,31 @@ Specialist, not generalist: "the digital partner for detailing businesses". Page
 
 ## Technical SEO architecture (verified)
 
-| Element                                 | Implementation                                                                                                                                             |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rendering                               | SSR via TanStack Start; headings and copy are in the initial HTML (live check)                                                                             |
-| Titles, descriptions, canonicals, OG, X | `pageHead()` in `src/lib/seo.ts`, per route; root sets defaults that routes override                                                                       |
-| Robots meta                             | `index,follow,max-image-preview:large` site-wide (root)                                                                                                    |
-| Canonical host                          | `https://operantscale.com` (no trailing-slash variants beyond `/`)                                                                                         |
-| Structured data                         | `Organization` (all pages, root), `WebSite` (home), `BreadcrumbList` (contact, privacy, terms)                                                             |
-| robots.txt                              | Allows all; explicitly allows GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-User, Claude-SearchBot, PerplexityBot, Google-Extended; links sitemap |
-| sitemap.xml                             | Static file, 4 URLs, hand-edited `lastmod`                                                                                                                 |
-| llms.txt                                | Business summary, services, Precision Toronto project, pages, contact                                                                                      |
-| 404                                     | Real HTTP 404 with recovery links (live check)                                                                                                             |
-| Redirects                               | 308s for legacy paths in `vite.config.ts`                                                                                                                  |
-| Share image                             | `og-image.png` 1200x630, same for all pages                                                                                                                |
-| Performance basics                      | Self-hosted fonts with preload, WebP logo with dimensions, no hero image                                                                                   |
+| Element                                 | Implementation                                                                                                  |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Rendering                               | SSR via TanStack Start; headings and copy are in the initial HTML (live check)                                  |
+| Titles, descriptions, canonicals, OG, X | `pageHead()` in `src/lib/seo.ts`, per route; root sets defaults that routes override                            |
+| Robots meta                             | `index,follow,max-image-preview:large` site-wide (root)                                                         |
+| Canonical host                          | `https://operantscale.com` (no trailing-slash variants beyond `/`)                                              |
+| Structured data                         | `Organization` (all pages, root), `WebSite` (home), `BreadcrumbList` (contact, privacy, terms)                  |
+| robots.txt                              | Allows all; groups named crawlers by purpose (search, fetch for a person, training) since PR #15; links sitemap |
+| sitemap.xml                             | Static file, 4 URLs, hand-edited `lastmod`                                                                      |
+| llms.txt                                | Business summary, services, pages, contact. Client project entry removed in PR #15 (no public permission)       |
+| 404                                     | Real HTTP 404 with recovery links (live check)                                                                  |
+| Redirects                               | 308s for legacy paths in `vite.config.ts`                                                                       |
+| Share image                             | `og-image.png` 1200x630, same for all pages                                                                     |
+| Performance basics                      | Self-hosted fonts with preload, WebP logo with dimensions, no hero image                                        |
 
 ## Current on-page targets and baseline (verified live 2026-12-19)
 
-| Page              | Title                                                                          | Status      | Notes                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------ | ----------- | -------------------------------------------------------------------------------------------- |
-| `/`               | Website Design, Booking Systems & Marketing for Auto Detailers \| OperantScale | 200         | One H1, 5 H2, 10 H3; Organization + WebSite JSON-LD; links to `/contact?topic=…` for 3 areas |
-| `/contact`        | Contact OperantScale \| Let's Talk About Your Detailing Business               | 200         | Form with topic preselect; GA4 events after consent                                          |
-| `/privacy-policy` | Privacy Policy \| OperantScale                                                 | 200         | Updated 2026-12-19                                                                           |
-| `/terms`          | Terms of Use \| OperantScale                                                   | 200         |                                                                                              |
-| unknown path      | -                                                                              | 404         | Real 404 status                                                                              |
-| `www.` host       | -                                                                              | 308 to apex | Fixed in Phase 6                                                                             |
+| Page              | Title                                                                                                                                         | Status      | Notes                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| `/`               | Digital Agency for Auto Detailing Businesses \| OperantScale (PR #15; before: Website Design, Booking Systems & Marketing for Auto Detailers) | 200         | One H1, 5 H2, 10 H3; Organization + WebSite JSON-LD; links to `/contact?topic=…` for 3 areas |
+| `/contact`        | Contact OperantScale \| Let's Talk About Your Detailing Business                                                                              | 200         | Form with topic preselect; GA4 events after consent                                          |
+| `/privacy-policy` | Privacy Policy \| OperantScale                                                                                                                | 200         | Updated 2026-12-19                                                                           |
+| `/terms`          | Terms of Use \| OperantScale                                                                                                                  | 200         |                                                                                              |
+| unknown path      | -                                                                                                                                             | 404         | Real 404 status                                                                              |
+| `www.` host       | -                                                                                                                                             | 308 to apex | Fixed in Phase 6                                                                             |
 
 Search Console: **not connected in this environment**; indexing status, queries and impressions are unverified. No Google or Bing referrals were recorded in the available 30-day Vercel Web Analytics data (2026-11-19 to 2026-12-19). This does not prove zero impressions or zero indexed pages.
 
@@ -84,6 +84,66 @@ Full outlines: `docs/content/plan.md`. Rationale and the merge decisions: `docs/
 | Keyword demand and competitor data                                                                           | Done 2026-12-19 via DataForSEO (keyword map)                                                     | Closed                                         |
 | DataForSEO detected zero ranked US keywords for operantscale.com (snapshot 2026-12-19; third-party estimate) | Recorded 2026-12-19                                                                              | High (addressed by service pages, not tweaks)  |
 | Conversion events only reach GA4 after consent; no server-side count of enquiries by topic                   | Verified in code                                                                                 | Medium (measurement; see measurement baseline) |
+
+## Phase 9 audit (2026-12-19)
+
+Live checks on https://operantscale.com (curl and Playwright, 2026-12-19) plus a code review. Fixes ship in draft PR #15; nothing merged or deployed without owner approval.
+
+### Official guidance used
+
+| Source (read 2026-12-19)                                                                                                                          | Guidance applied                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Google, Guide to optimizing for generative AI features (updated 2026-12-02): developers.google.com/search/docs/fundamentals/ai-optimization-guide | No special markup or files; page must be indexed and snippet-eligible; site must be included via the Search Console generative AI setting; don't create pages for every query variation (scaled content abuse); structured data helps rich results, not AI features |
+| Google, Control how your content is used for generative AI (2026-11-24): developers.google.com/search/docs/fundamentals/gen-ai-controls           | `Google-Extended` controls Gemini training and grounding only; it does not affect Search or AI Overviews. `nosnippet`/`max-snippet` limit AI Overview use                                                                                                           |
+| Google, common crawlers (2026-07-14): developers.google.com/search/docs/crawling-indexing/google-common-crawlers                                  | `Google-Extended` is a robots.txt token only, not a separate crawler                                                                                                                                                                                                |
+| Google spam policies (2026-11-23): developers.google.com/search/docs/essentials/spam-policies                                                     | Scaled content abuse and scraping: no mass or thin pages, no rewritten competitor content                                                                                                                                                                           |
+| Bing Webmaster Guidelines: bing.com/webmasters/help/webmaster-guidelines-30fba23a                                                                 | Sitemaps, crawlable links, IndexNow for changes, no keyword stuffing or "engineered language" to trigger citations; same index feeds Copilot grounding                                                                                                              |
+| Bing AI preferences: bing.com/webmasters/help/new-ai-preferences-2t1cc16d                                                                         | Separate page-level AI Training and AI Grounding preferences; Allow is the default, no action needed                                                                                                                                                                |
+| OpenAI crawlers: platform.openai.com/docs/bots                                                                                                    | `OAI-SearchBot` = ChatGPT search; `GPTBot` = training; `ChatGPT-User` = user-initiated, robots.txt may not apply                                                                                                                                                    |
+| Anthropic crawlers: support.claude.com/en/articles/8896518                                                                                        | `ClaudeBot` = training; `Claude-SearchBot` = search quality; `Claude-User` = user-initiated                                                                                                                                                                         |
+| Perplexity crawlers: docs.perplexity.ai/guides/bots                                                                                               | `PerplexityBot` = search, not training; `Perplexity-User` = user-initiated, generally ignores robots.txt                                                                                                                                                            |
+
+### AI crawler policy
+
+All allowed (unchanged). Search and user-fetch agents should stay allowed for visibility. Training agents (GPTBot, ClaudeBot, Google-Extended) are allowed today; blocking them is an **owner decision** and would not remove the site from those companies' search. No cloaking: crawlers get the same HTML as people. `llms.txt` is kept as a plain summary of visible content; Google ignores it and no assistant is known to guarantee using it.
+
+### Prioritized findings
+
+| #   | Issue                                                                              | URL                         | Severity         | Evidence (2026-12-19)                                | Fix                                                              | Status        |
+| --- | ---------------------------------------------------------------------------------- | --------------------------- | ---------------- | ---------------------------------------------------- | ---------------------------------------------------------------- | ------------- |
+| 1   | Client project named publicly without written permission                           | /llms.txt                   | P0               | "Work" section named Precision Toronto               | Entry removed                                                    | Done in #15   |
+| 2   | Homepage title targets the service pages' phrases (cannibalization risk), 81 chars | /                           | P1               | Title vs keyword map rule "homepage stays brand-led" | Brand-led title, 59 chars; description 182 → 159                 | Done in #15   |
+| 3   | `/favicon.ico` 404                                                                 | /favicon.ico                | P2               | curl 404; icons live in `/favicon/`                  | 308 to `/favicon/favicon.ico`                                    | Done in #15   |
+| 4   | `/services` 404 (people trim URLs)                                                 | /services                   | P2               | curl 404                                             | 308 to `/#what-we-do` until a services index exists              | Done in #15   |
+| 5   | Terms H1 "Terms" vs title "Terms of Use"                                           | /terms                      | P3               | HTML                                                 | H1 "Terms of Use"                                                | Done in #15   |
+| 6   | Contact description 174 chars                                                      | /contact                    | P3               | HTML                                                 | 161 chars                                                        | Done in #15   |
+| 7   | Robots groups unlabeled; `Perplexity-User` missing                                 | /robots.txt                 | P3               | File                                                 | Grouped by purpose with comments; behaviour unchanged            | Done in #15   |
+| 8   | Trailing slash answers 307 (temporary), not 308                                    | e.g. /contact/              | P3               | curl 307 → no-slash URL; canonical is correct        | Leave: canonicals resolve it; framework behaviour                | Accepted      |
+| 9   | `http://www` takes two hops (→ https://www → apex)                                 | http://www.operantscale.com | P3               | curl 308 chain                                       | Vercel domain setting; not worth a DNS/settings change now       | Accepted      |
+| 10  | Path case variants return 200 (`/Contact`)                                         | /Contact                    | P3               | curl 200; canonical points to `/contact`             | Canonical handles it                                             | Accepted      |
+| 11  | Banner covers the hero CTA on phones ≤800px tall                                   | /                           | P2               | Phase 8 measurements; H1 always visible              | Needs a hero layout change (owner positioning PR H), not consent | Pending owner |
+| 12  | Same share image on every page                                                     | all                         | P3               | og:image identical                                   | Per-page images later, if social sharing matters                 | Backlog       |
+| 13  | Organization has no `areaServed`/`knowsAbout`                                      | all                         | P3               | JSON-LD                                              | Waits for owner wording; never an invented address               | Pending owner |
+| 14  | Indexing, impressions and queries unknown                                          | all                         | P0 (measurement) | No Search Console or Bing access in this environment | Owner connects Search Console and Bing (measurement baseline)    | Pending owner |
+
+Passed: all six routes 200 with one H1, unique titles and descriptions, self-canonical, `index,follow`, `lang="en"`, OG and Twitter tags, server-rendered content; unknown paths return 404 with `noindex,follow`; sitemap lists exactly the six indexable URLs; JSON-LD parses (Organization, WebSite, Service, BreadcrumbList, FAQPage) and matches visible text; all images have alt text; HSTS and security headers present.
+
+### Performance (lab only)
+
+Playwright, 2026-12-19, production. Mobile = Pixel 7 emulation, 4x CPU throttle, ~1.6 Mbps, 150 ms latency. Desktop = 1440 wide, no throttling. These are lab numbers, **not field Core Web Vitals**. Field data (Vercel Speed Insights, CrUX) was not readable here.
+
+| Page     | Mobile LCP / FCP / CLS | Desktop LCP / CLS | JS transferred |
+| -------- | ---------------------- | ----------------- | -------------- |
+| /        | 1.5 s / 1.0 s / 0      | 0.5 s / 0         | 195 KB         |
+| Website  | 1.2 s / 0.9 s / 0      | 0.4 s / 0         | 141 KB         |
+| Booking  | 1.2 s / 0.9 s / 0      | 0.5 s / 0         | 141 KB         |
+| /contact | 1.1 s / 0.9 s / 0      | 0.4 s / 0         | 169 KB         |
+
+No performance work is needed now.
+
+### International
+
+`lang="en"`, no hreflang (one English version; hreflang is only for real alternates). No country pages. "Car valeting" (UK term) can appear in a UK-oriented guide where it reads naturally; it is not added to service pages.
 
 ## Internal linking principles
 

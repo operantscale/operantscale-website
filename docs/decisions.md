@@ -40,6 +40,8 @@ Only decisions supported by existing project context (project instructions, code
 
 ## Recommendations awaiting a decision
 
+- AI training crawlers (GPTBot, ClaudeBot, Google-Extended) are allowed today. Keep allowing or block them? Blocking does not affect search visibility. Phase 9, 2026-12-19.
+
 - Revoke the anon/authenticated INSERT grant and policy on `discovery_requests` (migration drafted in PR #8; not applied, prod project not reachable from the available Supabase connectors).
 - Add a report-only Content-Security-Policy.
 - Move to Node 26 (Active LTS) in a later, separate change.
