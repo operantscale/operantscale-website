@@ -17,9 +17,10 @@ import {
   siteConfig,
 } from "@/lib/seo";
 
-const TITLE = "Website Design, Booking Systems & Marketing for Auto Detailers | OperantScale";
+// Brand-led on purpose: the service pages own the "website design" and "booking/CRM" phrases (docs/seo/keyword-map.md).
+const TITLE = "Digital Agency for Auto Detailing Businesses | OperantScale";
 const DESCRIPTION =
-  "OperantScale helps auto detailing businesses get found, explain their services and take bookings online, with websites, booking systems, automation and marketing built for detailers.";
+  "OperantScale helps auto detailing businesses get found, chosen and booked, with websites, online booking, CRM and follow-up, and marketing built for detailers.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
