@@ -4,17 +4,13 @@
 
 OperantScale works with detailers at different stages: someone setting up a new detailing business, an established detailer who wants booking, enquiries and admin to run more smoothly, and a busy detailer who wants a better customer experience and more visibility. The work follows the customer's path: finding the business, looking at services, requesting a quote or booking, getting reminders, leaving a review and coming back.
 
-Pricing depends on scope and is discussed directly. OperantScale does not publish prices, client results, ratings or testimonials.
+Pricing depends on scope and is discussed directly. OperantScale does not publish prices, client results, ratings or testimonials. It sets up and connects third-party booking and CRM tools; it does not sell software of its own.
 
 ## What OperantScale does
 
 - Digital Presence & Visibility: website design and development for detailers, service, package and landing pages, mobile-first layouts, brand and visual identity improvements, local SEO and Google Business Profile optimisation.
 - Booking Systems & Business Automation: online booking and appointment scheduling, quote and enquiry forms, customer and vehicle management, CRM dashboards, automated reminders, email and SMS notifications, missed-call text back and lead follow-up.
 - Marketing & Customer Growth: Google and Meta advertising, campaign landing pages, lead generation, review collection, social creatives, customer reactivation and retention automation.
-
-## Work
-
-- Precision Toronto (real client project, https://precisiontoronto.com): website, online booking flow and admin dashboard for a mobile and drop-off detailing business offering paint correction, ceramic coating and window tinting in Ajax, Durham Region and the Greater Toronto Area, Canada. No performance figures are published for this project.
 
 ## Pages
 

@@ -29,7 +29,7 @@ export const Route = createFileRoute("/contact")({
     ...pageHead({
       title: "Contact OperantScale | Let's Talk About Your Detailing Business",
       description:
-        "Tell us how your detailing business runs today and what you'd like to improve: your website, online booking, follow-ups or marketing. We reply to every message by email.",
+        "Tell us how your detailing business runs and what you want to improve: your website, online booking, follow-ups or marketing. We reply to every message by email.",
       path: "/contact",
     }),
     scripts: [jsonLd(getBreadcrumbSchema([{ name: "Contact", path: "/contact" }]))],

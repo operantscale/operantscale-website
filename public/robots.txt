@@ -1,26 +1,38 @@
-# All crawlers, including AI assistants and search agents, are welcome.
+# OperantScale robots.txt
+# Every page on this site is public and meant to be found. All crawlers may crawl it.
+# Current policy: search crawlers, AI search crawlers, fetchers acting for a person,
+# and AI training crawlers are all allowed. Changing this is an owner decision
+# (see docs/seo/strategy.md). Blocking a training crawler (GPTBot, ClaudeBot,
+# Google-Extended) does not remove the site from that company's search results.
+
 User-agent: *
 Allow: /
 
-User-agent: GPTBot
-Allow: /
-
+# Search and AI search indexing
 User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Claude-User
 Allow: /
 
 User-agent: Claude-SearchBot
 Allow: /
 
 User-agent: PerplexityBot
+Allow: /
+
+# Fetches made when a person asks an assistant about a page
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+# Model training and grounding controls
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
 Allow: /
 
 User-agent: Google-Extended

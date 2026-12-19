@@ -54,8 +54,8 @@ const GAPS = [
 
 const NEEDS = [
   {
-    title: "Clear services and packages",
-    body: "Each service with what's included, who it's for, how long it takes, and starting prices if you choose to show them.",
+    title: "Clear services, packages and add-ons",
+    body: "Each service and add-on with what's included, who it's for, how long it takes, and starting prices if you choose to show them.",
   },
   {
     title: "Enquiry flows for high-value work",

@@ -26,7 +26,7 @@ function TermsPage() {
           <Breadcrumbs current="Terms" />
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <header className="lg:col-span-4">
-              <h1 className="display-lg">Terms</h1>
+              <h1 className="display-lg">Terms of Use</h1>
               <p className="tech-label mt-4">Last updated December 2026</p>
             </header>
 

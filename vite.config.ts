@@ -36,6 +36,10 @@ export default defineConfig(({ mode }) => {
           "/about": { redirect: { to: "/#about", status: 308 } },
           "/how-it-works": { redirect: { to: "/#how-it-works", status: 308 } },
           "/work": { redirect: { to: "/", status: 308 } },
+          // Browsers and crawlers request /favicon.ico by default; the real file lives in /favicon/.
+          "/favicon.ico": { redirect: { to: "/favicon/favicon.ico", status: 308 } },
+          // There is no services index page yet; send trimmed URLs to the services section.
+          "/services": { redirect: { to: "/#what-we-do", status: 308 } },
         },
       }),
     ],
