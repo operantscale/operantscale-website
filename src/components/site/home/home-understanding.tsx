@@ -61,10 +61,11 @@ export function HomeUnderstanding() {
             </p>
             <h2
               id="opportunity-title"
-              className="fade-item mt-5 max-w-[18ch] text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.04em]"
+              className="fade-item mt-5 max-w-[18ch] type-section"
               style={d(100)}
             >
-              Great detailing gets attention. A better experience earns the booking.
+              <span className="type-soft block">Great detailing gets attention.</span> A better
+              experience earns the booking.
             </h2>
           </div>
           <div className="space-y-5 lg:col-span-5">
@@ -102,7 +103,7 @@ export function HomeUnderstanding() {
                 >
                   <h3 className="flex items-baseline gap-3">
                     <span
-                      className={`w-6 shrink-0 font-mono text-[0.8125rem] transition-colors ${on ? "text-accent" : "text-muted-foreground"}`}
+                      className={`w-6 shrink-0 text-[0.8125rem] transition-colors ${on ? "text-accent" : "text-muted-foreground"}`}
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>
@@ -110,7 +111,7 @@ export function HomeUnderstanding() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => setActive(index)}
-                      className={`min-h-11 text-left text-[1.25rem] leading-snug font-semibold tracking-[-0.02em] transition-colors after:absolute after:inset-0 after:rounded-[1rem] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent ${
+                      className={`min-h-11 text-left text-[1.25rem] leading-snug font-medium tracking-[-0.01em] transition-colors after:absolute after:inset-0 after:rounded-[1rem] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent ${
                         on ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -235,12 +236,12 @@ function DiscoverScene({ still }: { still: boolean }) {
 
       <Pop delay={1.4} still={still} className={`${card} p-4`}>
         <div className="flex items-center gap-3">
-          <span className="grid size-8 place-items-center rounded-full bg-ink text-[0.6875rem] font-semibold text-ink-foreground">
+          <span className="grid size-8 place-items-center rounded-full bg-ink text-[0.6875rem] font-medium text-ink-foreground">
             YD
           </span>
           <div className="min-w-0">
-            <p className="text-[0.9375rem] font-semibold">Your Detailing Studio</p>
-            <p className="truncate font-mono text-[0.6875rem] text-muted-foreground">
+            <p className="text-[0.9375rem] font-medium">Your Detailing Studio</p>
+            <p className="truncate text-[0.6875rem] text-muted-foreground">
               yourdetailing.com/ceramic-coating
             </p>
           </div>
@@ -287,8 +288,8 @@ function BookScene({ still }: { still: boolean }) {
 
   return (
     <div className={`${card} p-5`}>
-      <p className="text-[0.9375rem] font-semibold">Book an appointment</p>
-      <p className="mt-4 font-mono text-[0.6875rem] text-muted-foreground">Service</p>
+      <p className="text-[0.9375rem] font-medium">Book an appointment</p>
+      <p className="mt-4 text-[0.6875rem] text-muted-foreground">Service</p>
       <div className="mt-2 flex flex-wrap gap-1.5 text-[0.8125rem] font-medium">
         {services.map((service, i) =>
           i === 2 ? (
@@ -307,7 +308,7 @@ function BookScene({ still }: { still: boolean }) {
         )}
       </div>
 
-      <p className="mt-4 font-mono text-[0.6875rem] text-muted-foreground">Time</p>
+      <p className="mt-4 text-[0.6875rem] text-muted-foreground">Time</p>
       <div className="mt-2 grid grid-cols-3 gap-1.5 text-center text-[0.8125rem] font-medium">
         {slots.map((slot, i) =>
           i === 1 ? (
@@ -323,7 +324,7 @@ function BookScene({ still }: { still: boolean }) {
       </div>
 
       <motion.div
-        className="mt-5 rounded-full bg-ink py-2.5 text-center text-[0.875rem] font-semibold text-ink-foreground"
+        className="mt-5 rounded-full bg-ink py-2.5 text-center text-[0.875rem] font-medium text-ink-foreground"
         initial={false}
         animate={still ? { scale: 1 } : { scale: [1, 0.96, 1] }}
         transition={{ delay: 1.8, duration: 0.35 }}
@@ -357,11 +358,11 @@ function ReturnScene({ still }: { still: boolean }) {
   return (
     <div className={`${card} p-5`}>
       <div className="flex items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-full bg-accent/12 text-[0.75rem] font-semibold text-accent">
+        <span className="grid size-9 place-items-center rounded-full bg-accent/12 text-[0.75rem] font-medium text-accent">
           JM
         </span>
         <div>
-          <p className="text-[0.9375rem] font-semibold">Jordan M.</p>
+          <p className="text-[0.9375rem] font-medium">Jordan M.</p>
           <p className="text-[0.75rem] text-muted-foreground">2022 Model Y</p>
         </div>
         <span className="ml-auto rounded-full border border-border px-2.5 py-1 text-[0.6875rem] font-medium">
@@ -390,10 +391,8 @@ function ReturnScene({ still }: { still: boolean }) {
                   <span className="absolute inset-[-5px] animate-ping rounded-full bg-accent/30" />
                 )}
               </span>
-              <span className={last ? "font-semibold" : "font-medium"}>{event.label}</span>
-              <span className="shrink-0 font-mono text-[0.6875rem] text-muted-foreground">
-                {event.meta}
-              </span>
+              <span className={last ? "font-medium" : "font-medium"}>{event.label}</span>
+              <span className="shrink-0 text-[0.6875rem] text-muted-foreground">{event.meta}</span>
             </motion.li>
           );
         })}

@@ -41,10 +41,11 @@ Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-
 
 ## Typography
 
-- **Geist** (sans) and **Geist Mono** (mono), self-hosted in `public/fonts`, `font-display: swap`.
-- Display utilities: `display-lg` (clamp 2–3.35rem, weight 500), `display-md` (clamp 1.45–2rem, weight 500). Comment in CSS: "Bold is reserved, never default." Some section headings use `font-semibold` inline.
+- **General Sans** (Fontshare, ITF Free Font License), self-hosted in `public/fonts`, `font-display: swap`. Weights 300, 400, 500, 600.
+- Weight roles: 600 hero, page and closing headlines; 500 section headings, titles, navigation, buttons and labels; 400 body; 300 selective editorial emphasis.
+- Type utilities in `src/styles.css`: `type-hero`, `type-page`, `type-section`, `type-title`, `type-statement`, `type-lead`, `type-soft`, `display-lg`, `display-md`.
 - `lede` for intro paragraphs (muted, 1.65 line height).
-- `eyebrow`: Geist Mono, 0.72rem, uppercase, wide tracking. `tech-label`: Geist Mono, 0.75rem, sentence case.
+- `eyebrow` and `tech-label`: sentence case, weight 500.
 - Tight negative tracking on large headings.
 
 ## Layout and shape

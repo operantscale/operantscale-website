@@ -63,12 +63,9 @@ export function HomeAbout() {
               About OperantScale
             </p>
 
-            <h2
-              id="about-title"
-              className="mt-6 text-[clamp(2rem,3.4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.04em]"
-            >
+            <h2 id="about-title" className="mt-6 type-section">
               {/* One copy of the text: the word spans read as a normal sentence. */}
-              <span className="block text-muted-foreground/75">
+              <span className="type-soft block text-muted-foreground">
                 <BlurWords text={LEAD} start={120} />
               </span>{" "}
               <span className="block">
@@ -91,7 +88,7 @@ export function HomeAbout() {
           <div className="lg:col-span-7 lg:pt-12">
             <div
               ref={copyRef}
-              className="fade-item relative space-y-6 text-[clamp(1.1875rem,1.6vw,1.4375rem)] leading-[1.55] font-medium tracking-[-0.02em] lg:pl-12"
+              className="fade-item relative space-y-6 type-lead lg:pl-12"
               style={delay(0)}
             >
               {/* Hairline that draws down, with a marker riding it as the copy is read. */}

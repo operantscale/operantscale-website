@@ -59,7 +59,7 @@ export function WhatWeBuild() {
             </p>
             <h2
               id="build-title"
-              className="fade-item mt-5 max-w-[20ch] text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.04em]"
+              className="fade-item mt-5 max-w-[20ch] type-section"
               style={d(100)}
             >
               The right digital systems for a stronger detailing business.
@@ -100,14 +100,14 @@ export function WhatWeBuild() {
                     className="fade-item flex items-start justify-between lg:col-span-2 lg:block"
                     style={d(index * 160 + 80)}
                   >
-                    <span className="text-[clamp(1.5rem,2.2vw,2rem)] leading-none font-semibold tracking-[-0.03em] text-muted-foreground transition-colors duration-300 group-hover:text-accent">
+                    <span className="text-[clamp(1.5rem,2.2vw,2rem)] leading-none font-medium tracking-[-0.018em] text-muted-foreground transition-colors duration-300 group-hover:text-accent">
                       {area.number}.
                     </span>
                     <IconBadge Icon={Icon} className="lg:hidden" />
                   </div>
 
                   <div className="fade-item lg:col-span-4" style={d(index * 160 + 140)}>
-                    <h3 className="text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.1] font-semibold tracking-[-0.03em] transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1.5">
+                    <h3 className="type-title transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1.5">
                       {/* The whole row links to the area's service page, or to the contact form if it has none yet. */}
                       {area.servicePath ? (
                         <Link to={area.servicePath} className={rowLinkClass}>
@@ -123,7 +123,7 @@ export function WhatWeBuild() {
                         </Link>
                       )}
                     </h3>
-                    <p className="mt-3 max-w-[30ch] text-[1.0625rem] leading-snug font-medium text-foreground/80">
+                    <p className="mt-3 max-w-[30ch] text-[1.0625rem] leading-snug text-foreground/80">
                       {lead}
                     </p>
                   </div>
@@ -158,10 +158,7 @@ export function WhatWeBuild() {
             data-reveal={footer.state}
             className="mt-12 flex flex-col gap-6 md:mt-14 md:flex-row md:items-center md:justify-between"
           >
-            <p
-              className="fade-item max-w-[40rem] text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-[1.5] font-medium tracking-[-0.015em]"
-              style={d(0)}
-            >
+            <p className="fade-item max-w-[40rem] type-statement" style={d(0)}>
               Every business has different needs. We bring the right solutions together around the
               way your detailing business works.
             </p>

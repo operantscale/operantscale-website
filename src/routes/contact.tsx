@@ -137,11 +137,7 @@ function ContactIntro() {
       <div className="hero-rise">
         <Breadcrumbs current="Contact" />
       </div>
-      <h1
-        id="contact-title"
-        className="hero-rise mt-6 max-w-[14ch] text-[clamp(2.4rem,4.6vw,4rem)] leading-[1.02] font-semibold tracking-[-0.045em]"
-        style={rise(80)}
-      >
+      <h1 id="contact-title" className="hero-rise mt-6 max-w-[14ch] type-page" style={rise(80)}>
         Let's talk about your detailing business.
       </h1>
       <p className="hero-rise lede mt-6 max-w-[30rem]" style={rise(160)}>
@@ -332,7 +328,7 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
         <h2
           ref={successRef}
           tabIndex={-1}
-          className="hero-rise mt-7 max-w-[22ch] text-[clamp(1.6rem,2.4vw,2.1rem)] leading-[1.12] font-semibold tracking-[-0.03em] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="hero-rise mt-7 max-w-[22ch] type-title focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           style={rise(120)}
         >
           Thanks{firstName ? `, ${firstName}` : ""}. Your message is with us.
@@ -363,7 +359,7 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
     >
       <h2
         id="enquiry-form-title"
-        className="text-[1.5rem] leading-tight font-semibold tracking-[-0.03em]"
+        className="text-[1.5rem] leading-tight font-medium tracking-[-0.018em]"
       >
         Tell us how we can help
       </h2>

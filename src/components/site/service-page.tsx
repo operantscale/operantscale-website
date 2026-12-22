@@ -16,7 +16,7 @@ export type TitledText = { readonly title: string; readonly body: string };
 const rise = (ms: number) => ({ animationDelay: `${ms}ms` }) as CSSProperties;
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-const h2Class = "text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.04em]";
+const h2Class = "type-section";
 
 /** Service, BreadcrumbList and FAQPage JSON-LD for a service page; text must match the page. */
 export function serviceSchemas({
@@ -88,11 +88,7 @@ export function ServiceHero({
           <p className="hero-rise eyebrow" style={rise(40)}>
             {eyebrow}
           </p>
-          <h1
-            id="page-title"
-            className="hero-rise mt-5 max-w-[18ch] text-[clamp(2.4rem,4.6vw,4rem)] leading-[1.02] font-semibold tracking-[-0.045em]"
-            style={rise(80)}
-          >
+          <h1 id="page-title" className="hero-rise mt-5 max-w-[18ch] type-page" style={rise(80)}>
             {title}
           </h1>
         </div>
@@ -172,7 +168,7 @@ export function CardGrid({ items }: { items: readonly TitledText[] }) {
     <ul className="mt-12 grid gap-px overflow-hidden rounded-[1rem] border border-border bg-border md:mt-16 md:grid-cols-2 lg:grid-cols-4">
       {items.map((item) => (
         <li key={item.title} className="bg-background p-6 sm:p-8">
-          <h3 className="text-[1.125rem] font-semibold tracking-[-0.015em]">{item.title}</h3>
+          <h3 className="text-[1.125rem] font-medium tracking-[-0.01em]">{item.title}</h3>
           <p className="mt-3 leading-relaxed text-muted-foreground">{item.body}</p>
         </li>
       ))}
@@ -201,7 +197,7 @@ export function StepGrid({
             <p className={label ? "tech-label" : "tech-label text-accent"}>
               {label ? `${label} ${number}` : number}
             </p>
-            <h3 className="mt-3 text-[1.125rem] font-semibold tracking-[-0.015em]">{step.title}</h3>
+            <h3 className="mt-3 text-[1.125rem] font-medium tracking-[-0.01em]">{step.title}</h3>
             <p className="mt-2 leading-relaxed text-muted-foreground">{step.body}</p>
           </li>
         );
@@ -219,7 +215,7 @@ export function DefinitionGrid({ items }: { items: readonly TitledText[] }) {
           key={item.title}
           className="grid gap-2 border-t border-border py-6 sm:grid-cols-[12rem_1fr] sm:gap-6"
         >
-          <dt className="font-semibold">{item.title}</dt>
+          <dt className="font-medium">{item.title}</dt>
           <dd className="leading-relaxed text-muted-foreground">{item.body}</dd>
         </div>
       ))}
@@ -236,7 +232,7 @@ export function AudienceRows({ items }: { items: readonly TitledText[] }) {
           key={row.title}
           className="grid gap-2 border-t border-border py-6 last:border-b md:grid-cols-12 md:gap-12"
         >
-          <dt className="text-[1.125rem] font-semibold tracking-[-0.015em] md:col-span-5">
+          <dt className="text-[1.125rem] font-medium tracking-[-0.01em] md:col-span-5">
             {row.title}
           </dt>
           <dd className="leading-relaxed text-muted-foreground md:col-span-7">{row.body}</dd>
