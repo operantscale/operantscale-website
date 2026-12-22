@@ -73,11 +73,7 @@ export function HomeFaq() {
           <p className="fade-item eyebrow" style={d(0)}>
             FAQ
           </p>
-          <h2
-            id="faq-title"
-            className="fade-item mt-5 max-w-[16ch] text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.04em]"
-            style={d(100)}
-          >
+          <h2 id="faq-title" className="fade-item mt-5 max-w-[16ch] type-section" style={d(100)}>
             Questions detailing business owners ask.
           </h2>
           <p className="fade-item lede mt-6 max-w-[28rem]" style={d(220)}>

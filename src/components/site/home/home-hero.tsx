@@ -170,11 +170,11 @@ function Phone({ step, typing, fading }: { step: number; typing: boolean; fading
         </div>
         {/* Chat header */}
         <div className="flex items-center gap-2.5 border-b border-[#eef1f5] px-4 pb-3">
-          <span className="flex size-8 items-center justify-center rounded-full bg-foreground text-[0.625rem] font-semibold text-background">
+          <span className="flex size-8 items-center justify-center rounded-full bg-foreground text-[0.625rem] font-medium text-background">
             YD
           </span>
           <span className="leading-tight">
-            <span className="block text-[0.8125rem] font-semibold">Your Detailing Studio</span>
+            <span className="block text-[0.8125rem] font-medium">Your Detailing Studio</span>
             <span className="flex items-center gap-1 text-[0.625rem] text-muted-foreground">
               <span className="size-1.5 rounded-full bg-[#1f9d55]" />
               {typing ? "Typing…" : "Replies instantly"}
@@ -197,7 +197,7 @@ function Phone({ step, typing, fading }: { step: number; typing: boolean; fading
                       <Sparkles className="size-4" />
                     </span>
                     <span>
-                      <span className="block font-semibold">Ceramic Coating</span>
+                      <span className="block font-medium">Ceramic Coating</span>
                       <span className="text-[0.6875rem] text-muted-foreground">
                         2-year protection · Quote on inspection
                       </span>
@@ -276,7 +276,7 @@ function Chip({
         <Icon className="size-4" />
       </span>
       <span className="leading-tight">
-        <span className="block text-[0.75rem] font-semibold">{title}</span>
+        <span className="block text-[0.75rem] font-medium">{title}</span>
         <span className="text-[0.6875rem] text-muted-foreground">{detail}</span>
       </span>
     </div>
@@ -355,11 +355,7 @@ export function HomeHero() {
           </p>
 
           {/* Words lift out of a blur one after another; "book" gets a drawn underline. */}
-          <h1
-            id="hero-title"
-            data-reveal="in"
-            className="mt-7 text-[clamp(2.5rem,5.4vw,4.4rem)] leading-[1.02] font-semibold tracking-[-0.045em] xl:text-[3.6rem]"
-          >
+          <h1 id="hero-title" data-reveal="in" className="type-hero mt-7">
             <span className="block">
               <BlurWords text="Make it easy to" start={100} />
             </span>
@@ -387,7 +383,7 @@ export function HomeHero() {
                 </svg>
               </span>
             </span>
-            <span className="block">
+            <span className="type-soft mt-[0.2em] block text-[0.66em] text-balance">
               <BlurWords text="your detailing business." start={560} />
             </span>
           </h1>
@@ -498,7 +494,7 @@ export function HomeHero() {
                       <ArrowUpRight aria-hidden="true" className="size-3.5" />
                     </span>
                   </span>
-                  <span className="mt-4 text-[1.0625rem] font-semibold tracking-[-0.01em]">
+                  <span className="mt-4 text-[1.0625rem] font-medium tracking-[-0.005em]">
                     {title}
                   </span>
                   <span className="mt-1.5 text-[0.875rem] leading-relaxed text-muted-foreground">

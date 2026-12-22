@@ -101,7 +101,7 @@ export function HomeProcess() {
             </p>
             <h2
               id="process-title"
-              className="fade-item mt-5 max-w-[20ch] text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] font-semibold tracking-[-0.04em]"
+              className="fade-item mt-5 max-w-[20ch] type-section"
               style={d(100)}
             >
               A clear process, from first call to ongoing improvement.

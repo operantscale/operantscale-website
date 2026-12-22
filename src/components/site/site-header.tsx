@@ -18,7 +18,7 @@ const DESKTOP_LINKS = NAV_LINKS.filter((item) => item.to !== "/contact");
 const SECTION_IDS = NAV_LINKS.flatMap((item) => ("hash" in item ? [item.hash] : []));
 
 const linkBase =
-  "relative z-10 inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-[0.9rem] transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[current=true]:font-medium data-[current=true]:text-foreground lg:px-4";
+  "relative z-10 inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[0.875rem] font-medium transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[current=true]:text-foreground lg:px-4 lg:text-[0.9rem]";
 
 /** Small blue dot under the link for the current section or page. */
 function ActiveDot() {
@@ -171,7 +171,7 @@ export function SiteHeader() {
               className={buttonClass(
                 "primary",
                 true,
-                "hidden min-h-11 pl-5 text-[0.875rem] shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
+                "hidden min-h-11 whitespace-nowrap pl-5 text-[0.875rem] shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
               )}
             >
               Let's Talk
@@ -215,7 +215,7 @@ export function SiteHeader() {
                 onClick={() => setOpen(false)}
                 data-current={isCurrent(item) || undefined}
                 style={{ animationDelay: `${index * 40}ms` }}
-                className="hero-rise flex min-h-14 items-center justify-between rounded-2xl px-4 text-[1.25rem] font-medium tracking-[-0.02em] transition-colors hover:bg-muted data-[current=true]:bg-muted data-[current=true]:text-accent"
+                className="hero-rise flex min-h-14 items-center justify-between rounded-2xl px-4 text-[1.25rem] font-medium tracking-[-0.01em] transition-colors hover:bg-muted data-[current=true]:bg-muted data-[current=true]:text-accent"
               >
                 {item.label}
                 <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
