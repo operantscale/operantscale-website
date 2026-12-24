@@ -37,7 +37,9 @@ export function HomeUnderstanding() {
   const reduce = useReducedMotionSafe();
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(false);
-  const autoplay = !reduce;
+  // Plays one pass; the visitor can pause, replay or pick a step.
+  const [stopped, setStopped] = useState(false);
+  const autoplay = !reduce && !stopped;
   const paused = !inView || hovered;
 
   // Cursor spotlight on the preview; written to CSS vars so it costs no re-render.
@@ -64,21 +66,13 @@ export function HomeUnderstanding() {
               className="fade-item mt-5 max-w-[18ch] type-section"
               style={d(100)}
             >
-              <span className="type-soft block">Great detailing gets attention.</span> A better
-              experience earns the booking.
+              Most lost jobs are lost between the first message and the booking.
             </h2>
           </div>
           <div className="space-y-5 lg:col-span-5">
             <p className="fade-item lede" style={d(220)}>
-              Your work may speak for itself, but the customer journey starts long before a vehicle
-              reaches your shop. Customers need to discover your business, understand your services,
-              feel confident in their choice, and know exactly how to book.
-            </p>
-            <p
-              className="fade-item text-[1.0625rem] leading-relaxed font-medium text-foreground"
-              style={d(320)}
-            >
-              Every interaction is an opportunity to make that decision easier.
+              A customer asks while you are on a car. If nobody answers, explains the service or
+              gives a clear way to book, they ask someone else.
             </p>
           </div>
         </div>
@@ -110,7 +104,10 @@ export function HomeUnderstanding() {
                     <button
                       type="button"
                       aria-pressed={on}
-                      onClick={() => setActive(index)}
+                      onClick={() => {
+                        setActive(index);
+                        setStopped(true);
+                      }}
                       className={`min-h-11 text-left text-[1.25rem] leading-snug font-medium tracking-[-0.01em] transition-colors after:absolute after:inset-0 after:rounded-[1rem] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent ${
                         on ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                       }`}
@@ -142,13 +139,29 @@ export function HomeUnderstanding() {
                             animationPlayState: paused ? "paused" : "running",
                           } as CSSProperties
                         }
-                        onAnimationEnd={() => setActive((index + 1) % STEPS.length)}
+                        onAnimationEnd={() =>
+                          index === STEPS.length - 1 ? setStopped(true) : setActive(index + 1)
+                        }
                       />
                     </span>
                   )}
                 </li>
               );
             })}
+            {!reduce && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (stopped) setActive(0);
+                    setStopped(!stopped);
+                  }}
+                  className="min-h-11 rounded-full border border-border px-4 text-[0.8125rem] font-medium hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {stopped ? "Replay steps" : "Pause steps"}
+                </button>
+              </li>
+            )}
           </ol>
 
           <div
@@ -388,7 +401,7 @@ function ReturnScene({ still }: { still: boolean }) {
                 }`}
               >
                 {last && !still && (
-                  <span className="absolute inset-[-5px] animate-ping rounded-full bg-accent/30" />
+                  <span className="absolute inset-[-5px] animate-[ping_1s_ease-out_3] rounded-full opacity-0 bg-accent/30" />
                 )}
               </span>
               <span className={last ? "font-medium" : "font-medium"}>{event.label}</span>

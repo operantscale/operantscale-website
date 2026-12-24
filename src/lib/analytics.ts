@@ -10,7 +10,11 @@ type AnalyticsEventName =
   | "form_success"
   | "email_click"
   | "linkedin_click"
-  | "demo_interaction";
+  | "demo_interaction"
+  | "demo_started"
+  | "customer_flow_completed"
+  | "crm_view_opened"
+  | "generate_lead";
 
 type AnalyticsParameters = Record<string, string>;
 
@@ -127,4 +131,18 @@ export function trackPageView(pathname: string): boolean {
 
 export function trackEvent(name: AnalyticsEventName, parameters: AnalyticsParameters = {}): void {
   sendToGoogleAnalytics("event", name, parameters);
+}
+
+const sentOnce = new Set<string>();
+
+/**
+ * Sends an event at most once per page load for each set of parameters. An attempt without
+ * consent is not remembered, so the next action after the visitor accepts still counts.
+ */
+export function trackEventOnce(
+  name: AnalyticsEventName,
+  parameters: AnalyticsParameters = {},
+): void {
+  const key = JSON.stringify([name, parameters]);
+  if (!sentOnce.has(key) && sendToGoogleAnalytics("event", name, parameters)) sentOnce.add(key);
 }

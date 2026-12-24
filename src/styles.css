@@ -76,6 +76,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-frame: var(--frame);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
@@ -140,6 +141,9 @@
   --border: var(--brand-border);
   --input: #b4c0ce;
   --ring: var(--brand-blue);
+
+  /* Deepest navy: device bezels and the hero's drawing frame. */
+  --frame: #05162a;
 
   /* Navy bands */
   --ink: var(--brand-navy);
@@ -370,69 +374,6 @@
   animation: hero-rise 0.7s var(--ease-out) both;
 }
 
-/* Chat bubbles in the hero phone appear one at a time. */
-@keyframes chat-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.chat-in {
-  animation: chat-in 0.45s var(--ease-out) both;
-}
-
-/* Feature cards slide in from the right. */
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.card-in {
-  animation: card-in 0.6s var(--ease-out) both;
-}
-
-/* The phone drifts gently. */
-@keyframes hero-float {
-  50% {
-    transform: translateY(-10px);
-  }
-}
-.hero-float {
-  animation: hero-float 6s ease-in-out 1.2s infinite;
-}
-
-/* Two thin orbit rings behind the phone, turning slowly. */
-@keyframes hero-orbit {
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-.hero-orbit {
-  width: min(34rem, 120vw);
-  aspect-ratio: 1.55;
-  border: 1px solid rgb(0 102 255 / 0.22);
-  border-radius: 50%;
-  transform: translate(-50%, -50%) rotate(-18deg);
-  animation: hero-orbit 60s linear infinite;
-}
-.hero-orbit::after {
-  content: "";
-  position: absolute;
-  inset: 12% -8%;
-  border: 1px solid rgb(107 157 245 / 0.3);
-  border-radius: 50%;
-  transform: rotate(40deg);
-}
-
 /* The phone settles out of a slight 3D tilt on load. */
 @keyframes phone-in {
   from {
@@ -446,50 +387,6 @@
 }
 .phone-in {
   animation: phone-in 1.1s var(--ease-out) 0.25s both;
-}
-
-/* Typing indicator: three dots rising in turn. */
-@keyframes typing-dot {
-  0%,
-  60%,
-  100% {
-    transform: none;
-    opacity: 0.35;
-  }
-  30% {
-    transform: translateY(-3px);
-    opacity: 1;
-  }
-}
-.typing-dot {
-  animation: typing-dot 1.1s ease-in-out infinite;
-}
-
-/* Soft glow under the phone breathes slowly. */
-@keyframes hero-glow {
-  50% {
-    opacity: 0.6;
-    transform: translate(-50%, -50%) scale(0.92);
-  }
-}
-.hero-glow {
-  transform: translate(-50%, -50%);
-  animation: hero-glow 7s ease-in-out infinite;
-}
-
-/* Hand-drawn underline under the headline's key word draws itself once the words land. */
-@keyframes draw-line {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.hero-underline path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: draw-line 0.9s var(--ease-in-out) 1.05s forwards;
 }
 
 /* One band of light crosses the phone screen after it settles. */
@@ -511,61 +408,91 @@
   animation: phone-shine 1.4s var(--ease-in-out) 1.3s both;
 }
 
-/* Faint grid behind the hero, masked to fade out toward the edges. */
-@keyframes grid-in {
-  from {
-    opacity: 0;
-    transform: scale(1.04);
+/* Hero backdrop: cool light top right and bottom left over a faint grid that fades out. */
+.hero-wash {
+  background: radial-gradient(75% 35% at 50% 55%, rgb(0 102 255 / 0.1), transparent);
+}
+@media (width >= 48rem) {
+  .hero-wash {
+    background:
+      radial-gradient(45% 75% at 82% 35%, rgb(0 102 255 / 0.12), transparent),
+      radial-gradient(35% 50% at 8% 100%, rgb(0 102 255 / 0.07), transparent);
   }
 }
-.hero-grid {
-  background-image:
-    linear-gradient(rgb(11 37 69 / 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(11 37 69 / 0.055) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 65% at 68% 42%, black, transparent 78%);
-  animation: grid-in 1.6s var(--ease-out) both;
+@media (width >= 48rem) {
+  .hero-wash::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(11 37 69 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(11 37 69 / 0.05) 1px, transparent 1px);
+    background-size: 4rem 4rem;
+    mask-image: radial-gradient(55% 65% at 75% 50%, black, transparent);
+  }
 }
 
-/* Soft light that trails the cursor (--px/--py are set by the hero's pointer handler). */
+/* The same grid in blue, shown only in a circle around the cursor (--px, --py, --lit are set
+   by the hero's pointer handler). It shares the grid's origin, so the lines coincide. */
+.hero-grid-lit {
+  position: absolute;
+  inset: 0;
+  opacity: var(--lit, 0);
+  background-image:
+    linear-gradient(rgb(0 102 255 / 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 102 255 / 0.3) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  mask-image: radial-gradient(
+    15rem at var(--px, 70%) calc(var(--py, 40%) + 4.5rem),
+    black,
+    transparent
+  );
+  transition: opacity 0.5s var(--ease-standard);
+}
+/* Soft light that trails the cursor. */
 .hero-spot {
   position: absolute;
-  top: 0;
+  top: 4.5rem;
   left: 0;
   width: 34rem;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 102 255 / 0.1), transparent);
+  opacity: var(--lit, 0);
+  background: radial-gradient(closest-side, rgb(0 102 255 / 0.13), transparent);
   translate: calc(var(--px, 68vw) - 50%) calc(var(--py, 18rem) - 50%);
-  transition: translate 0.9s var(--ease-out);
+  transition:
+    translate 0.9s var(--ease-out),
+    opacity 0.5s var(--ease-standard);
 }
-
-/* Cursor depth: chips counter-move, the phone glare drifts with the pointer. */
-.hero-depth,
-.hero-depth-glare {
-  transition: translate 0.6s var(--ease-out);
+/* Two thin rings behind the phone. They lean toward the cursor and are still otherwise. */
+.hero-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -10;
+  width: min(36rem, 100vw);
+  aspect-ratio: 1.5;
+  border: 1px solid rgb(0 102 255 / 0.2);
+  border-radius: 50%;
+  translate: calc(-50% + var(--mx, 0) * 2.5rem) calc(-50% + var(--my, 0) * 2.5rem);
+  rotate: calc(-18deg + var(--mx, 0) * 24deg);
+  transition:
+    translate 1.2s var(--ease-out),
+    rotate 1.2s var(--ease-out);
 }
-.hero-depth {
-  translate: calc(var(--mx, 0) * -22px) calc(var(--my, 0) * -16px);
-}
-.hero-depth-glare {
-  translate: calc(var(--mx, 0) * 18%) 0;
+.hero-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 12% -4%;
+  border: 1px solid rgb(107 157 245 / 0.3);
+  border-radius: 50%;
+  rotate: 40deg;
 }
 
 /* Infinite loops would flicker under the global 0.01ms rule, so stop them outright. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-float,
-  .hero-orbit,
-  .hero-glow,
-  .typing-dot {
-    animation: none;
-  }
   .phone-shine {
     display: none;
-  }
-  .hero-underline path {
-    animation: none;
-    stroke-dashoffset: 0;
   }
 }
 
@@ -625,7 +552,7 @@
   }
 }
 .caret-blink {
-  animation: caret-blink 1s steps(1) infinite;
+  animation: caret-blink 1s steps(1) 4;
 }
 
 /* Homepage what-we-do: row hairlines draw in on reveal. */
@@ -650,6 +577,7 @@
     color var(--dur-micro) var(--ease-standard),
     border-color var(--dur-micro) var(--ease-standard),
     box-shadow var(--dur-base) var(--ease-out),
+    translate var(--dur-base) var(--ease-out),
     scale var(--dur-press) var(--ease-standard);
 }
 .press:active {
@@ -740,4 +668,25 @@
 }
 .sent-pop {
   animation: sent-pop var(--dur-reveal) var(--ease-pop) both;
+}
+
+/* Fewer single-word last lines in running text. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* The strip under the hero: each copy moves by its own width, so the loop has no seam. */
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* The tick on the confirmed job swells once when the booking flow lands. */
+@keyframes check-pulse {
+  50% {
+    transform: scale(1.4);
+  }
 }

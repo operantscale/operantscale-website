@@ -8,18 +8,19 @@ Pricing depends on scope and is discussed directly. OperantScale does not publis
 
 ## What OperantScale does
 
-- Digital Presence & Visibility: website design and development for detailers, service, package and landing pages, mobile-first layouts, brand and visual identity improvements, local SEO and Google Business Profile optimisation.
+- Storefront: website design and development for detailers, service, package and landing pages, mobile-first layouts, brand and visual identity improvements, local SEO and Google Business Profile optimisation.
 - Booking Systems & Business Automation: online booking and appointment scheduling, quote and enquiry forms, customer and vehicle management, CRM dashboards, automated reminders, email and SMS notifications, missed-call text back and lead follow-up.
-- Marketing & Customer Growth: Google and Meta advertising, campaign landing pages, lead generation, review collection, social creatives, customer reactivation and retention automation.
+- Retention & Follow-Up (advertising and campaign pages on request): Google and Meta advertising, campaign landing pages, lead generation, review collection, social creatives, customer reactivation and retention automation.
 
 ## Pages
 
-- [Home](https://operantscale.com/): who OperantScale is, the opportunity for detailing businesses, the three solution areas and the four-step process.
+- [Home](https://operantscale.com/): who OperantScale is, how one booking link replaces scattered messages with one organised request, a demo of the path from enquiry to follow-up, the three solution areas and the four-step process.
 - [Website design for auto detailing businesses](https://operantscale.com/services/website-design-for-detailers): how OperantScale plans and builds websites for detailing businesses: clear service and package pages, real work photos, mobile-first layouts and an easy route to enquire or book. Ownership of the domain, hosting and code is set out in the written project agreement.
 - [Booking, CRM and follow-up for detailing businesses](https://operantscale.com/services/booking-and-follow-up-for-detailers): how OperantScale sets up and connects third-party booking and CRM tools, from first enquiry to booked job, reminders and returning customers. OperantScale does not sell its own booking or CRM software; what can be automated depends on the platform chosen.
+- [Demo](https://operantscale.com/demo): interactive reference build with demo data (storefront, booking, quote request and CRM queue). Not a client project.
 - [Contact](https://operantscale.com/contact): tell OperantScale about your detailing business and what you want to fix or build.
 - [Privacy Policy](https://operantscale.com/privacy-policy): how enquiry and analytics data is handled.
-- [Terms and Conditions](https://operantscale.com/terms): terms for using the site and working with OperantScale.
+- [Terms of Use](https://operantscale.com/terms): terms for using the site and working with OperantScale.
 
 ## Contact
 

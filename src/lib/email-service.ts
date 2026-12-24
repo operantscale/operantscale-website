@@ -10,6 +10,7 @@ export interface DiscoveryRequestData {
   businessName?: string | undefined;
   /** Normalised website or Instagram URL. */
   profileUrl?: string | undefined;
+  businessType?: string | undefined;
   helpTopic: string;
   additionalContext?: string | undefined;
   submittedAt?: Date;
@@ -147,6 +148,7 @@ export async function sendAdminNotification(data: DiscoveryRequestData): Promise
         ? `<a href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener noreferrer" style="color:#0066ff;">${escapeHtml(profileUrl)}</a>`
         : "Not provided",
     ),
+    field("Business type", escapeHtml(data.businessType ?? "Not given")),
     field("Wants help with", escapeHtml(data.helpTopic)),
     field(
       "Details",

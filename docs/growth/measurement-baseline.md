@@ -35,7 +35,7 @@ Interpretation (inference, not measured): Pakistan traffic with many pageviews p
 
 ## Event implementation (verified in code)
 
-`trackEvent()` sends GA4 events only after analytics consent: `cta_click`, `contact_page_view`, `form_start`, `form_submit`, `form_success`, `email_click`, `linkedin_click`, `demo_interaction`. `form_success` carries only `form_name`, not the selected topic. No personal data is sent. Vercel custom events are not used (they need a paid Vercel plan).
+`trackEvent()` sends GA4 events only after analytics consent: `cta_click`, `contact_page_view`, `form_start`, `form_submit`, `form_success`, `email_click`, `linkedin_click`, `demo_interaction`, `demo_started`, `crm_view_opened`, `customer_flow_completed`, `generate_lead`. `generate_lead` fires when the server has saved the enquiry; `form_success` also needs both emails to be accepted, so mark only one of the two as a key event in GA4 or leads count twice. `form_success` carries only `form_name`, not the selected topic. No personal data is sent. Vercel custom events are not used (they need a paid Vercel plan).
 
 Consequence: GA4 can show a conversion rate only for consenting visitors. The full enquiry count must come from the enquiry inbox or the Supabase table, logged by hand.
 

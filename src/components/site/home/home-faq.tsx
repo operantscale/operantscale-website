@@ -5,7 +5,7 @@ import { useRevealState } from "@/lib/use-reveal-state";
 
 /**
  * Homepage FAQ. Answers follow the owner-approved policies in docs/decisions.md (Phase 8):
- * no timelines, tool names, excluded countries, service levels or guarantees.
+ * no fixed timelines, prices, tool names, excluded countries, service levels or guarantees.
  * The same list feeds the FAQPage JSON-LD in routes/index.tsx, so text and schema always match.
  */
 export const HOME_FAQS = [
@@ -30,9 +30,14 @@ export const HOME_FAQS = [
       "Often with a booking-focused website or landing page: one place that explains your services and gives people who find you on Instagram a clear way to enquire or book. Instagram stays where people discover your work.",
   },
   {
-    question: "Who owns the website, accounts and customer data?",
+    question: "Can you automatically capture Instagram DMs?",
     answer:
-      "You do, wherever possible. Domains and booking, CRM, payment and messaging accounts are set up in your business's name, and your customer data stays under your control. Ownership, licensing, hosting and handover of the website itself are set out in the written project agreement, so you are not tied to an account we own.",
+      "Not by default. It depends on whether your booking or CRM tool supports Instagram messages, on your account's permissions and on how it is set up. We check that before it goes into the scope. Where it isn't supported, a quote or booking link in your bio and replies gives people a clear place to send their details.",
+  },
+  {
+    question: "Do I own my website, accounts and customer data?",
+    answer:
+      "Yes, wherever possible. Domains and booking, CRM, payment and messaging accounts are set up in your business's name, so access stays with you, and your customer data stays under your control. Ownership, licensing, hosting and handover of the website itself are set out in the written project agreement, so you are not tied to an account we own.",
   },
   {
     question: "Can I update the website myself?",
@@ -43,6 +48,31 @@ export const HOME_FAQS = [
     question: "How does a project start?",
     answer:
       "With a conversation about your business and how customers find and book you today. We then look at your current setup and prepare a written scope. Once you agree the scope, we implement and test the work, then hand it over. Paid work starts only after the scope is agreed.",
+  },
+  {
+    question: "What affects the price?",
+    answer:
+      "The number of pages, the booking or quote flow, how many tools need connecting, and how much content you already have. You get the price with the written scope, before any paid work. Third-party tool subscriptions are separate.",
+  },
+  {
+    question: "Are there additional software or messaging fees?",
+    answer:
+      "There can be. Software subscriptions, domain and hosting charges, SMS and email usage, payment processing fees and advertising budgets may be separate from the cost of our work. Your written scope lists what is included and what you would pay for separately.",
+  },
+  {
+    question: "How long does it take, and how much of my time?",
+    answer:
+      "It depends on the scope, so the timeline is written into it. Plan for a first conversation, sending your services, prices and photos, and reviewing the work before launch.",
+  },
+  {
+    question: "Can my team use it too?",
+    answer:
+      "Usually, yes. Many booking and CRM tools support staff accounts and a shared calendar. User limits and permissions depend on the tool, so we check them before choosing.",
+  },
+  {
+    question: "Can customers send photos for a quote?",
+    answer:
+      "Yes, where the form or booking tool supports uploads. The request can collect the vehicle, its condition and photos so you can quote with fewer messages.",
   },
   {
     question: "What happens after launch?",
@@ -80,7 +110,7 @@ export function HomeFaq() {
             Something else on your mind? Ask us directly.
           </p>
           <div className="fade-item mt-5" style={d(300)}>
-            <TextLink to="/contact">Contact us</TextLink>
+            <TextLink to="/contact">Get a Booking Audit</TextLink>
           </div>
         </div>
 

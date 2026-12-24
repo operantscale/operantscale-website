@@ -3,10 +3,11 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { ClosingCta } from "@/components/site/primitives";
 import { HomeHero } from "@/components/site/home/home-hero";
-import { HomeAbout } from "@/components/site/home/home-about";
-import { HomeUnderstanding } from "@/components/site/home/home-understanding";
 import { WhatWeBuild } from "@/components/site/home/what-we-build";
 import { HomeProcess } from "@/components/site/home/home-process";
+import { HomeMarquee } from "@/components/site/home/home-marquee";
+import { HomeProblem } from "@/components/site/home/home-problem";
+import { HomeSandbox } from "@/components/site/sandbox";
 import { HOME_FAQS, HomeFaq } from "@/components/site/home/home-faq";
 import {
   ORGANIZATION_ID,
@@ -59,8 +60,9 @@ function HomePage() {
       <SiteHeader />
       <main id="main" className="pt-[4.5rem]">
         <HomeHero />
-        <HomeAbout />
-        <HomeUnderstanding />
+        <HomeMarquee />
+        <HomeProblem />
+        <HomeSandbox />
         <WhatWeBuild />
         <HomeProcess />
         <HomeFaq />

@@ -1,21 +1,20 @@
 import { useRef, type CSSProperties } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ButtonLink } from "@/components/site/primitives";
-import { MagicText } from "@/components/ui/magic-text";
 import { BlurWords } from "@/components/site/reveal";
 import { useRevealState } from "@/lib/use-reveal-state";
 
-const LEAD = "More than a digital presence.";
-const STATEMENT = "A better way to run your detailing business.";
+const LEAD = "We only work with detailers.";
+const STATEMENT = "So you never have to explain what a two-stage correction is.";
 
 const COPY = [
-  "At OperantScale, we understand that running a detailing business involves more than delivering great results. It’s also about attracting customers, managing enquiries, handling bookings, and creating an experience that keeps people coming back.",
-  "We bring websites, booking systems, business automation, and digital marketing together to help auto detailing businesses build a stronger online presence and manage customer interactions more effectively.",
+  "Good work is not enough if the call goes unanswered or the quote goes quiet.",
+  "We set up your website, booking and follow-up around how detailing jobs are found, quoted and booked.",
 ];
 
 /**
  * Homepage about block: an editorial split. The headline blurs in on the left; on the right a
- * hairline draws down, a blue marker follows reading progress and the copy fills in word by word.
+ * hairline draws down, a blue marker follows reading progress and the copy sits at full strength.
  */
 export function HomeAbout() {
   const { ref, state } = useRevealState();
@@ -80,7 +79,7 @@ export function HomeAbout() {
                 arrow
                 track={{ name: "discover_what_we_do", location: "home_about" }}
               >
-                Discover What We Do
+                See What We Do
               </ButtonLink>
             </div>
           </div>
@@ -103,7 +102,7 @@ export function HomeAbout() {
                 />
               </span>
               {COPY.map((text) => (
-                <MagicText key={text} text={text} />
+                <p key={text}>{text}</p>
               ))}
             </div>
 
@@ -114,7 +113,7 @@ export function HomeAbout() {
                 arrow
                 track={{ name: "discover_what_we_do", location: "home_about" }}
               >
-                Discover What We Do
+                See What We Do
               </ButtonLink>
             </div>
           </div>

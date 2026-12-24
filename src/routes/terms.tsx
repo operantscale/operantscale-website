@@ -27,7 +27,7 @@ function TermsPage() {
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <header className="lg:col-span-4">
               <h1 className="display-lg">Terms of Use</h1>
-              <p className="tech-label mt-4">Last updated December 2026</p>
+              <p className="tech-label mt-4">Last updated 23 December 2026</p>
             </header>
 
             <div className="space-y-10 text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 lg:col-start-6">
@@ -42,9 +42,9 @@ function TermsPage() {
               <section>
                 <h2 className="text-lg font-medium text-foreground">Demonstrations and examples</h2>
                 <p className="mt-3">
-                  Product demonstrations on this website, including the lead recovery demo and the
-                  dashboard screens, use sample data. Names, vehicles and messages in them are not
-                  real customers.
+                  Product demonstrations on this website, including the reference builds on the Demo
+                  page, use sample data. Names, vehicles and messages in them are not real
+                  customers.
                 </p>
               </section>
               <section>

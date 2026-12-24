@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DemoBadge, DemoPreview } from "@/components/site/demos";
 import { ButtonLink, ClosingCta, TextLink } from "@/components/site/primitives";
 import {
   AudienceRows,
@@ -228,6 +229,25 @@ function WebsitePage() {
           }
         />
 
+        <Section labelledBy="preview-title">
+          <SectionHeader
+            id="preview-title"
+            eyebrow="Preview"
+            title="What a storefront can look like"
+            intro="Reference builds with sample data, not client projects."
+          />
+          <div className="mt-6">
+            <DemoBadge />
+          </div>
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <DemoPreview id="landing-page" />
+            <DemoPreview id="booking-intake" />
+          </div>
+          <div className="mt-6">
+            <TextLink to="/demo">Try the interactive demo</TextLink>
+          </div>
+        </Section>
+
         <Section labelledBy="gaps-title">
           <SectionHeader
             id="gaps-title"
@@ -293,6 +313,26 @@ function WebsitePage() {
               Talk about your website
             </ButtonLink>
           </div>
+        </Section>
+
+        <Section labelledBy="pricing-title">
+          <SplitText
+            id="pricing-title"
+            eyebrow="Cost and time"
+            title="What sets the price and timeline"
+          >
+            <p>
+              Number of pages, the booking or quote flow, tools that need connecting, and how ready
+              your photos, prices and service details are.
+            </p>
+            <p>
+              Solo and mobile detailers often need one booking-focused page. Studios usually need
+              separate pages for coating, correction and PPF with inspection intake.
+            </p>
+            <p className="text-foreground">
+              Price and timeline are written into the scope before any paid work.
+            </p>
+          </SplitText>
         </Section>
 
         <Section labelledBy="examples-title">

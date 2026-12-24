@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, CalendarCheck, Megaphone, MonitorSmartphone } from "lucide-react";
 import type { CSSProperties } from "react";
-import { ButtonLink } from "@/components/site/primitives";
 import { SOLUTION_AREAS, type SolutionId } from "@/lib/site";
 import { useRevealState } from "@/lib/use-reveal-state";
 
@@ -15,20 +14,20 @@ const PILLARS: Record<
 > = {
   "digital-presence": {
     lead: "Make your business easier to find and choose.",
-    body: "Build a professional online presence that showcases your work, communicates your services, and helps potential customers discover your business.",
-    tags: ["Website Design", "Local SEO", "Google Business Profile", "Brand Experience"],
+    body: "A site that shows your work, explains your packages and is built to be found locally.",
+    tags: ["Website design", "Local SEO", "Google Business Profile"],
     Icon: MonitorSmartphone,
   },
   "booking-operations": {
     lead: "Turn customer enquiries into a smoother booking experience.",
-    body: "Simplify the way customers request appointments while bringing bookings, customer information, and communication into one organized workflow.",
-    tags: ["Online Booking", "CRM & Dashboards", "Appointment Management", "Workflow Automation"],
+    body: "One place for requests, bookings, customer and vehicle details, and messages.",
+    tags: ["Online booking", "Photo intake", "CRM", "Scheduling"],
     Icon: CalendarCheck,
   },
   "marketing-growth": {
-    lead: "Create more opportunities to attract and retain customers.",
-    body: "Reach potential customers, improve your marketing campaigns, and build better relationships with people who have already shown interest in your services.",
-    tags: ["Lead Generation", "Digital Advertising", "Customer Reactivation", "Review Workflows"],
+    lead: "Bring quiet quotes and past customers back.",
+    body: "Follow up open quotes, ask for reviews and send rebooking reminders, where your tools support it. Need ads or campaign pages too? Ask us.",
+    tags: ["Follow-ups", "Reviews", "Rebooking"],
     Icon: Megaphone,
   },
 };
@@ -39,7 +38,6 @@ const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 export function WhatWeBuild() {
   const header = useRevealState<HTMLDivElement>();
   const list = useRevealState<HTMLOListElement>(0.15);
-  const footer = useRevealState<HTMLDivElement>(0.5);
 
   return (
     <section
@@ -48,28 +46,13 @@ export function WhatWeBuild() {
       className="scroll-mt-24 overflow-clip border-t border-border"
     >
       <div className="py-[var(--section-space)]">
-        <div
-          ref={header.ref}
-          data-reveal={header.state}
-          className="page-container grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12"
-        >
-          <div className="lg:col-span-7">
-            <p className="fade-item eyebrow" style={d(0)}>
-              What we do
-            </p>
-            <h2
-              id="build-title"
-              className="fade-item mt-5 max-w-[20ch] type-section"
-              style={d(100)}
-            >
-              The right digital systems for a stronger detailing business.
-            </h2>
-          </div>
-          <p className="fade-item lede lg:col-span-5" style={d(220)}>
-            From your first online impression to the way you manage customers, we bring the
-            essential pieces together to help your detailing business operate and grow more
-            effectively.
+        <div ref={header.ref} data-reveal={header.state} className="page-container">
+          <p className="fade-item eyebrow" style={d(0)}>
+            What we do
           </p>
+          <h2 id="build-title" className="fade-item mt-5 max-w-[26ch] type-section" style={d(100)}>
+            We only work with detailers, so you never have to explain a two-stage correction.
+          </h2>
         </div>
 
         <div className="page-container">
@@ -108,20 +91,10 @@ export function WhatWeBuild() {
 
                   <div className="fade-item lg:col-span-4" style={d(index * 160 + 140)}>
                     <h3 className="type-title transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1.5">
-                      {/* The whole row links to the area's service page, or to the contact form if it has none yet. */}
-                      {area.servicePath ? (
-                        <Link to={area.servicePath} className={rowLinkClass}>
-                          {area.name}
-                        </Link>
-                      ) : (
-                        <Link
-                          to="/contact"
-                          search={{ topic: area.contactTopic }}
-                          className={rowLinkClass}
-                        >
-                          {area.name}
-                        </Link>
-                      )}
+                      {/* The whole row links to the area's service page. */}
+                      <Link to={area.servicePath} className={rowLinkClass}>
+                        {area.name}
+                      </Link>
                     </h3>
                     <p className="mt-3 max-w-[30ch] text-[1.0625rem] leading-snug text-foreground/80">
                       {lead}
@@ -130,16 +103,9 @@ export function WhatWeBuild() {
 
                   <div className="fade-item lg:col-span-5" style={d(index * 160 + 200)}>
                     <p className="max-w-[46ch] leading-relaxed text-muted-foreground">{body}</p>
-                    <ul className="mt-5 flex flex-wrap gap-1.5">
-                      {tags.map((tag) => (
-                        <li
-                          key={tag}
-                          className="rounded-full border border-border bg-background px-3 py-1 text-[0.8125rem] font-medium text-foreground/80"
-                        >
-                          {tag}
-                        </li>
-                      ))}
-                    </ul>
+                    <p className="mt-4 text-[0.875rem] font-medium text-foreground/80">
+                      {tags.join(" · ")}
+                    </p>
                   </div>
 
                   <div
@@ -152,26 +118,6 @@ export function WhatWeBuild() {
               );
             })}
           </ol>
-
-          <div
-            ref={footer.ref}
-            data-reveal={footer.state}
-            className="mt-12 flex flex-col gap-6 md:mt-14 md:flex-row md:items-center md:justify-between"
-          >
-            <p className="fade-item max-w-[40rem] type-statement" style={d(0)}>
-              Every business has different needs. We bring the right solutions together around the
-              way your detailing business works.
-            </p>
-            <div className="fade-item shrink-0" style={d(120)}>
-              <ButtonLink
-                to="/contact"
-                arrow
-                track={{ name: "discuss_business", location: "home_solutions" }}
-              >
-                Discuss Your Business
-              </ButtonLink>
-            </div>
-          </div>
         </div>
       </div>
     </section>

@@ -19,7 +19,13 @@ import {
 } from "@/lib/discovery.functions";
 import { trackEvent } from "@/lib/analytics";
 import { getBreadcrumbSchema, jsonLd, pageHead, siteConfig } from "@/lib/seo";
-import { CONTACT_TOPICS, isContactTopic, type ContactTopic } from "@/lib/site";
+import {
+  CALENDAR_URL,
+  BUSINESS_TYPES,
+  CONTACT_TOPICS,
+  isContactTopic,
+  type ContactTopic,
+} from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/contact")({
@@ -44,9 +50,18 @@ export const Route = createFileRoute("/contact")({
 const FORM_NAME = "operational_discovery"; // GA4 key events depend on this name.
 
 type FieldName =
-  "fullName" | "workEmail" | "businessName" | "profile" | "helpTopic" | "additionalContext";
-type TextField = Exclude<FieldName, "helpTopic">;
-type Values = Record<TextField, string> & { helpTopic: ContactTopic[] };
+  | "fullName"
+  | "workEmail"
+  | "businessName"
+  | "profile"
+  | "businessType"
+  | "helpTopic"
+  | "additionalContext";
+type TextField = Exclude<FieldName, "helpTopic" | "businessType">;
+type Values = Record<TextField, string> & {
+  businessType: "" | (typeof BUSINESS_TYPES)[number];
+  helpTopic: ContactTopic[];
+};
 type Errors = Partial<Record<FieldName, string>>;
 
 const FIELD_ORDER: FieldName[] = [
@@ -54,6 +69,7 @@ const FIELD_ORDER: FieldName[] = [
   "workEmail",
   "businessName",
   "profile",
+  "businessType",
   "helpTopic",
   "additionalContext",
 ];
@@ -63,6 +79,7 @@ const FIELD_LABELS: Record<FieldName, string> = {
   workEmail: "Email address",
   businessName: "Business name",
   profile: "Website or Instagram",
+  businessType: "How do you work?",
   helpTopic: "What would you like help with?",
   additionalContext: "Additional details",
 };
@@ -108,15 +125,19 @@ function ContactPage() {
           aria-labelledby="contact-title"
           className="page-container pt-10 pb-[var(--section-space)] sm:pt-14 lg:pt-20"
         >
-          {/* Split layout: the promise on the left stays in view while the form scrolls. */}
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Phones read intro, form, then next steps. Desktop puts the form in the right column. */}
+          <div className="grid gap-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10">
             <div className="lg:col-span-5">
-              <div className="lg:sticky lg:top-28">
-                <ContactIntro />
-              </div>
+              <ContactIntro />
             </div>
-            <div className="hero-rise min-w-0 lg:col-span-7" style={rise(260)}>
+            <div
+              className="hero-rise min-w-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1"
+              style={rise(260)}
+            >
               <EnquiryForm initialTopic={topic ?? ""} />
+            </div>
+            <div className="lg:col-span-5">
+              <NextSteps />
             </div>
           </div>
         </section>
@@ -141,11 +162,17 @@ function ContactIntro() {
         Let's talk about your detailing business.
       </h1>
       <p className="hero-rise lede mt-6 max-w-[30rem]" style={rise(160)}>
-        Tell us a little about your business and what you're looking to improve. We'll get back to
-        you to discuss the next steps.
+        Tell us how customers book you today. We'll get back to you by email to discuss the next
+        steps.
       </p>
+    </>
+  );
+}
 
-      <h2 className="hero-rise mt-10 text-[0.9375rem] font-medium" style={rise(220)}>
+function NextSteps() {
+  return (
+    <>
+      <h2 className="hero-rise text-[0.9375rem] font-medium" style={rise(220)}>
         What happens next
       </h2>
       <ol className="mt-4 space-y-4">
@@ -197,7 +224,25 @@ function ContactIntro() {
           <ArrowUpRight aria-hidden="true" className="size-3.5" />
           <span className="sr-only">(opens in a new tab)</span>
         </a>
+        . Prefer a call?{" "}
+        <a
+          href={`mailto:${siteConfig.email}?subject=Call%20request`}
+          onClick={() => trackEvent("email_click", { location: "contact_call" })}
+          className={linkClass}
+        >
+          Ask for one by email
+        </a>
         .
+        {CALENDAR_URL && (
+          <>
+            {" "}
+            Or{" "}
+            <a href={CALENDAR_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              pick a time
+            </a>
+            .
+          </>
+        )}
       </p>
     </>
   );
@@ -208,7 +253,7 @@ function ContactIntro() {
 /* ------------------------------------------------------------------ */
 
 const controlClass =
-  "block w-full scroll-mt-32 rounded-[0.625rem] border border-[#e3e8ee] bg-[#f5f7fa] px-4 text-base text-foreground transition-[border-color,box-shadow,background-color] duration-[var(--dur-micro)] ease-[var(--ease-standard)] placeholder:text-[#7d8a9a] hover:border-[#cfd7e1] focus:border-accent focus:bg-white focus:shadow-[0_0_0_4px_rgb(0_102_255/0.12)] focus:outline-none aria-[invalid=true]:border-destructive aria-[invalid=true]:bg-white aria-[invalid=true]:focus:shadow-[0_0_0_4px_rgb(180_35_24/0.12)]";
+  "block w-full scroll-mt-32 rounded-[0.625rem] border border-[#e3e8ee] bg-[#f5f7fa] px-4 text-base text-foreground transition-[border-color,box-shadow,background-color] duration-[var(--dur-micro)] ease-[var(--ease-standard)] placeholder:text-muted-foreground hover:border-[#cfd7e1] focus:border-accent focus:bg-white focus:shadow-[0_0_0_4px_rgb(0_102_255/0.12)] focus:outline-none aria-[invalid=true]:border-destructive aria-[invalid=true]:bg-white aria-[invalid=true]:focus:shadow-[0_0_0_4px_rgb(180_35_24/0.12)]";
 
 /** Shared card around the form and its sent state. */
 const cardClass =
@@ -223,6 +268,7 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
     workEmail: "",
     businessName: "",
     profile: "",
+    businessType: "",
     helpTopic: initialTopic ? [initialTopic] : [],
     additionalContext: "",
   });
@@ -302,6 +348,8 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
         },
       });
       if (!response?.ok) throw new Error(SUBMISSION_MESSAGES.generic);
+      // The server saved the enquiry. It also answers ok to a filled honeypot, which is no lead.
+      if (!honeypot.current?.value) trackEvent("generate_lead", { form_name: FORM_NAME });
       if (response.emailDeliverySucceeded) {
         // Primary GA4 key event. No personal data is sent.
         trackEvent("form_success", { form_name: FORM_NAME });
@@ -454,7 +502,7 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
               autoComplete="url"
               autoCapitalize="off"
               spellCheck={false}
-              placeholder="mydetailing.com or @mydetailing"
+              placeholder="yoursite.com or @handle"
               value={values.profile}
               onChange={(e) => update("profile", e.target.value)}
               onBlur={() => onBlur("profile")}
@@ -465,6 +513,28 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
       </div>
 
       <div className="mt-8 grid gap-y-6 border-t border-border/70 pt-8">
+        <fieldset className="min-w-0">
+          <legend className="mb-3 text-[0.9375rem] font-medium text-foreground">
+            {FIELD_LABELS.businessType}{" "}
+            <span className="font-normal text-muted-foreground">Optional.</span>
+          </legend>
+          <div className="flex flex-wrap gap-x-6 gap-y-1">
+            {BUSINESS_TYPES.map((type) => (
+              <label key={type} className="flex min-h-11 cursor-pointer items-center gap-2">
+                <input
+                  type="radio"
+                  name="businessType"
+                  value={type}
+                  checked={values.businessType === type}
+                  onChange={() => update("businessType", type)}
+                  className="size-4 accent-[var(--brand-blue)]"
+                />
+                {type}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <TopicPicker
           value={values.helpTopic}
           error={errors.helpTopic}
