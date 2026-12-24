@@ -12,7 +12,7 @@ export const Route = createFileRoute("/demo")({
     ...pageHead({
       title: "Booking and CRM Demo for Detailers | OperantScale",
       description:
-        "Try a reference build with demo data: choose a package, book a time and move the job through a CRM queue. Not a client project.",
+        "Explore an example detailing website, its booking form and the shop dashboard behind it. A reference build with demo data, not a client project.",
       path: "/demo",
     }),
     scripts: [jsonLd(getBreadcrumbSchema([{ name: "Demo", path: "/demo" }]))],
@@ -27,15 +27,18 @@ function DemoPage() {
       <main id="main" className="pt-[4.5rem]">
         <div className="page-container pt-10 pb-[var(--section-space)] sm:pt-14">
           <Breadcrumbs current="Demo" />
-          <h1 className="mt-6 max-w-[20ch] type-page">Try the booking and CRM flow.</h1>
+          <h1 className="mt-6 max-w-[24ch] type-page">
+            Explore a detailing business website and booking system.
+          </h1>
           <p className="lede mt-5 max-w-[40rem]">
-            A reference build with demo data, not a client project. Book a job, then move it through
-            the queue.
+            See how customers request a service and how the shop manages their enquiries and
+            appointments.
           </p>
-          <div className="mt-10">
-            <Sandbox fullScreenLink={false} />
-          </div>
+          <section id="demos" aria-label="Interactive demo" className="mt-10 scroll-mt-24">
+            <Sandbox />
+          </section>
 
+          {/* shortcut: opens the older deployed booking app; use its /demo page once that is live. */}
           <section aria-labelledby="live-title" className="mt-16 max-w-[40rem]">
             <h2 id="live-title" className="type-title">
               Run the full booking app

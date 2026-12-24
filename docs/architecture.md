@@ -43,11 +43,14 @@ src/
     primitives.tsx           SitePath type, buttonClass, ButtonLink, TextLink, ArrowDot,
                              Breadcrumbs, ClosingCta
     reveal.tsx               BlurWords
-    home/                    home-hero, home-marquee, home-problem, what-we-build, home-process, home-faq, live-app (home-about, home-understanding and home-paths are no longer used)
+    service-page.tsx         ServicePage: the one layout behind every /services page, plus its JSON-LD
+    service-visuals.tsx      hero visuals and examples for the service pages (captures in public/demo-shots/services)
+    faq-list.tsx             FaqList accordion, shared by the homepage and service pages
+    home/                    home-hero, home-marquee, home-problem, what-we-build, service-previews, home-process, home-faq (home-about, home-understanding, home-paths and live-app are no longer used)
   components/ui/magic-text.tsx  scroll-filled text (only imported by the unused home-about)
   lib/
     seo.ts                   siteConfig, default title/description, pageHead(), schema helpers
-    site.ts                  NAV_LINKS, SOLUTION_AREAS, CONTACT_TOPICS
+    site.ts                  NAV_LINKS, SERVICES, CONTACT_TOPICS
     analytics.ts             GA4 wrapper: enable/disable on consent, trackPageView, trackEvent
     consent.ts               analytics consent storage and events
     discovery.functions.ts   zod schema + submitDiscoveryRequest server function
@@ -63,7 +66,7 @@ supabase/                    config.toml (project id), migrations/
 
 ## Routing
 
-File-based routes in `src/routes`. Current routes: `/`, `/contact` (accepts `?topic=` validated against `CONTACT_TOPICS`), `/privacy-policy`, `/terms`. Unknown paths render `NotFoundComponent` with HTTP 404 (verified on the live site). Errors render `ErrorComponent` with a retry.
+File-based routes in `src/routes`. Current routes: `/`, `/demo`, three service pages (`/services/website-design-for-detailers`, `/services/booking-and-follow-up-for-detailers` for booking and CRM, `/services/customer-follow-up-for-detailers`), `/contact` (accepts `?topic=` validated against `CONTACT_TOPICS`), `/privacy-policy`, `/terms`. Unknown paths render `NotFoundComponent` with HTTP 404 (verified on the live site). Errors render `ErrorComponent` with a retry.
 
 Homepage sections are reached by hash: `#demos`, `#what-we-do`, `#how-it-works`, `#faq`.
 
@@ -74,19 +77,19 @@ Adding a route: create the file, add the path to `SitePath` in `primitives.tsx`,
 ## Components and primitives
 
 - Content (nav, service areas, contact topics) lives in `src/lib/site.ts`; header, footer, homepage and contact read from it.
-- Buttons: `ButtonLink` (variants `primary`, `secondary`, `inverse`, `ghost-inverse`; optional `arrow` and `track` for analytics). `buttonClass()` for non-link buttons.
+- Buttons: `ButtonLink` (variants `primary`, `secondary`, `accent`; optional `arrow` and `track` for analytics). `buttonClass()` for non-link buttons.
 - Reveal animation: `useRevealState()` sets `data-reveal` to `armed`/`in` only on the client and only when motion is allowed; CSS in `styles.css` hides and reveals `.blur-word` and `.fade-item`.
 
 ## Server function: contact form
 
 `submitDiscoveryRequest` (POST) in `src/lib/discovery.functions.ts`:
 
-1. Server-only input guard `assertBoundedDiscoveryInput()` rejects non-object input and a `helpTopic` that is not an array or is longer than `CONTACT_TOPICS.length`. Then it validates with `discoverySchema` (name, email, optional business name, optional website/Instagram normalised to an https URL, topic array, details up to 2,000 chars, honeypot `company_url_confirm`, `elapsedMs`). Control characters are stripped.
+1. Server-only input guard `assertBoundedDiscoveryInput()` rejects non-object input and a `helpTopic` that is not an array or is longer than `CONTACT_TOPICS.length`. Then it validates with `discoverySchema` (name, business name, email, at least one topic are required; phone, website/Instagram normalised to an https URL and details up to 2,000 chars are optional; honeypot `company_url_confirm`, `elapsedMs`). Control characters are stripped.
 2. Honeypot filled → returns success without storing or sending.
 3. `elapsedMs` < 3,000 → visitor-facing "too fast" error.
 4. Per-IP rate limit (5 per 10 minutes, in memory).
 5. Requires `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`.
-6. Inserts into Supabase first (source of truth); only then sends emails.
+6. Inserts into Supabase first (source of truth); only then sends emails. The table has no phone column, so the number is written as the first line of `additional_context`.
 7. Returns `{ ok, emailDeliverySucceeded }`. Only predefined visitor-safe messages leave the server.
 
 In development it calls `process.loadEnvFile()` to load `.env` inside the Nitro worker.

@@ -34,8 +34,8 @@ function TermsPage() {
               <section>
                 <h2 className="text-lg font-medium text-foreground">Use of this website</h2>
                 <p className="mt-3">
-                  This website describes the websites, booking systems and marketing OperantScale
-                  builds for detailing businesses. It is general information and is not
+                  This website describes the websites, booking, CRM and follow-up systems
+                  OperantScale builds for detailing businesses. It is general information and is not
                   professional, legal or business advice.
                 </p>
               </section>

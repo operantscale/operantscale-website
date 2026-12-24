@@ -39,7 +39,7 @@ const RECOVERY_LINKS: { to: SitePath; hash?: string; label: string; note: string
     to: "/",
     hash: "what-we-do",
     label: "What we do",
-    note: "Websites, booking and marketing for detailers.",
+    note: "Websites, booking, CRM and follow-ups for detailers.",
   },
   { to: "/", hash: "how-it-works", label: "How it works", note: "How a project runs." },
   { to: "/contact", label: "Contact", note: "Tell us about your business." },
@@ -108,7 +108,7 @@ function NotFoundComponent() {
             variant="secondary"
             track={{ name: "lets_talk", location: "not_found" }}
           >
-            Get a Booking Audit
+            Request a Booking Audit
           </ButtonLink>
         </>
       }

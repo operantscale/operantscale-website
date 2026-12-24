@@ -7,10 +7,10 @@ import { Resend } from "resend";
 export interface DiscoveryRequestData {
   fullName: string;
   workEmail: string;
-  businessName?: string | undefined;
+  businessName: string;
+  phone?: string | undefined;
   /** Normalised website or Instagram URL. */
   profileUrl?: string | undefined;
-  businessType?: string | undefined;
   helpTopic: string;
   additionalContext?: string | undefined;
   submittedAt?: Date;
@@ -98,7 +98,7 @@ function layout(title: string, body: string): string {
     <p style="margin:0 0 28px;font-size:14px;font-weight:600;letter-spacing:-0.01em;">OperantScale</p>
     ${body}
     <p style="margin:40px 0 0;padding-top:20px;border-top:1px solid #e3e8ee;font-size:12px;color:#53657a;">
-      OperantScale, websites, booking and marketing for detailing businesses.<br>
+      OperantScale, websites and business systems for auto detailing businesses.<br>
       <a href="https://operantscale.com" style="color:#0066ff;">operantscale.com</a>
     </p>
   </div>
@@ -141,18 +141,18 @@ export async function sendAdminNotification(data: DiscoveryRequestData): Promise
       "Email",
       `<a href="mailto:${escapeHtml(data.workEmail)}" style="color:#0066ff;">${escapeHtml(data.workEmail)}</a>`,
     ),
-    field("Business", data.businessName ? escapeHtml(data.businessName) : "Not provided"),
+    field("Business", escapeHtml(data.businessName)),
+    field("Phone / WhatsApp", data.phone ? escapeHtml(data.phone) : "Not provided"),
     field(
       "Website or Instagram",
       profileUrl
         ? `<a href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener noreferrer" style="color:#0066ff;">${escapeHtml(profileUrl)}</a>`
         : "Not provided",
     ),
-    field("Business type", escapeHtml(data.businessType ?? "Not given")),
     field("Wants help with", escapeHtml(data.helpTopic)),
     field(
-      "Details",
-      data.additionalContext ? escapeMultiline(data.additionalContext) : "None given",
+      "Enquiries and bookings today",
+      data.additionalContext ? escapeMultiline(data.additionalContext) : "Not provided",
     ),
     field("Received", escapeHtml(submittedAt)),
   ].join("");
@@ -169,7 +169,7 @@ export async function sendAdminNotification(data: DiscoveryRequestData): Promise
       from: getFromEmail(),
       to: ADMIN_EMAIL,
       replyTo: data.workEmail,
-      subject: subjectText(data.businessName ? `${title} (${data.businessName})` : title),
+      subject: subjectText(`${title} (${data.businessName})`),
       html,
     },
     "admin notification",
@@ -187,8 +187,8 @@ export async function sendUserConfirmation(data: DiscoveryRequestData): Promise<
   // repeated, so this email cannot carry someone else's message to a stranger.
   const html = layout(
     "We've received your message",
-    `<h1 style="margin:0 0 20px;font-size:22px;font-weight:500;line-height:1.3;">Thanks, ${escapeHtml(firstName)}. Your message is with us.</h1>
-    <p style="margin:0 0 16px;font-size:15px;">We read every enquiry ourselves. We'll reply by email, and if it makes sense to talk, we'll suggest a short call to understand how your business runs today.</p>
+    `<h1 style="margin:0 0 20px;font-size:22px;font-weight:500;line-height:1.3;">Thanks, ${escapeHtml(firstName)}. Your enquiry has been received.</h1>
+    <p style="margin:0 0 16px;font-size:15px;">We'll review the details and reply by email. If it's a good fit, we'll discuss the requirements and next steps with you.</p>
     <p style="margin:0 0 16px;font-size:15px;">You asked about: <strong style="font-weight:600;">${escapeHtml(data.helpTopic)}</strong>.</p>
     <p style="margin:0 0 16px;font-size:15px;">If you think of anything else, just reply to this email.</p>
     <p style="margin:24px 0 0;font-size:15px;">Sabeeh<br><span style="color:#53657a;">OperantScale</span></p>`,

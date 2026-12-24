@@ -1,17 +1,17 @@
 /**
- * Shared site content: navigation, the three solution areas and the contact topics.
+ * Shared site content: navigation, the four services and the contact topics.
  * Pages read from here so names and links stay identical everywhere.
  */
 
-/** Header and footer links. Each jumps to a band of the homepage; the logo goes home. */
+/** Header and footer links: the demo page, then bands of the homepage. The logo goes home. */
 export const NAV_LINKS = [
-  { label: "Demos", to: "/", hash: "demos" },
+  { label: "Demos", to: "/demo", hash: "" },
   { label: "Services", to: "/", hash: "what-we-do" },
   { label: "How It Works", to: "/", hash: "how-it-works" },
   { label: "FAQ", to: "/", hash: "faq" },
 ] as const;
 
-/** The running reference app. Booking there writes to a demo database. */
+/** Booking page of the running reference app, linked from /demo. */
 export const LIVE_DEMO_URL = "https://operantscale-demo.vercel.app/book";
 
 /** Set to a scheduling page to show a "pick a time" link on the contact page. */
@@ -19,86 +19,40 @@ export const CALENDAR_URL: string = "";
 
 export type NavLink = (typeof NAV_LINKS)[number];
 
-export type SolutionId = "digital-presence" | "booking-operations" | "marketing-growth";
-
 /** Service pages. */
 export type ServicePath =
-  "/services/website-design-for-detailers" | "/services/booking-and-follow-up-for-detailers";
+  | "/services/website-design-for-detailers"
+  | "/services/booking-and-follow-up-for-detailers"
+  | "/services/customer-follow-up-for-detailers";
 
-export type SolutionArea = {
-  id: SolutionId;
-  /** Two-digit index shown beside the name. */
-  number: string;
-  /** Full name used in headings, navigation and the footer. */
-  name: string;
-  /** One line that says what the area covers, in plain words. */
-  summary: string;
-  /** The services in this area, short enough for a list. */
-  includes: readonly string[];
-  /** Value sent with the contact form when a visitor arrives from this area. */
-  contactTopic: ContactTopic;
-  /** The service page that covers this area. */
-  servicePath: ServicePath;
-};
-
-export const SOLUTION_AREAS: readonly SolutionArea[] = [
+/** The four services. Booking and CRM share a page, so each links to its own part of it. */
+export const SERVICES: readonly { label: string; to: ServicePath; hash: string }[] = [
   {
-    id: "digital-presence",
-    number: "01",
-    name: "Storefront",
-    summary:
-      "A professional online presence that helps customers understand your services, trust your work and find you on Google.",
-    includes: [
-      "Website design and development",
-      "Service, package and landing pages",
-      "Mobile-first layouts",
-      "Brand and visual identity improvements",
-      "Local SEO and Google Business Profile",
-    ],
-    contactTopic: "Website & Online Presence",
-    servicePath: "/services/website-design-for-detailers",
+    label: "Website & Online Presence",
+    to: "/services/website-design-for-detailers",
+    hash: "",
   },
   {
-    id: "booking-operations",
-    number: "02",
-    name: "Booking & Intake",
-    summary:
-      "Easier appointment requests for customers, and one organised place for you to manage bookings, enquiries and follow-ups.",
-    includes: [
-      "Online booking and scheduling",
-      "Quote and enquiry forms",
-      "Customer and vehicle records",
-      "Reminders, email and SMS notifications",
-      "Missed-call text back and lead follow-up",
-    ],
-    contactTopic: "Booking Systems",
-    servicePath: "/services/booking-and-follow-up-for-detailers",
+    label: "Online Booking",
+    to: "/services/booking-and-follow-up-for-detailers",
+    hash: "online-booking",
   },
   {
-    id: "marketing-growth",
-    number: "03",
-    name: "Retention & Follow-Up",
-    summary: "Follow up quiet quotes, collect reviews and bring past customers back.",
-    includes: [
-      "Google and Meta advertising",
-      "Campaign landing pages",
-      "Review collection",
-      "Customer reactivation and retention",
-      "Social creatives and promotional designs",
-    ],
-    contactTopic: "Marketing & Advertising",
-    servicePath: "/services/booking-and-follow-up-for-detailers",
+    label: "Customer CRM",
+    to: "/services/booking-and-follow-up-for-detailers",
+    hash: "customer-crm",
   },
-] as const;
+  { label: "Follow-ups", to: "/services/customer-follow-up-for-detailers", hash: "" },
+];
 
 export const CONTACT_TOPICS = [
   "Website & Online Presence",
-  "Booking Systems",
-  "Marketing & Advertising",
+  "Online Booking",
+  "Customer CRM",
+  "Quote Follow-ups",
+  "Local SEO & Marketing",
   "Not Sure Yet",
 ] as const;
-
-export const BUSINESS_TYPES = ["Solo or mobile", "Studio or shop"] as const;
 
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 

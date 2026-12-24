@@ -120,12 +120,13 @@ car detailing near me 368,000 US / 12,100 UK / 40,500 CA / 22,200 AU · mobile d
 
 ## Page ownership (Phase 9, 2026-12-19)
 
-| Page                                            | Owns                                                                   | Must not target                          |
-| ----------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------- |
-| `/`                                             | Brand ("OperantScale"), "digital agency for auto detailing businesses" | The A and B commercial phrases           |
-| `/services/website-design-for-detailers`        | Cluster A                                                              | Consumer "car detailing website" phrases |
-| `/services/booking-and-follow-up-for-detailers` | Cluster B                                                              | Software brand names as targets          |
-| Clusters C and D                                | No page yet; homepage and contact topics only                          | -                                        |
+| Page                                            | Owns                                                                   | Must not target                                       |
+| ----------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------- |
+| `/`                                             | Brand ("OperantScale"), "digital agency for auto detailing businesses" | The A and B commercial phrases                        |
+| `/services/website-design-for-detailers`        | Cluster A                                                              | Consumer "car detailing website" phrases              |
+| `/services/booking-and-follow-up-for-detailers` | Cluster B                                                              | Software brand names as targets                       |
+| `/services/customer-follow-up-for-detailers`    | Quote follow-up and customer retention (not researched yet)            | Booking and CRM terms, which stay on the booking page |
+| Clusters C and D                                | No page yet; homepage and contact topics only                          | -                                                     |
 
 The homepage title change in PR #15 removes the overlap between `/` and the two service pages.
 

@@ -1,68 +1,88 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
+import type { ReactNode } from "react";
 import { Logo } from "./logo";
 import { CookieSettingsButton } from "./cookie-consent";
+import type { SitePath } from "./primitives";
 import { trackEvent } from "@/lib/analytics";
 import { siteConfig } from "@/lib/seo";
-import { NAV_LINKS, SOLUTION_AREAS } from "@/lib/site";
+import { SERVICES } from "@/lib/site";
 
 const linkClass =
-  "link-draw inline-flex min-h-11 items-center text-ink-foreground/90 hover:text-ink-foreground";
+  "inline-flex min-h-10 items-center py-1 text-ink-foreground/85 underline-offset-4 transition-colors duration-200 hover:text-[var(--brand-blue-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue-soft)]";
+
+type FooterLink = { label: string; to: SitePath; hash: string };
+
+const COMPANY: readonly FooterLink[] = [
+  { label: "Home", to: "/", hash: "" },
+  { label: "Services", to: "/", hash: "what-we-do" },
+  { label: "How It Works", to: "/", hash: "how-it-works" },
+  { label: "FAQ", to: "/", hash: "faq" },
+  { label: "Contact", to: "/contact", hash: "" },
+];
+
+const EXPLORE: readonly FooterLink[] = [
+  { label: "Interactive Demo", to: "/demo", hash: "" },
+  { label: "Request a Booking Audit", to: "/contact", hash: "" },
+];
+
+function Column({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h2 className="text-[0.9375rem] font-medium text-ink-foreground">{title}</h2>
+      <ul className="mt-2">{children}</ul>
+    </div>
+  );
+}
+
+function Links({ items }: { items: readonly FooterLink[] }) {
+  return items.map(({ label, to, hash }) => (
+    <li key={label}>
+      <Link to={to} hash={hash} className={linkClass}>
+        {label}
+      </Link>
+    </li>
+  ));
+}
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-ink-foreground">
-      <div className="page-container pt-16 pb-10 sm:pt-20">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="sm:col-span-2 lg:col-span-4">
-            <Link to="/" aria-label="OperantScale home" className="inline-block">
-              <Logo className="-ml-3 h-16 brightness-0 invert" />
+    <footer className="bg-frame text-ink-foreground">
+      <div className="page-container pt-10 pb-6 sm:pt-16 sm:pb-8">
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3.1fr)]">
+          <div>
+            <Link
+              to="/"
+              aria-label="OperantScale home"
+              className="inline-block rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue-soft)]"
+            >
+              <Logo className="-mt-4 -ml-3 h-16 brightness-0 invert" />
             </Link>
-            <p className="mt-5 max-w-[26rem] text-[0.9375rem] leading-7 text-ink-muted">
-              Websites, booking systems, automation and marketing for automotive detailing
-              businesses. We work remotely with detailers in different countries.
+            <p className="max-w-[17rem] text-[0.9375rem] leading-relaxed text-pretty text-ink-muted">
+              Websites and business systems for auto detailing businesses.
             </p>
           </div>
 
-          <nav aria-label="Footer" className="lg:col-span-2">
-            <p className="tech-label text-ink-muted">Company</p>
-            <ul className="mt-2 text-[0.9375rem]">
-              {NAV_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link to={item.to} hash={item.hash} className={linkClass}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link to="/contact" className={linkClass}>
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </nav>
-
-          <nav aria-label="Solutions" className="lg:col-span-3">
-            <p className="tech-label text-ink-muted">Solutions</p>
-            <ul className="mt-2 text-[0.9375rem]">
-              {SOLUTION_AREAS.map((area) => (
-                <li key={area.id}>
-                  <Link to={area.servicePath} className={linkClass}>
-                    {area.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="lg:col-span-3">
-            <p className="tech-label text-ink-muted">Get in touch</p>
-            <ul className="mt-2 text-[0.9375rem]">
+          {/* Phones: short lists on the left, long labels on the right. */}
+          <nav
+            aria-label="Footer"
+            className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-5 gap-y-7 text-[0.875rem] sm:text-[0.9375rem] md:grid-cols-[1fr_1.5fr_1.4fr_1.5fr]"
+          >
+            <Column title="Company">
+              <Links items={COMPANY} />
+            </Column>
+            <Column title="Services">
+              <Links items={SERVICES} />
+            </Column>
+            <Column title="Explore">
+              <Links items={EXPLORE} />
+            </Column>
+            <Column title="Get in touch">
               <li>
                 <a
                   href={`mailto:${siteConfig.email}`}
                   onClick={() => trackEvent("email_click", { location: "footer" })}
-                  className={`${linkClass} break-all`}
+                  className={`${linkClass} [overflow-wrap:anywhere]`}
                 >
                   {siteConfig.email}
                 </a>
@@ -79,20 +99,20 @@ export function SiteFooter() {
                   <span className="sr-only">(opens in a new tab)</span>
                 </a>
               </li>
-            </ul>
-          </div>
+            </Column>
+          </nav>
         </div>
 
-        <div className="mt-16 flex flex-col gap-4 border-t border-ink-border pt-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} OperantScale. All rights reserved.</p>
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
+        <div className="mt-8 flex flex-col gap-1 border-t border-ink-border pt-4 text-[0.875rem] text-ink-muted sm:mt-12 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} OperantScale</p>
+          <div className="flex flex-wrap items-center gap-x-6">
             <Link to="/privacy-policy" className={linkClass}>
               Privacy Policy
             </Link>
             <Link to="/terms" className={linkClass}>
-              Terms of Use
+              Terms and Conditions
             </Link>
-            <CookieSettingsButton className="link-draw min-h-11 text-left hover:text-ink-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue-soft)]" />
+            <CookieSettingsButton className={linkClass} />
           </div>
         </div>
       </div>

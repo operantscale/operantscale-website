@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowUpRight, Check, LoaderCircle } from "lucide-react";
 import {
@@ -9,6 +9,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { Eyebrow } from "@/components/site/service-page";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { ArrowDot, Breadcrumbs, TextLink, buttonClass } from "@/components/site/primitives";
@@ -19,13 +20,7 @@ import {
 } from "@/lib/discovery.functions";
 import { trackEvent } from "@/lib/analytics";
 import { getBreadcrumbSchema, jsonLd, pageHead, siteConfig } from "@/lib/seo";
-import {
-  CALENDAR_URL,
-  BUSINESS_TYPES,
-  CONTACT_TOPICS,
-  isContactTopic,
-  type ContactTopic,
-} from "@/lib/site";
+import { CALENDAR_URL, CONTACT_TOPICS, isContactTopic, type ContactTopic } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/contact")({
@@ -33,9 +28,9 @@ export const Route = createFileRoute("/contact")({
     isContactTopic(search["topic"]) ? { topic: search["topic"] } : {},
   head: () => ({
     ...pageHead({
-      title: "Contact OperantScale | Let's Talk About Your Detailing Business",
+      title: "Contact OperantScale | Websites and Booking for Detailers",
       description:
-        "Tell us how your detailing business runs and what you want to improve: your website, online booking, follow-ups or marketing. We reply to every message by email.",
+        "Tell us about your detailing business, how customers enquire today and what you'd like to improve. We'll review your message and reply by email.",
       path: "/contact",
     }),
     scripts: [jsonLd(getBreadcrumbSchema([{ name: "Contact", path: "/contact" }]))],
@@ -51,37 +46,36 @@ const FORM_NAME = "operational_discovery"; // GA4 key events depend on this name
 
 type FieldName =
   | "fullName"
-  | "workEmail"
   | "businessName"
+  | "workEmail"
+  | "phone"
   | "profile"
-  | "businessType"
   | "helpTopic"
   | "additionalContext";
-type TextField = Exclude<FieldName, "helpTopic" | "businessType">;
+type TextField = Exclude<FieldName, "helpTopic">;
 type Values = Record<TextField, string> & {
-  businessType: "" | (typeof BUSINESS_TYPES)[number];
   helpTopic: ContactTopic[];
 };
 type Errors = Partial<Record<FieldName, string>>;
 
 const FIELD_ORDER: FieldName[] = [
   "fullName",
-  "workEmail",
   "businessName",
+  "workEmail",
+  "phone",
   "profile",
-  "businessType",
   "helpTopic",
   "additionalContext",
 ];
 
 const FIELD_LABELS: Record<FieldName, string> = {
   fullName: "Full name",
-  workEmail: "Email address",
   businessName: "Business name",
+  workEmail: "Email address",
+  phone: "Phone / WhatsApp",
   profile: "Website or Instagram",
-  businessType: "How do you work?",
   helpTopic: "What would you like help with?",
-  additionalContext: "Additional details",
+  additionalContext: "What's happening with your enquiries and bookings today?",
 };
 
 function validate(values: Values) {
@@ -99,15 +93,9 @@ function validate(values: Values) {
 const KNOWN_MESSAGES = new Set<string>(Object.values(SUBMISSION_MESSAGES));
 
 const NEXT_STEPS = [
-  ["We read your message", "Every enquiry is read by a person, not sorted by a bot."],
-  [
-    "We reply by email",
-    "If it makes sense to talk, we'll suggest a short call at a time that suits you.",
-  ],
-  [
-    "You get an honest recommendation",
-    "If it's a fit, a written scope follows. If it isn't, we'll say so.",
-  ],
+  "We review your enquiry.",
+  "We reply by email.",
+  "If appropriate, we discuss the requirements and next steps.",
 ] as const;
 
 /* ------------------------------------------------------------------ */
@@ -158,12 +146,19 @@ function ContactIntro() {
       <div className="hero-rise">
         <Breadcrumbs current="Contact" />
       </div>
-      <h1 id="contact-title" className="hero-rise mt-6 max-w-[14ch] type-page" style={rise(80)}>
+      <div className="hero-rise mt-7" style={rise(40)}>
+        <Eyebrow>Get in touch</Eyebrow>
+      </div>
+      <h1
+        id="contact-title"
+        className="hero-rise mt-4 max-w-[15ch] text-[clamp(2.125rem,3.9vw,3.25rem)] leading-[1.08] font-semibold tracking-[-0.026em]"
+        style={rise(80)}
+      >
         Let's talk about your detailing business.
       </h1>
-      <p className="hero-rise lede mt-6 max-w-[30rem]" style={rise(160)}>
-        Tell us how customers book you today. We'll get back to you by email to discuss the next
-        steps.
+      <p className="hero-rise lede mt-5 max-w-[30rem] text-pretty" style={rise(160)}>
+        Tell us a little about your business, how customers currently enquire and what you'd like to
+        improve. We'll review your message and get back to you with the next steps.
       </p>
     </>
   );
@@ -175,42 +170,33 @@ function NextSteps() {
       <h2 className="hero-rise text-[0.9375rem] font-medium" style={rise(220)}>
         What happens next
       </h2>
-      <ol className="mt-4 space-y-4">
-        {NEXT_STEPS.map(([title, body], index) => (
+      <ol className="mt-3 border-t border-border">
+        {NEXT_STEPS.map((step, index) => (
           <li
-            key={title}
-            className="hero-rise grid grid-cols-[1.5rem_1fr] gap-x-3"
+            key={step}
+            className="hero-rise grid grid-cols-[2rem_1fr] border-b border-border py-3.5"
             style={rise(280 + index * 70)}
           >
-            <span
-              aria-hidden="true"
-              className="mt-0.5 flex size-5 items-center justify-center rounded-full bg-accent text-accent-foreground"
-            >
-              <Check className="size-3" strokeWidth={3} />
+            <span aria-hidden="true" className="text-[0.875rem] leading-6 font-medium text-accent">
+              {`0${index + 1}`}
             </span>
-            <div>
-              <p className="font-medium">{title}</p>
-              <p className="mt-0.5 text-[0.9375rem] leading-relaxed text-muted-foreground">
-                {body}
-              </p>
-            </div>
+            {step}
           </li>
         ))}
       </ol>
 
-      <p
-        className="hero-rise mt-10 border-t border-border pt-6 text-[0.9375rem] text-muted-foreground"
+      <div
+        className="hero-rise mt-7 flex flex-col items-start gap-1 text-[0.9375rem]"
         style={rise(500)}
       >
-        Rather write directly? Email{" "}
+        <p className="text-muted-foreground">Rather write directly?</p>
         <a
           href={`mailto:${siteConfig.email}`}
           onClick={() => trackEvent("email_click", { location: "contact_aside" })}
-          className={linkClass}
+          className={cn(linkClass, "min-h-10")}
         >
           {siteConfig.email}
-        </a>{" "}
-        or message{" "}
+        </a>
         <a
           href={siteConfig.social.instagram}
           target="_blank"
@@ -218,32 +204,23 @@ function NextSteps() {
           onClick={() =>
             trackEvent("cta_click", { cta_name: "instagram", location: "contact_aside" })
           }
-          className={linkClass}
+          className={cn(linkClass, "min-h-10")}
         >
-          @operantscale
+          OperantScale on Instagram
           <ArrowUpRight aria-hidden="true" className="size-3.5" />
           <span className="sr-only">(opens in a new tab)</span>
         </a>
-        . Prefer a call?{" "}
-        <a
-          href={`mailto:${siteConfig.email}?subject=Call%20request`}
-          onClick={() => trackEvent("email_click", { location: "contact_call" })}
-          className={linkClass}
-        >
-          Ask for one by email
-        </a>
-        .
         {CALENDAR_URL && (
-          <>
-            {" "}
-            Or{" "}
-            <a href={CALENDAR_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              pick a time
-            </a>
-            .
-          </>
+          <a
+            href={CALENDAR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(linkClass, "min-h-10")}
+          >
+            Pick a time
+          </a>
         )}
-      </p>
+      </div>
     </>
   );
 }
@@ -265,10 +242,10 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
   const submit = useServerFn(submitDiscoveryRequest);
   const [values, setValues] = useState<Values>({
     fullName: "",
-    workEmail: "",
     businessName: "",
+    workEmail: "",
+    phone: "",
     profile: "",
-    businessType: "",
     helpTopic: initialTopic ? [initialTopic] : [],
     additionalContext: "",
   });
@@ -288,7 +265,7 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
     shownAt.current = Date.now();
   }, []);
 
-  // Arriving from a solution link (?topic=...) after the form has mounted.
+  // Arriving from a service link (?topic=...) after the form has mounted.
   useEffect(() => {
     if (initialTopic)
       setValues((current) =>
@@ -379,12 +356,11 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
           className="hero-rise mt-7 max-w-[22ch] type-title focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           style={rise(120)}
         >
-          Thanks{firstName ? `, ${firstName}` : ""}. Your message is with us.
+          Thanks for reaching out{firstName ? `, ${firstName}` : ""}.
         </h2>
         <p className="hero-rise lede mt-4 max-w-[34rem]" style={rise(200)}>
-          We'll reply by email to{" "}
-          <span className="font-medium text-foreground">{values.workEmail.trim()}</span>. If it
-          makes sense to talk, we'll suggest a short call.
+          Your enquiry has been received. We'll review the details and get back to you at{" "}
+          <span className="font-medium text-foreground">{values.workEmail.trim()}</span>.
           {confirmationSent && " A short confirmation is on its way to your inbox now."}
         </p>
         <div className="hero-rise mt-8 border-t border-border pt-6" style={rise(280)}>
@@ -411,6 +387,9 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
       >
         Tell us how we can help
       </h2>
+      <p className="mt-2 text-[0.875rem] text-muted-foreground">
+        Fields marked <span className="text-accent">*</span> are required.
+      </p>
 
       {showSummary && errorList.length > 0 && (
         <div
@@ -444,17 +423,32 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
         </div>
       )}
 
-      <div className="mt-8 grid gap-x-4 gap-y-5 sm:grid-cols-2">
+      <div className="mt-6 grid gap-x-4 gap-y-5 sm:grid-cols-2">
         <Field name="fullName" required error={errors.fullName}>
           {(props) => (
             <input
               {...props}
               type="text"
               autoComplete="name"
-              placeholder="Alex Morgan"
+              placeholder="Your full name"
               value={values.fullName}
               onChange={(e) => update("fullName", e.target.value)}
               onBlur={() => onBlur("fullName")}
+              className={cn(controlClass, "h-12")}
+            />
+          )}
+        </Field>
+
+        <Field name="businessName" required error={errors.businessName}>
+          {(props) => (
+            <input
+              {...props}
+              type="text"
+              autoComplete="organization"
+              placeholder="Your detailing business"
+              value={values.businessName}
+              onChange={(e) => update("businessName", e.target.value)}
+              onBlur={() => onBlur("businessName")}
               className={cn(controlClass, "h-12")}
             />
           )}
@@ -478,63 +472,44 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
           )}
         </Field>
 
-        <Field name="businessName" error={errors.businessName}>
+        <Field name="phone" error={errors.phone}>
           {(props) => (
             <input
               {...props}
-              type="text"
-              autoComplete="organization"
-              placeholder="Morgan Mobile Detailing"
-              value={values.businessName}
-              onChange={(e) => update("businessName", e.target.value)}
-              onBlur={() => onBlur("businessName")}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="+1 555 000 0000"
+              value={values.phone}
+              onChange={(e) => update("phone", e.target.value)}
+              onBlur={() => onBlur("phone")}
               className={cn(controlClass, "h-12")}
             />
           )}
         </Field>
 
-        <Field name="profile" error={errors.profile}>
-          {(props) => (
-            <input
-              {...props}
-              type="text"
-              inputMode="url"
-              autoComplete="url"
-              autoCapitalize="off"
-              spellCheck={false}
-              placeholder="yoursite.com or @handle"
-              value={values.profile}
-              onChange={(e) => update("profile", e.target.value)}
-              onBlur={() => onBlur("profile")}
-              className={cn(controlClass, "h-12")}
-            />
-          )}
-        </Field>
+        <div className="sm:col-span-2">
+          <Field name="profile" error={errors.profile}>
+            {(props) => (
+              <input
+                {...props}
+                type="text"
+                inputMode="url"
+                autoComplete="url"
+                autoCapitalize="off"
+                spellCheck={false}
+                placeholder="yourwebsite.com or @yourbusiness"
+                value={values.profile}
+                onChange={(e) => update("profile", e.target.value)}
+                onBlur={() => onBlur("profile")}
+                className={cn(controlClass, "h-12")}
+              />
+            )}
+          </Field>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-y-6 border-t border-border/70 pt-8">
-        <fieldset className="min-w-0">
-          <legend className="mb-3 text-[0.9375rem] font-medium text-foreground">
-            {FIELD_LABELS.businessType}{" "}
-            <span className="font-normal text-muted-foreground">Optional.</span>
-          </legend>
-          <div className="flex flex-wrap gap-x-6 gap-y-1">
-            {BUSINESS_TYPES.map((type) => (
-              <label key={type} className="flex min-h-11 cursor-pointer items-center gap-2">
-                <input
-                  type="radio"
-                  name="businessType"
-                  value={type}
-                  checked={values.businessType === type}
-                  onChange={() => update("businessType", type)}
-                  className="size-4 accent-[var(--brand-blue)]"
-                />
-                {type}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
         <TopicPicker
           value={values.helpTopic}
           error={errors.helpTopic}
@@ -570,7 +545,7 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
             <textarea
               {...props}
               rows={5}
-              placeholder="A few lines on your business, what's working and what you'd like to improve."
+              placeholder="Tell us how customers currently find you, how you handle enquiries and what you'd like to improve."
               value={values.additionalContext}
               onChange={(e) => update("additionalContext", e.target.value)}
               onBlur={() => onBlur("additionalContext")}
@@ -625,7 +600,7 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
             "w-full justify-between disabled:cursor-wait disabled:opacity-80 sm:w-auto sm:justify-center",
           )}
         >
-          {sending ? "Sending…" : status === "failed" ? "Try again" : "Send Message"}
+          {sending ? "Sending…" : status === "failed" ? "Try again" : "Send Your Enquiry"}
           {sending ? (
             <span
               aria-hidden="true"
@@ -637,6 +612,16 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
             <ArrowDot />
           )}
         </button>
+        <p className="mt-4 text-[0.875rem] text-pretty text-muted-foreground">
+          Your details will only be used to respond to your enquiry. See our{" "}
+          <Link
+            to="/privacy-policy"
+            className="text-foreground underline underline-offset-[0.25em] hover:text-accent"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
     </form>
   );
@@ -662,7 +647,11 @@ function TopicPicker({
   return (
     <fieldset className="min-w-0" {...(error ? { "aria-describedby": "helpTopic-error" } : {})}>
       <legend className="mb-3 text-[0.9375rem] font-medium text-foreground">
-        {FIELD_LABELS.helpTopic}{" "}
+        {FIELD_LABELS.helpTopic}
+        <span aria-hidden="true" className="ml-0.5 text-accent">
+          *
+        </span>
+        <span className="sr-only"> (required)</span>{" "}
         <span className="font-normal text-muted-foreground">Choose all that apply.</span>
       </legend>
       <div className="flex flex-wrap gap-2">
