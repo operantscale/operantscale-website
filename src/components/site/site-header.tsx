@@ -11,11 +11,8 @@ function trackTalk(location: string) {
   trackEvent("cta_click", { cta_name: "lets_talk", location });
 }
 
-/** Contact is reached through the CTA, so the link row leaves it out on desktop. */
-const DESKTOP_LINKS = NAV_LINKS.filter((item) => item.to !== "/contact");
-
-/** Homepage sections the nav points at, in page order. */
-const SECTION_IDS = NAV_LINKS.flatMap((item) => ("hash" in item ? [item.hash] : []));
+/** Homepage sections the nav points at. */
+const SECTION_IDS = NAV_LINKS.map((item) => item.hash);
 
 const linkBase =
   "relative z-10 inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[0.875rem] font-medium transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[current=true]:text-foreground lg:px-4 lg:text-[0.9rem]";
@@ -30,32 +27,24 @@ function ActiveDot() {
   );
 }
 
-/** Which homepage section sits in the middle of the screen; "" above the first one. */
+/** Homepage section under the middle of the screen, or "" when none is. */
 function useActiveSection(enabled: boolean) {
   const [active, setActive] = useState("");
 
   useEffect(() => {
     setActive("");
     if (!enabled) return;
-    const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    sections.forEach((el) => observer.observe(el));
     const onScroll = () => {
-      const first = sections[0];
-      if (first && first.getBoundingClientRect().top > window.innerHeight / 2) setActive("");
+      const middle = window.innerHeight / 2;
+      const inside = SECTION_IDS.find((id) => {
+        const rect = document.getElementById(id)?.getBoundingClientRect();
+        return rect && rect.top <= middle && rect.bottom > middle;
+      });
+      setActive(inside ?? "");
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, [enabled]);
 
   return active;
@@ -71,10 +60,10 @@ export function SiteHeader() {
 
   const isCurrent = (item: NavLink) =>
     pathname === "/"
-      ? item.to === "/" && ("hash" in item ? item.hash : "") === section
-      : item.to === pathname ||
+      ? item.hash === section
+      : (item.hash === "demos" && pathname === "/demo") ||
         // Service pages sit under the Services entry, which points at the homepage section.
-        ("hash" in item && item.hash === "what-we-do" && pathname.startsWith("/services/"));
+        (item.hash === "what-we-do" && pathname.startsWith("/services/"));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -89,15 +78,25 @@ export function SiteHeader() {
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     if (!open) return () => {};
+    // Everything behind the menu leaves the tab order and the accessibility tree.
+    const background = document.querySelectorAll<HTMLElement>(
+      "main, footer, section[role='region']",
+    );
+    background.forEach((el) => (el.inert = true));
+    const toggle = toggleRef.current;
+    document.querySelector<HTMLElement>("#mobile-navigation nav a")?.focus();
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    const onDesktop = () => desktop.matches && setOpen(false);
+    desktop.addEventListener("change", onDesktop);
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        toggleRef.current?.focus();
-      }
+      if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      background.forEach((el) => (el.inert = false));
+      desktop.removeEventListener("change", onDesktop);
+      toggle?.focus({ preventScroll: true });
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -124,8 +123,8 @@ export function SiteHeader() {
           className={cn(
             "relative flex h-[3.75rem] w-full items-center justify-between gap-3 rounded-full border pr-2 pl-3 backdrop-blur-xl backdrop-saturate-150 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none",
             raised
-              ? "max-w-[62rem] border-border/80 bg-background/80 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_16px_40px_-20px_rgb(11_37_69/0.35),0_2px_6px_-2px_rgb(11_37_69/0.08)]"
-              : "max-w-[70rem] border-border/60 bg-background/60 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset]",
+              ? "max-w-[62rem] border-border bg-background shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_16px_40px_-20px_rgb(11_37_69/0.35),0_2px_6px_-2px_rgb(11_37_69/0.08)]"
+              : "max-w-[70rem] border-border/60 bg-background/95 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset]",
           )}
         >
           <Link
@@ -149,11 +148,11 @@ export function SiteHeader() {
               )}
               style={hover ?? undefined}
             />
-            {DESKTOP_LINKS.map((item) => (
+            {NAV_LINKS.map((item) => (
               <Link
                 key={item.label}
                 to={item.to}
-                {...("hash" in item ? { hash: item.hash } : {})}
+                hash={item.hash}
                 onPointerEnter={trackHover}
                 data-current={isCurrent(item) || undefined}
                 className={cn(linkBase, "group/link text-muted-foreground")}
@@ -171,11 +170,13 @@ export function SiteHeader() {
               className={buttonClass(
                 "primary",
                 true,
-                "hidden min-h-11 whitespace-nowrap pl-5 text-[0.875rem] shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
+                "hidden min-h-11 whitespace-nowrap pl-5 text-[0.875rem] md:max-lg:pr-5 shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
               )}
             >
-              Let's Talk
-              <ArrowDot small />
+              Get a Booking Audit
+              <span className="hidden lg:block">
+                <ArrowDot small />
+              </span>
             </Link>
             <button
               ref={toggleRef}
@@ -209,7 +210,7 @@ export function SiteHeader() {
               <Link
                 key={item.label}
                 to={item.to}
-                {...("hash" in item ? { hash: item.hash } : {})}
+                hash={item.hash}
                 // Section links keep the same path, so close the menu by hand.
                 // data-current, not aria-current: Link sets aria-current="page" itself for every "/" link.
                 onClick={() => setOpen(false)}
@@ -226,7 +227,7 @@ export function SiteHeader() {
               onClick={() => trackTalk("mobile_menu")}
               className={buttonClass("primary", true, "mt-3 min-h-13 justify-between text-base")}
             >
-              Discuss Your Business
+              Get a Booking Audit
               <ArrowDot />
             </Link>
           </nav>

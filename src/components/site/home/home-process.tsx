@@ -13,19 +13,23 @@ import { useRevealState } from "@/lib/use-reveal-state";
 const STEPS = [
   {
     title: "Understand",
-    body: "We learn about your detailing business, current processes, challenges and goals.",
+    body: "We learn how you get enquiries, book jobs and follow up today.",
+    you: "A first conversation, plus your services, prices and photos.",
   },
   {
     title: "Plan",
-    body: "We identify opportunities and develop a solution that fits your business requirements.",
+    body: "We turn that into a written plan: what gets built, and why.",
+    you: "Read and approve the written scope and timeline.",
   },
   {
     title: "Build",
-    body: "We design, develop and implement the digital experience and systems you need.",
+    body: "We build the pages, booking flow and follow-up steps in that plan.",
+    you: "Answer questions as they come up, then review before launch.",
   },
   {
     title: "Improve",
-    body: "We refine the experience and help you improve how your business handles customers and operations.",
+    body: "We adjust the system to how your customers actually book.",
+    you: "Tell us what gets stuck once real customers use it.",
   },
 ] as const;
 
@@ -150,11 +154,18 @@ export function HomeProcess() {
                   <p className="mt-3 max-w-[22rem] leading-relaxed text-muted-foreground">
                     {step.body}
                   </p>
+                  <p className="mt-3 max-w-[22rem] text-[0.875rem] leading-relaxed">
+                    <span className="font-medium">Your part: </span>
+                    {step.you}
+                  </p>
                 </div>
               </li>
             );
           })}
         </ol>
+        <p className="mt-12 max-w-[46rem] border-t border-border pt-6 leading-relaxed text-muted-foreground">
+          The timeline depends on the scope. It is written into the scope before paid work starts.
+        </p>
       </div>
     </section>
   );

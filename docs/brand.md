@@ -7,7 +7,7 @@ Source of truth for how OperantScale looks and sounds on the website. Values bel
 Helping auto detailing businesses get discovered, booked and remembered through better digital experiences and smarter business systems.
 
 - Works **only** with auto detailing businesses: independent and mobile detailers, detailing studios, ceramic coating and paint correction specialists.
-- Three solution areas (from `src/lib/site.ts`): **Digital Presence & Visibility**, **Booking & Business Automation**, **Marketing & Customer Growth**.
+- Three solution areas (from `src/lib/site.ts`): **Storefront**, **Booking & Intake**, **Retention & Follow-Up**.
 - International market. Not a generic AI automation agency. No published pricing.
 
 ## Audience
@@ -19,23 +19,24 @@ Detailing business owners and operators at different stages: setting up a new bu
 - Plain, direct, practical. Speak about outcomes for the business and its customers (found, chosen, booked, coming back).
 - Confident but modest: no exaggerated promises, no fake statistics, testimonials or case-study results.
 - Specific to detailing (packages, ceramic coating, quotes, reminders, vehicles), not generic agency language.
-- Headings are sentence case. CTA buttons are currently Title Case and verb-first ("Discuss Your Business", "Discover What We Do", "Let's Talk"); keep that consistent.
+- Headings are sentence case. The one site-wide contact CTA is "Get a Booking Audit" (the header uses the same label); only /services/* pages use service-specific labels.
 - Honest process language, e.g. the contact page: "If it's a fit, a written scope follows. If it isn't, we'll say so."
 
 ## Color
 
-| Token                                           | Hex     | Use                                        |
-| ----------------------------------------------- | ------- | ------------------------------------------ |
-| `--brand-warm-white` / `background`             | #FAF9F7 | Page background                            |
-| `--brand-navy` / `foreground`, `primary`, `ink` | #0B2545 | Text, primary buttons, dark panels         |
-| `--brand-blue` / `accent`, `ring`               | #0066FF | Accent, focus ring, arrow dots, highlights |
-| `--brand-blue-soft` / `ink-accent`              | #6B9DF5 | Accent on dark panels, soft washes         |
-| `--brand-border` / `border`                     | #C8D2DE | Borders and dividers                       |
-| `--brand-muted` / `muted-foreground`            | #53657A | Secondary text                             |
-| `surface`                                       | #F2F1EE | Subtle surface                             |
-| `line`                                          | #DDE3EA | Light rules                                |
-| `card`                                          | #FFFFFF | Cards                                      |
-| `destructive`                                   | #B42318 | Errors                                     |
+| Token                                           | Hex     | Use                                              |
+| ----------------------------------------------- | ------- | ------------------------------------------------ |
+| `--brand-warm-white` / `background`             | #FAF9F7 | Page background                                  |
+| `--brand-navy` / `foreground`, `primary`, `ink` | #0B2545 | Text, primary buttons, dark panels               |
+| `--frame` / `frame`                             | #05162A | Device bezels, confirmation panel, service strip |
+| `--brand-blue` / `accent`, `ring`               | #0066FF | Accent, focus ring, arrow dots, highlights       |
+| `--brand-blue-soft` / `ink-accent`              | #6B9DF5 | Accent on dark panels, soft washes               |
+| `--brand-border` / `border`                     | #C8D2DE | Borders and dividers                             |
+| `--brand-muted` / `muted-foreground`            | #53657A | Secondary text                                   |
+| `surface`                                       | #F2F1EE | Subtle surface                                   |
+| `line`                                          | #DDE3EA | Light rules                                      |
+| `card`                                          | #FFFFFF | Cards                                            |
+| `destructive`                                   | #B42318 | Errors                                           |
 
 Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-border`) rather than raw hex in components.
 
@@ -58,7 +59,7 @@ Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-
 ## Motion
 
 - Tokens: `--ease-out`, `--ease-in-out`, `--ease-standard`, `--ease-pop`; durations 120 / 180 / 300 / 650 / 900 ms.
-- Patterns in use: words lifting out of a blur (`BlurWords`), fade-in on scroll (`useRevealState`), hero load sequence, pointer spotlight on the CTA panel, arrow swap on buttons.
+- Patterns in use: words lifting out of a blur (`BlurWords`), fade-in on scroll (`useRevealState`), hero load sequence, pointer spotlight on the CTA panel, arrow swap on buttons, and the service strip under the homepage hero (pauses on mouse hover, still for reduced motion).
 - Rules: every animation honors `prefers-reduced-motion`; content is visible in server HTML without JS; motion should explain or guide, not decorate.
 
 ## UI and UX rules
@@ -73,4 +74,4 @@ Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-
 
 Generic AI-agency templates, excessive gradients and glow, unnecessary floating cards, heavy glassmorphism, excessive border radius on containers, decorative animation without purpose, 3D elements, crowded layouts, stock-looking illustrations, repetitive section layouts, fake proof (stats, logos, testimonials).
 
-**Open review item:** the homepage hero combines radial gradient washes, a grid spotlight, a pulsing dot, pointer tilt with glare and blur-in words. It is within the brand, but close to the "decorative" line. Review deliberately before adding more effects (see `docs/decisions.md`).
+**Open review item:** the homepage hero uses a radial blue light behind the device, blur-in words, a looping phone sequence that ends on a confirmation page with one light sweep, and three cards that light up in step with it. Review deliberately before adding more effects (see `docs/decisions.md`).

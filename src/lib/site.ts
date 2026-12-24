@@ -3,20 +3,25 @@
  * Pages read from here so names and links stay identical everywhere.
  */
 
-/** The site is one page plus contact, so most links jump to a section of the homepage. */
+/** Header and footer links. Each jumps to a band of the homepage; the logo goes home. */
 export const NAV_LINKS = [
-  { label: "Home", to: "/" },
-  { label: "About", to: "/", hash: "about" },
+  { label: "Demos", to: "/", hash: "demos" },
   { label: "Services", to: "/", hash: "what-we-do" },
   { label: "How It Works", to: "/", hash: "how-it-works" },
-  { label: "Contact", to: "/contact" },
+  { label: "FAQ", to: "/", hash: "faq" },
 ] as const;
+
+/** The running reference app. Booking there writes to a demo database. */
+export const LIVE_DEMO_URL = "https://operantscale-demo.vercel.app/book";
+
+/** Set to a scheduling page to show a "pick a time" link on the contact page. */
+export const CALENDAR_URL: string = "";
 
 export type NavLink = (typeof NAV_LINKS)[number];
 
 export type SolutionId = "digital-presence" | "booking-operations" | "marketing-growth";
 
-/** Service pages that exist so far. Areas without one link to the contact form. */
+/** Service pages. */
 export type ServicePath =
   "/services/website-design-for-detailers" | "/services/booking-and-follow-up-for-detailers";
 
@@ -32,15 +37,15 @@ export type SolutionArea = {
   includes: readonly string[];
   /** Value sent with the contact form when a visitor arrives from this area. */
   contactTopic: ContactTopic;
-  /** The area's service page, where one exists. */
-  servicePath?: ServicePath;
+  /** The service page that covers this area. */
+  servicePath: ServicePath;
 };
 
 export const SOLUTION_AREAS: readonly SolutionArea[] = [
   {
     id: "digital-presence",
     number: "01",
-    name: "Digital Presence & Visibility",
+    name: "Storefront",
     summary:
       "A professional online presence that helps customers understand your services, trust your work and find you on Google.",
     includes: [
@@ -56,7 +61,7 @@ export const SOLUTION_AREAS: readonly SolutionArea[] = [
   {
     id: "booking-operations",
     number: "02",
-    name: "Booking & Business Automation",
+    name: "Booking & Intake",
     summary:
       "Easier appointment requests for customers, and one organised place for you to manage bookings, enquiries and follow-ups.",
     includes: [
@@ -72,9 +77,8 @@ export const SOLUTION_AREAS: readonly SolutionArea[] = [
   {
     id: "marketing-growth",
     number: "03",
-    name: "Marketing & Customer Growth",
-    summary:
-      "Reach people searching for what you do, run better campaigns and bring past customers back.",
+    name: "Retention & Follow-Up",
+    summary: "Follow up quiet quotes, collect reviews and bring past customers back.",
     includes: [
       "Google and Meta advertising",
       "Campaign landing pages",
@@ -83,18 +87,18 @@ export const SOLUTION_AREAS: readonly SolutionArea[] = [
       "Social creatives and promotional designs",
     ],
     contactTopic: "Marketing & Advertising",
+    servicePath: "/services/booking-and-follow-up-for-detailers",
   },
 ] as const;
 
 export const CONTACT_TOPICS = [
   "Website & Online Presence",
   "Booking Systems",
-  "SEO & Google Visibility",
-  "Lead Recovery & Automation",
   "Marketing & Advertising",
-  "Multiple Areas",
   "Not Sure Yet",
 ] as const;
+
+export const BUSINESS_TYPES = ["Solo or mobile", "Studio or shop"] as const;
 
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 

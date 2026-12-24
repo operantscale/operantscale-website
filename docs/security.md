@@ -41,7 +41,7 @@ Everything below marked "Proposed" or "Recommended" is a recommendation, not an 
 - Rate limit: 5 submissions per IP per 10 minutes (see limitations).
 - Storage before email; email failures are logged, not exposed.
 - Emails HTML-escape all values, link only http(s) URLs, and strip line breaks from subjects (header injection guard).
-- Lead data is never sent to Google Analytics; only an anonymous success flag drives the `form_success` event.
+- Lead data is never sent to Google Analytics; only an anonymous success flag drives the `form_success` and `generate_lead` events.
 
 ## Contact form input guard
 

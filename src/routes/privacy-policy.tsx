@@ -43,7 +43,7 @@ function PrivacyPage() {
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <header className="lg:col-span-4">
               <h1 className="display-lg">Privacy Policy</h1>
-              <p className="tech-label mt-4">Last updated 19 December 2026</p>
+              <p className="tech-label mt-4">Last updated 23 December 2026</p>
             </header>
 
             <div className="space-y-10 text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 lg:col-start-6">
@@ -64,14 +64,18 @@ function PrivacyPage() {
                     contact form
                   </Link>
                   , we collect what you choose to send: your name and email address and, if you add
-                  them, your business name, your website or Instagram profile, the topics you select
-                  and the details you write.
+                  them, your business name, your website or Instagram profile, how you work (solo or
+                  studio), the topics you select and the details you write.
                 </p>
                 <p className="mt-3">
                   To stop automated spam, the form also uses a hidden field, a timing check and a
                   short-lived check of your IP address against recent submissions. The IP check is
                   held briefly in the server's memory and is not stored with your message. Our
                   hosting provider also keeps standard technical logs of requests.
+                </p>
+                <p className="mt-3">
+                  The live booking app linked from the Demo page is a separate reference site. What
+                  you type there is saved to its demo database, so use made-up details.
                 </p>
               </section>
 

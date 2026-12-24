@@ -43,8 +43,8 @@ src/
     primitives.tsx           SitePath type, buttonClass, ButtonLink, TextLink, ArrowDot,
                              Breadcrumbs, ClosingCta
     reveal.tsx               BlurWords
-    home/                    home-hero, home-about, home-understanding, what-we-build, home-process
-  components/ui/magic-text.tsx  scroll-filled text (currently imported in home-about)
+    home/                    home-hero, home-marquee, home-problem, what-we-build, home-process, home-faq, live-app (home-about, home-understanding and home-paths are no longer used)
+  components/ui/magic-text.tsx  scroll-filled text (only imported by the unused home-about)
   lib/
     seo.ts                   siteConfig, default title/description, pageHead(), schema helpers
     site.ts                  NAV_LINKS, SOLUTION_AREAS, CONTACT_TOPICS
@@ -65,7 +65,7 @@ supabase/                    config.toml (project id), migrations/
 
 File-based routes in `src/routes`. Current routes: `/`, `/contact` (accepts `?topic=` validated against `CONTACT_TOPICS`), `/privacy-policy`, `/terms`. Unknown paths render `NotFoundComponent` with HTTP 404 (verified on the live site). Errors render `ErrorComponent` with a retry.
 
-Homepage sections are reached by hash: `#about`, `#what-we-do`, `#how-it-works`.
+Homepage sections are reached by hash: `#demos`, `#what-we-do`, `#how-it-works`, `#faq`.
 
 Redirects (308) are defined in Nitro `routeRules` in `vite.config.ts`, not `vercel.json`: `/privacy` → `/privacy-policy`, `/solutions` → `/#what-we-do`, `/about` → `/#about`, `/how-it-works` → `/#how-it-works`, `/work` → `/`.
 
@@ -112,8 +112,8 @@ The sender comes from `RESEND_FROM_EMAIL` (fallback `OperantScale <noreply@opera
 
 - **GA4** (measurement id in `src/lib/analytics.ts`) is **consent-gated** (since 2026-12-19). Nothing Google-related is in the server HTML. `enableGoogleAnalytics()` injects `gtag/js` only after the visitor accepts analytics in `CookieConsent`; it first sets Consent Mode defaults (all four signals `denied`), then grants `analytics_storage` only, and configures `send_page_view: false`, `allow_google_signals: false`, `allow_ad_personalization_signals: false`. Page views are sent manually on route change, only while consent is `granted`; accepting sends the current page. `trackEvent()` is a no-op without consent.
 - **Consent** (`src/lib/consent.ts`, `src/components/site/cookie-consent.tsx`): choice stored in `localStorage` key `os_consent` (`{version:1, analytics, updatedAt}`), never sent to a server. Banner shows on first visit (client-only, after hydration); Accept and Reject are the same `secondary` button side by side; "Manage preferences" expands details. "Cookie settings" in the footer and on the privacy page reopens the panel. Reject or withdraw sets `ga-disable-<id>`, sends `consent update denied`, and deletes `_ga`, `_ga_*` and `_gid` cookies on every level of the hostname. A page reload is not needed.
-- Events: `cta_click` (with `cta_name`, `location`), `contact_page_view`, `form_start`, `form_submit`, `form_success` (form name `operational_discovery`, used by GA4 key events), `email_click`. Lead data is never sent to GA.
-- Legacy: `linkedin_click` listener in `__root.tsx` and `demo_interaction` event type remain, but the site has no LinkedIn links or demo interaction today.
+- Events: `cta_click` (with `cta_name`, `location`), `contact_page_view`, `form_start`, `form_submit`, `form_success` (form name `operational_discovery`, used by GA4 key events), `email_click`, `generate_lead` (enquiry saved by the server, skipped when the honeypot is filled), `demo_started`, `crm_view_opened`, `customer_flow_completed` (with `flow`: `booking` or `quote`). The three demo events are sent once per page load through `trackEventOnce()`. Lead data and anything typed in the demo are never sent to GA.
+- Legacy: `linkedin_click` listener in `__root.tsx` and `demo_interaction` event type remain, but the site has no LinkedIn links and nothing sends `demo_interaction`.
 - **Vercel Web Analytics** and **Speed Insights** components render in `RootComponent` for every visitor, independent of the GA consent. Vercel documents both as cookieless (Web Analytics identifies visits by a request hash discarded after 24 hours; Speed Insights records anonymous Web Vitals). Whether they need consent in every jurisdiction is a legal question, not settled here (see `docs/security.md`, Privacy).
 
 ## Environment variables

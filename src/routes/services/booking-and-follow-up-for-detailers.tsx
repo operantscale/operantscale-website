@@ -83,6 +83,25 @@ const FLOW = [
   },
 ] as const;
 
+const HANDOFFS = [
+  {
+    title: "At intake",
+    body: "Vehicle, condition photos and the agreed service sit on the job record, not in one person's phone.",
+  },
+  {
+    title: "On the schedule",
+    body: "Each job has a bay, a person and enough time, including cure time for coatings.",
+  },
+  {
+    title: "At the handover",
+    body: "Notes and add-ons travel with the job, so the next person does not have to ask.",
+  },
+  {
+    title: "After collection",
+    body: "Aftercare, the review request and the next check-up are set before the car is forgotten.",
+  },
+] as const;
+
 const SETUP = [
   {
     title: "Online booking",
@@ -271,7 +290,24 @@ function BookingPage() {
             title="How the booking and follow-up flow works"
             intro="Every detailing business is set up differently. This is the flow we design around, adjusted to how you work."
           />
-          <StepGrid steps={FLOW} />
+          <ol className="mt-12 grid gap-2 md:mt-16 lg:grid-cols-7">
+            {FLOW.map((step, index) => (
+              <li key={step.title} className="rounded-xl border border-border bg-card p-4">
+                <p className="text-[0.8125rem] font-medium text-accent">{index + 1}</p>
+                <h3 className="mt-1 font-medium">{step.title}</h3>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6 border-b border-border">
+            {FLOW.map((step) => (
+              <details key={step.title} className="border-t border-border">
+                <summary className="flex min-h-12 cursor-pointer items-center font-medium">
+                  {step.title}: what happens
+                </summary>
+                <p className="pb-4 text-muted-foreground">{step.body}</p>
+              </details>
+            ))}
+          </div>
         </Section>
 
         <Section labelledBy="setup-title">
@@ -282,6 +318,16 @@ function BookingPage() {
             intro="Which of these we set up, and how much runs automatically, depends on your business and on what the platform you choose supports. We confirm that before it goes into the scope."
           />
           <DefinitionGrid items={SETUP} />
+        </Section>
+
+        <Section labelledBy="studio-title">
+          <SectionHeader
+            id="studio-title"
+            eyebrow="Studios and shops"
+            title="Handoffs when more than one person touches the job"
+            intro="Depends on what your platform supports."
+          />
+          <CardGrid items={HANDOFFS} />
         </Section>
 
         <Section labelledBy="tools-title">

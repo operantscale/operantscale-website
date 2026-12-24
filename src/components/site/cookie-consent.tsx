@@ -80,7 +80,7 @@ export function CookieConsent() {
       aria-labelledby={headingId}
       className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-border bg-background shadow-[0_-8px_24px_rgba(11,37,69,0.06)]"
     >
-      <div className="page-container flex flex-col gap-2.5 py-2.5 sm:gap-5 sm:py-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+      <div className="page-container flex flex-col gap-2.5 py-2.5 md:flex-row md:items-center md:justify-between md:gap-8">
         <div className="max-w-[44rem]">
           <h2
             id={headingId}
@@ -89,17 +89,14 @@ export function CookieConsent() {
             className={cn(
               "text-[0.9375rem] font-medium text-foreground focus:outline-none",
               // The compact banner states the topic in its first words instead.
-              compact && "sr-only sm:not-sr-only",
+              compact && "sr-only",
             )}
           >
             {panel === "settings" ? "Cookie settings" : "Analytics cookies"}
           </h2>
-          {/* Small screens: one short sentence, so the banner stays two lines plus buttons. */}
+          {/* First visit: one short sentence and two equal buttons. */}
           <p
-            className={cn(
-              "text-[0.8125rem] leading-5 text-muted-foreground sm:hidden",
-              !compact && "hidden",
-            )}
+            className={cn("text-[0.8125rem] leading-5 text-muted-foreground", !compact && "hidden")}
           >
             <span className="font-medium text-foreground">Optional analytics cookies</span>, off
             unless you accept.{" "}
@@ -120,12 +117,7 @@ export function CookieConsent() {
               Manage preferences
             </button>
           </p>
-          <p
-            className={cn(
-              "mt-2 text-sm leading-6 text-muted-foreground",
-              compact && "hidden sm:block",
-            )}
-          >
+          <p className={cn("mt-2 text-sm leading-6 text-muted-foreground", compact && "hidden")}>
             We'd like to use Google Analytics cookies to understand which pages are useful. They are
             optional and stay off unless you accept. You can change your choice at any time from
             "Cookie settings" in the footer.{" "}
@@ -159,16 +151,6 @@ export function CookieConsent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {!details && (
-            <button
-              type="button"
-              aria-expanded={false}
-              onClick={() => setDetails(true)}
-              className="hidden min-h-12 px-2 sm:inline-flex sm:items-center text-sm font-medium text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              Manage preferences
-            </button>
-          )}
           <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
             <button
               type="button"

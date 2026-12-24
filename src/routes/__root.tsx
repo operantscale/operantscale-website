@@ -108,7 +108,7 @@ function NotFoundComponent() {
             variant="secondary"
             track={{ name: "lets_talk", location: "not_found" }}
           >
-            Let's Talk
+            Get a Booking Audit
           </ButtonLink>
         </>
       }

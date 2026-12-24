@@ -23,6 +23,18 @@ export default defineConfig(({ mode }) => {
         routeRules: {
           "/**": {
             headers: {
+              // Report-only until the analytics and consent flows are checked in production.
+              "Content-Security-Policy-Report-Only": [
+                "default-src 'self'",
+                "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://va.vercel-scripts.com",
+                "style-src 'self' 'unsafe-inline'",
+                "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com",
+                "font-src 'self'",
+                "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://va.vercel-scripts.com",
+                "base-uri 'self'",
+                "form-action 'self'",
+                "object-src 'none'",
+              ].join("; "),
               "X-Content-Type-Options": "nosniff",
               "Referrer-Policy": "strict-origin-when-cross-origin",
               "X-Frame-Options": "SAMEORIGIN",
@@ -33,9 +45,9 @@ export default defineConfig(({ mode }) => {
           "/fonts/**": { headers: { "Cache-Control": "public, max-age=31536000, immutable" } },
           "/privacy": { redirect: { to: "/privacy-policy", status: 308 } },
           "/solutions": { redirect: { to: "/#what-we-do", status: 308 } },
-          "/about": { redirect: { to: "/#about", status: 308 } },
+          "/about": { redirect: { to: "/#what-we-do", status: 308 } },
           "/how-it-works": { redirect: { to: "/#how-it-works", status: 308 } },
-          "/work": { redirect: { to: "/", status: 308 } },
+          "/work": { redirect: { to: "/demo", status: 308 } },
           // Browsers and crawlers request /favicon.ico by default; the real file lives in /favicon/.
           "/favicon.ico": { redirect: { to: "/favicon/favicon.ico", status: 308 } },
           // There is no services index page yet; send trimmed URLs to the services section.

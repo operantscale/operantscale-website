@@ -3,7 +3,7 @@ import { getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { sendAdminNotification, sendUserConfirmation } from "./email-service";
-import { CONTACT_TOPICS } from "./site";
+import { BUSINESS_TYPES, CONTACT_TOPICS } from "./site";
 import { isRateLimited, MIN_FILL_TIME_MS } from "./spam";
 
 /* ------------------------------------------------------------------ */
@@ -98,6 +98,7 @@ export const discoverySchema = z.object({
     }
     return url;
   }),
+  businessType: z.enum(["", ...BUSINESS_TYPES]).default(""),
   // Several topics may be picked; stored and emailed as one comma-separated line.
   helpTopic: z
     .array(z.enum(CONTACT_TOPICS), { error: "Please choose from the options shown" })
@@ -174,7 +175,7 @@ async function insertDiscoveryRequest(data: DiscoveryInput): Promise<void> {
         full_name: data.fullName,
         work_email: data.workEmail,
         agency_name: data.businessName || "Not provided",
-        role: null,
+        role: data.businessType || null,
         agency_website: data.profile || null,
         primary_challenge: data.helpTopic,
         additional_context: data.additionalContext || null,
@@ -246,6 +247,7 @@ export const submitDiscoveryRequest = createServerFn({ method: "POST" })
         workEmail: data.workEmail,
         businessName: data.businessName || undefined,
         profileUrl: data.profile || undefined,
+        businessType: data.businessType || undefined,
         helpTopic: data.helpTopic,
         additionalContext: data.additionalContext || undefined,
         submittedAt: new Date(),

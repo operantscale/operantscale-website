@@ -6,7 +6,8 @@ import { trackEvent } from "@/lib/analytics";
 import { siteConfig } from "@/lib/seo";
 import { NAV_LINKS, SOLUTION_AREAS } from "@/lib/site";
 
-const linkClass = "link-draw text-ink-foreground/90 hover:text-ink-foreground";
+const linkClass =
+  "link-draw inline-flex min-h-11 items-center text-ink-foreground/90 hover:text-ink-foreground";
 
 export function SiteFooter() {
   return (
@@ -25,35 +26,30 @@ export function SiteFooter() {
 
           <nav aria-label="Footer" className="lg:col-span-2">
             <p className="tech-label text-ink-muted">Company</p>
-            <ul className="mt-4 space-y-3 text-[0.9375rem]">
+            <ul className="mt-2 text-[0.9375rem]">
               {NAV_LINKS.map((item) => (
                 <li key={item.label}>
-                  <Link
-                    to={item.to}
-                    {...("hash" in item ? { hash: item.hash } : {})}
-                    className={linkClass}
-                  >
+                  <Link to={item.to} hash={item.hash} className={linkClass}>
                     {item.label}
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link to="/contact" className={linkClass}>
+                  Contact
+                </Link>
+              </li>
             </ul>
           </nav>
 
           <nav aria-label="Solutions" className="lg:col-span-3">
             <p className="tech-label text-ink-muted">Solutions</p>
-            <ul className="mt-4 space-y-3 text-[0.9375rem]">
+            <ul className="mt-2 text-[0.9375rem]">
               {SOLUTION_AREAS.map((area) => (
                 <li key={area.id}>
-                  {area.servicePath ? (
-                    <Link to={area.servicePath} className={linkClass}>
-                      {area.name}
-                    </Link>
-                  ) : (
-                    <Link to="/" hash="what-we-do" className={linkClass}>
-                      {area.name}
-                    </Link>
-                  )}
+                  <Link to={area.servicePath} className={linkClass}>
+                    {area.name}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -61,7 +57,7 @@ export function SiteFooter() {
 
           <div className="lg:col-span-3">
             <p className="tech-label text-ink-muted">Get in touch</p>
-            <ul className="mt-4 space-y-3 text-[0.9375rem]">
+            <ul className="mt-2 text-[0.9375rem]">
               <li>
                 <a
                   href={`mailto:${siteConfig.email}`}
@@ -76,7 +72,7 @@ export function SiteFooter() {
                   href={siteConfig.social.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${linkClass} inline-flex items-center gap-1.5`}
+                  className={`${linkClass} gap-1.5`}
                 >
                   Instagram
                   <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -90,13 +86,13 @@ export function SiteFooter() {
         <div className="mt-16 flex flex-col gap-4 border-t border-ink-border pt-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} OperantScale. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-3">
-            <Link to="/privacy-policy" className="link-draw hover:text-ink-foreground">
+            <Link to="/privacy-policy" className={linkClass}>
               Privacy Policy
             </Link>
-            <Link to="/terms" className="link-draw hover:text-ink-foreground">
-              Terms and Conditions
+            <Link to="/terms" className={linkClass}>
+              Terms of Use
             </Link>
-            <CookieSettingsButton className="link-draw text-left hover:text-ink-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue-soft)]" />
+            <CookieSettingsButton className="link-draw min-h-11 text-left hover:text-ink-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue-soft)]" />
           </div>
         </div>
       </div>

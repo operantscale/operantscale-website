@@ -12,7 +12,7 @@ import type { ContactTopic, ServicePath } from "@/lib/site";
 /* ------------------------------------------------------------------ */
 
 /** Every route in the site. Links are type-checked against this list. */
-export type SitePath = "/" | "/contact" | "/privacy-policy" | "/terms" | ServicePath;
+export type SitePath = "/" | "/demo" | "/contact" | "/privacy-policy" | "/terms" | ServicePath;
 
 type ButtonVariant = "primary" | "secondary" | "inverse" | "ghost-inverse";
 
@@ -166,19 +166,22 @@ function trackPointer(event: PointerEvent<HTMLDivElement>) {
  * word, and on desktop a soft light and the column grid follow the cursor.
  */
 export function ClosingCta({
-  title = "Ready to build a better digital experience for your detailing business?",
-  body = "Tell us where your business is today and what you want to improve. We'll explore the right approach for your goals.",
+  title = "Show us how a customer books you today.",
+  body = "Send your website, Instagram or booking link and tell us where jobs get stuck. We'll come back to discuss the next steps.",
   location,
-  cta = "Let's Talk",
+  cta = "Get a Booking Audit",
   topic,
+  showDemo = true,
 }: {
   title?: string;
   body?: string;
   location: string;
-  /** Button label; defaults to "Let's Talk". */
+  /** Button label; defaults to "Get a Booking Audit". */
   cta?: string;
   /** Preselects this topic on the contact form. */
   topic?: ContactTopic;
+  /** Offers the interactive demo beside the main button. */
+  showDemo?: boolean;
 }) {
   const reveal = useRevealState<HTMLDivElement>(0.35);
   const words = title.split(" ").length;
@@ -219,16 +222,26 @@ export function ClosingCta({
             style={{ "--d": `${200 + words * 55}ms` } as CSSProperties}
           >
             <p className="max-w-[32rem] text-[1.0625rem] leading-relaxed text-ink-muted">{body}</p>
-            <ButtonLink
-              to="/contact"
-              variant="inverse"
-              className="mt-8"
-              arrow
-              track={{ name: "lets_talk", location }}
-              {...(topic ? { topic } : {})}
-            >
-              {cta}
-            </ButtonLink>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <ButtonLink
+                to="/contact"
+                variant="inverse"
+                arrow
+                track={{ name: "lets_talk", location }}
+                {...(topic ? { topic } : {})}
+              >
+                {cta}
+              </ButtonLink>
+              {showDemo && (
+                <ButtonLink
+                  to="/demo"
+                  variant="ghost-inverse"
+                  track={{ name: "open_demo", location }}
+                >
+                  Open Interactive Demo
+                </ButtonLink>
+              )}
+            </div>
           </div>
         </div>
       </div>
