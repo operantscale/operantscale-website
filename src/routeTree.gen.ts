@@ -15,6 +15,7 @@ import { Route as DemoRouteImport } from './routes/demo'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ServicesBookingAndFollowUpForDetailersRouteImport } from './routes/services/booking-and-follow-up-for-detailers'
+import { Route as ServicesCustomerFollowUpForDetailersRouteImport } from './routes/services/customer-follow-up-for-detailers'
 import { Route as ServicesWebsiteDesignForDetailersRouteImport } from './routes/services/website-design-for-detailers'
 
 const IndexRoute = IndexRouteImport.update({
@@ -48,6 +49,12 @@ const ServicesBookingAndFollowUpForDetailersRoute =
     path: '/services/booking-and-follow-up-for-detailers',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ServicesCustomerFollowUpForDetailersRoute =
+  ServicesCustomerFollowUpForDetailersRouteImport.update({
+    id: '/services/customer-follow-up-for-detailers',
+    path: '/services/customer-follow-up-for-detailers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ServicesWebsiteDesignForDetailersRoute =
   ServicesWebsiteDesignForDetailersRouteImport.update({
     id: '/services/website-design-for-detailers',
@@ -62,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
+  '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
 }
 export interface FileRoutesByTo {
@@ -71,6 +79,7 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
+  '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
 }
 export interface FileRoutesById {
@@ -81,6 +90,7 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
+  '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
 }
 export interface FileRouteTypes {
@@ -92,6 +102,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms'
     | '/services/booking-and-follow-up-for-detailers'
+    | '/services/customer-follow-up-for-detailers'
     | '/services/website-design-for-detailers'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -101,6 +112,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms'
     | '/services/booking-and-follow-up-for-detailers'
+    | '/services/customer-follow-up-for-detailers'
     | '/services/website-design-for-detailers'
   id:
     | '__root__'
@@ -110,6 +122,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms'
     | '/services/booking-and-follow-up-for-detailers'
+    | '/services/customer-follow-up-for-detailers'
     | '/services/website-design-for-detailers'
   fileRoutesById: FileRoutesById
 }
@@ -120,6 +133,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   TermsRoute: typeof TermsRoute
   ServicesBookingAndFollowUpForDetailersRoute: typeof ServicesBookingAndFollowUpForDetailersRoute
+  ServicesCustomerFollowUpForDetailersRoute: typeof ServicesCustomerFollowUpForDetailersRoute
   ServicesWebsiteDesignForDetailersRoute: typeof ServicesWebsiteDesignForDetailersRoute
 }
 
@@ -167,6 +181,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesBookingAndFollowUpForDetailersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services/customer-follow-up-for-detailers': {
+      id: '/services/customer-follow-up-for-detailers'
+      path: '/services/customer-follow-up-for-detailers'
+      fullPath: '/services/customer-follow-up-for-detailers'
+      preLoaderRoute: typeof ServicesCustomerFollowUpForDetailersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services/website-design-for-detailers': {
       id: '/services/website-design-for-detailers'
       path: '/services/website-design-for-detailers'
@@ -185,6 +206,8 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ServicesBookingAndFollowUpForDetailersRoute:
     ServicesBookingAndFollowUpForDetailersRoute,
+  ServicesCustomerFollowUpForDetailersRoute:
+    ServicesCustomerFollowUpForDetailersRoute,
   ServicesWebsiteDesignForDetailersRoute:
     ServicesWebsiteDesignForDetailersRoute,
 }

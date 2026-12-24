@@ -1,14 +1,13 @@
 /*
- * The interactive reference build: storefront, booking and CRM for a made-up detailer.
+ * The interactive reference build: website, booking and CRM for a made-up detailer.
  * Services, sizes, prices and hours are ported from the OperantScale demo app. Everything
  * runs in the browser; nothing is saved or sent. Deposits, photos and messages are simulated.
  * Fixed-price services book a time. Quote-first services send a request with no appointment.
  */
 import { useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
-import { LiveApp } from "@/components/site/home/live-app";
 import { Camera, Check, RotateCcw } from "lucide-react";
 import { DemoBadge } from "@/components/site/demos";
-import { TextLink, buttonClass } from "@/components/site/primitives";
+import { buttonClass } from "@/components/site/primitives";
 import { trackEventOnce } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -88,51 +87,25 @@ const job = (
   ...extra,
 });
 
-const PRESETS = {
-  solo: {
-    label: "Solo van",
-    unit: "Van",
-    bays: 1,
-    buffer: 0.5,
-    bufferNote: "30 minutes of travel time is kept between jobs.",
-    services: ["maintenance", "interior", "full", "ceramic"] as ServiceId[],
-    jobs: [
-      job("Casey L.", 0, "ceramic", "New", null, { notes: "Garage kept, two years old." }),
-      job("Drew N.", 4, "ceramic", "Quote sent", null, { condition: 1, photos: 2 }),
-      job(
-        "Riley T.",
-        2,
-        "interior",
-        "Booked",
-        { day: "Wed", start: 13, bay: 0 },
-        { deposit: true },
-      ),
-      job("Sam K.", 1, "full", "Completed", { day: "Tue", start: 8, bay: 0 }),
-    ],
-  },
-  studio: {
-    label: "Multi-bay studio",
-    unit: "Bay",
-    bays: 3,
-    buffer: 0.25,
-    bufferNote: "15 minutes of turnover is kept in each of the three bays.",
-    services: ["full", "correction", "ceramic", "ppf"] as ServiceId[],
-    jobs: [
-      job("Casey L.", 0, "ppf", "New", null, { photos: 2, notes: "Front end only, new car." }),
-      job("Sam K.", 1, "correction", "Quote sent", null, { condition: 1, photos: 3 }),
-      job("Riley T.", 4, "full", "Booked", { day: "Tue", start: 8, bay: 2 }, { deposit: true }),
-      job("Jordan M.", 2, "ceramic", "Completed", { day: "Tue", start: 8, bay: 0 }),
-    ],
-  },
+/** The sample shop. It takes one job at a time, so a booked time is no longer offered. */
+const SHOP = {
+  bays: 1,
+  buffer: 0.25,
+  bufferNote: "15 minutes are kept free between jobs.",
+  services: ["maintenance", "interior", "full", "correction", "ceramic", "ppf"] as ServiceId[],
+  jobs: [
+    job("Casey L.", 0, "ceramic", "New", null, { photos: 2, notes: "Garage kept, two years old." }),
+    job("Sam K.", 1, "correction", "Quote sent", null, { condition: 1, photos: 3 }),
+    job("Riley T.", 2, "interior", "Booked", { day: "Wed", start: 13, bay: 0 }, { deposit: true }),
+    job("Jordan M.", 1, "full", "Completed", { day: "Tue", start: 8, bay: 0 }),
+  ],
 };
-type PresetId = keyof typeof PRESETS;
 
 /* ------------------------------------------------------------------ */
-/* Shared state: kept while moving between the homepage and /demo       */
+/* Shared state: kept while leaving and returning to /demo        */
 /* ------------------------------------------------------------------ */
 
 type State = {
-  preset: PresetId;
   tab: number;
   service: ServiceId;
   vehicle: string;
@@ -151,8 +124,7 @@ type State = {
   notice: string;
 };
 
-const initial = (preset: PresetId): State => ({
-  preset,
+const initial = (): State => ({
   tab: 0,
   service: "full",
   vehicle: "",
@@ -163,13 +135,13 @@ const initial = (preset: PresetId): State => ({
   photos: [],
   notes: "",
   deposit: false,
-  jobs: PRESETS[preset].jobs.map((seed, id) => ({ ...seed, id })),
+  jobs: SHOP.jobs.map((seed, id) => ({ ...seed, id })),
   openJob: null,
   sentJob: null,
   notice: "",
 });
 
-const FIRST = initial("solo");
+const FIRST = initial();
 let snapshot = FIRST;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -193,9 +165,9 @@ function update(patch: Partial<State>) {
 const needsInspection = (s: State) => s.condition === 2;
 const visitHours = (s: State) => (needsInspection(s) ? 1 : SERVICES[s.service].hours);
 
-/** First van or bay with room for the visit and its buffer, or -1. */
+/** First work space with room for the visit and its buffer, or -1. */
 function freeBay(s: State, day: (typeof DAYS)[number], start: number, hours: number) {
-  const { bays, buffer } = PRESETS[s.preset];
+  const { bays, buffer } = SHOP;
   const end = start + hours;
   if (end > day.close) return -1;
   for (let bay = 0; bay < bays; bay++) {
@@ -348,7 +320,7 @@ function Group({ legend, children }: { legend: string; children: ReactNode }) {
 const field =
   "mt-2 block w-full rounded-[0.75rem] border border-border bg-background px-4 text-base font-normal text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-const TABS = ["Storefront & Tiers", "Booking & Photo Intake", "CRM & Queue"] as const;
+const TABS = ["Website & Packages", "Booking & Photo Intake", "CRM & Queue"] as const;
 const QUEUE_TAB = 2;
 
 /** Arrow, Home and End keys move between tabs. */
@@ -421,7 +393,7 @@ function Storefront({ s }: { s: State }) {
           Package (sample prices)
         </legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {PRESETS[s.preset].services.map((id) => (
+          {SHOP.services.map((id) => (
             <label
               key={id}
               className="flex min-h-16 cursor-pointer items-center justify-between gap-3 rounded-[0.75rem] border border-border bg-background px-4 py-3 has-[:checked]:border-accent has-[:checked]:bg-accent/8 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
@@ -528,7 +500,6 @@ function Intake({ s }: { s: State }) {
 }
 
 function Booking({ s }: { s: State }) {
-  const preset = PRESETS[s.preset];
   const day = DAYS.find((d) => d.id === s.day)!;
   const open = day.slots.filter((slot) => freeBay(s, day, slot, visitHours(s)) >= 0);
 
@@ -577,7 +548,7 @@ function Booking({ s }: { s: State }) {
         </Group>
         <p className="mt-2 text-[0.8125rem] text-muted-foreground">
           {open.length === 0 ? "Nothing fits this day. Try another. " : ""}
-          {preset.bufferNote}
+          {SHOP.bufferNote}
         </p>
       </div>
       <PhotoPicker s={s} />
@@ -671,7 +642,6 @@ const ACTIONS: Record<Exclude<Status, "Completed">, string> = {
 };
 
 function Queue({ s }: { s: State }) {
-  const preset = PRESETS[s.preset];
   const sent = s.jobs.find((j) => j.id === s.sentJob);
 
   /** New, Quote sent, Booked, Completed. Accepting a quote books the first opening. */
@@ -728,10 +698,7 @@ function Queue({ s }: { s: State }) {
                   {j.customer} · {vehicleName(j)}
                 </p>
                 <p className="text-[0.8125rem] text-muted-foreground">
-                  {serviceName(j)} ·{" "}
-                  {j.slot
-                    ? `${when(j.slot)} · ${preset.bays > 1 ? `${preset.unit} ${j.slot.bay + 1}` : preset.unit}`
-                    : "Quote request, no appointment"}
+                  {serviceName(j)} · {j.slot ? when(j.slot) : "Quote request, no appointment"}
                   {j.photos > 0 && ` · ${j.photos} sample photo${j.photos > 1 ? "s" : ""}`}
                   {j.deposit && " · Sample deposit held"}
                 </p>
@@ -783,7 +750,10 @@ function Queue({ s }: { s: State }) {
 
 const PANELS = [Storefront, Intake, Queue] as const;
 
-export function Sandbox({ fullScreenLink = true }: { fullScreenLink?: boolean }) {
+/** Lets links elsewhere on the site choose the tab the demo opens on. */
+export const openDemoTab = (tab: number) => update({ tab });
+
+export function Sandbox() {
   const s = useSyncExternalStore(
     subscribe,
     () => snapshot,
@@ -794,28 +764,14 @@ export function Sandbox({ fullScreenLink = true }: { fullScreenLink?: boolean })
     <div className="frame-shadow overflow-hidden rounded-[1.25rem] border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
         <DemoBadge />
-        <fieldset className="flex flex-wrap items-center gap-2">
-          <legend className="sr-only">Business preset</legend>
-          {(Object.keys(PRESETS) as PresetId[]).map((id) => (
-            <Choice
-              key={id}
-              name="preset"
-              value={id}
-              checked={s.preset === id}
-              onChange={() => update({ ...initial(id), tab: s.tab })}
-            >
-              {PRESETS[id].label}
-            </Choice>
-          ))}
-          <button
-            type="button"
-            onClick={() => update({ ...initial(s.preset), notice: "Demo reset." })}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[0.875rem] font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <RotateCcw aria-hidden="true" className="size-3.5" />
-            Reset
-          </button>
-        </fieldset>
+        <button
+          type="button"
+          onClick={() => update({ ...initial(), notice: "Demo reset." })}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[0.875rem] font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <RotateCcw aria-hidden="true" className="size-3.5" />
+          Reset
+        </button>
       </div>
 
       <div
@@ -861,69 +817,10 @@ export function Sandbox({ fullScreenLink = true }: { fullScreenLink?: boolean })
         <p className="text-[0.8125rem] text-muted-foreground">
           Nothing you tap or type here is saved.
         </p>
-        {fullScreenLink && (
-          <TextLink to="/demo" className="min-h-11">
-            Open full screen
-          </TextLink>
-        )}
       </div>
       <p aria-live="polite" className="sr-only">
         {s.notice}
       </p>
     </div>
-  );
-}
-
-/** The path one job takes; each step opens the sandbox tab that shows it. */
-const FLOW = [
-  { title: "Enquiry", text: "A customer opens your page and picks a service.", tab: 0 },
-  { title: "Booking", text: "A time for fixed-price work, a quote for the rest.", tab: 1 },
-  { title: "Customer record", text: "The job lands in your queue, vehicle attached.", tab: 2 },
-  { title: "Follow-up", text: "Open a job to preview the next message.", tab: 2 },
-] as const;
-
-/** Homepage band: the sandbox with its heading. */
-export function HomeSandbox() {
-  return (
-    <section
-      id="demos"
-      aria-labelledby="demos-title"
-      className="scroll-mt-24 border-t border-border"
-    >
-      <div className="page-container py-[var(--section-space)]">
-        <h2 id="demos-title" className="max-w-[20ch] type-section">
-          Book a job, then watch it land.
-        </h2>
-        <p className="lede mt-5 max-w-[40rem]">
-          Follow one job from first message to next visit, using a made-up detailer and sample
-          prices.
-        </p>
-        <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {FLOW.map((step, index) => (
-            <li key={step.title}>
-              <button
-                type="button"
-                onClick={() => update({ tab: step.tab })}
-                className="group h-full w-full border-t-2 border-border pt-4 text-left transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <span className="text-[0.75rem] font-medium text-muted-foreground group-hover:text-accent">
-                  {index + 1}
-                </span>
-                <span className="mt-1 block font-medium">{step.title}</span>
-                <span className="mt-1 block text-[0.875rem] text-pretty text-muted-foreground">
-                  {step.text}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <div className="mx-auto mt-8 max-w-[60rem]">
-          <Sandbox />
-        </div>
-        <div className="mx-auto max-w-[60rem]">
-          <LiveApp />
-        </div>
-      </div>
-    </section>
   );
 }

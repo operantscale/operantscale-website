@@ -3,7 +3,7 @@ import { getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { sendAdminNotification, sendUserConfirmation } from "./email-service";
-import { BUSINESS_TYPES, CONTACT_TOPICS } from "./site";
+import { CONTACT_TOPICS } from "./site";
 import { isRateLimited, MIN_FILL_TIME_MS } from "./spam";
 
 /* ------------------------------------------------------------------ */
@@ -57,6 +57,8 @@ export function normaliseProfile(input: string): string | null {
   return url.toString();
 }
 
+const PHONE_ERROR = "Enter a phone number like +1 555 000 0000, or leave this empty";
+
 /* ------------------------------------------------------------------ */
 /* Schema (shared by the browser and the server)                       */
 /* ------------------------------------------------------------------ */
@@ -88,7 +90,19 @@ export const discoverySchema = z.object({
         // Checked only once the address is present and short enough, so the first message stays the most useful one.
         .pipe(z.email("Enter an email address like name@example.com")),
     ),
-  businessName: line(150, "Please keep the business name under 150 characters"),
+  businessName: z
+    .string()
+    .default("")
+    .transform(cleanLine)
+    .pipe(
+      z
+        .string()
+        .min(1, "Please enter your business name")
+        .max(150, "Please keep the business name under 150 characters"),
+    ),
+  phone: line(30, PHONE_ERROR).pipe(
+    z.string().refine((value) => !value || /^\+?[\d\s().-]{6,}$/.test(value), PHONE_ERROR),
+  ),
   profile: line(200, "Please keep the address under 200 characters").transform((value, ctx) => {
     if (!value) return "";
     const url = normaliseProfile(value);
@@ -98,13 +112,12 @@ export const discoverySchema = z.object({
     }
     return url;
   }),
-  businessType: z.enum(["", ...BUSINESS_TYPES]).default(""),
   // Several topics may be picked; stored and emailed as one comma-separated line.
   helpTopic: z
     .array(z.enum(CONTACT_TOPICS), { error: "Please choose from the options shown" })
+    .min(1, "Choose at least one, or pick Not Sure Yet")
     .max(CONTACT_TOPICS.length, "Please choose from the options shown")
-    .default([])
-    .transform((topics) => [...new Set(topics)].join(", ") || "Not Sure Yet"),
+    .transform((topics) => [...new Set(topics)].join(", ")),
   additionalContext: z
     .string()
     .default("")
@@ -170,15 +183,18 @@ async function insertDiscoveryRequest(data: DiscoveryInput): Promise<void> {
         "Content-Type": "application/json",
         Prefer: "return=minimal",
       },
-      // Column names predate the current form; the migration is unchanged.
+      // Column names predate the current form; the migration is unchanged. The table has no phone
+      // column, so the number leads the details text.
       body: JSON.stringify({
         full_name: data.fullName,
         work_email: data.workEmail,
-        agency_name: data.businessName || "Not provided",
-        role: data.businessType || null,
+        agency_name: data.businessName,
         agency_website: data.profile || null,
         primary_challenge: data.helpTopic,
-        additional_context: data.additionalContext || null,
+        additional_context:
+          [data.phone && `Phone / WhatsApp: ${data.phone}`, data.additionalContext]
+            .filter(Boolean)
+            .join("\n") || null,
       }),
     });
   } catch (error) {
@@ -245,9 +261,9 @@ export const submitDiscoveryRequest = createServerFn({ method: "POST" })
       const emailData = {
         fullName: data.fullName,
         workEmail: data.workEmail,
-        businessName: data.businessName || undefined,
+        businessName: data.businessName,
+        phone: data.phone || undefined,
         profileUrl: data.profile || undefined,
-        businessType: data.businessType || undefined,
         helpTopic: data.helpTopic,
         additionalContext: data.additionalContext || undefined,
         submittedAt: new Date(),

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import type { CSSProperties, PointerEvent, ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BlurWords } from "@/components/site/reveal";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { trackEvent } from "@/lib/analytics";
@@ -14,7 +14,7 @@ import type { ContactTopic, ServicePath } from "@/lib/site";
 /** Every route in the site. Links are type-checked against this list. */
 export type SitePath = "/" | "/demo" | "/contact" | "/privacy-policy" | "/terms" | ServicePath;
 
-type ButtonVariant = "primary" | "secondary" | "inverse" | "ghost-inverse";
+type ButtonVariant = "primary" | "secondary" | "accent";
 
 const buttonBase =
   "press group/button inline-flex min-h-12 items-center justify-center gap-3 rounded-full text-[0.9375rem] font-medium focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -24,10 +24,9 @@ const buttonVariants: Record<ButtonVariant, string> = {
   primary: "bg-foreground text-background hover:bg-[#143765] focus-visible:outline-ring",
   secondary:
     "border border-border bg-transparent text-foreground hover:border-foreground focus-visible:outline-ring",
-  inverse:
-    "bg-background text-foreground hover:bg-white focus-visible:outline-[var(--brand-blue-soft)]",
-  "ghost-inverse":
-    "border border-ink-border text-ink-foreground hover:border-ink-foreground focus-visible:outline-[var(--brand-blue-soft)]",
+  // Blue pill for navy panels.
+  accent:
+    "bg-accent text-accent-foreground hover:bg-[#0057db] focus-visible:outline-[var(--brand-blue-soft)]",
 };
 
 /** Class list for a pill button. With an arrow the right padding tightens around the dot. */
@@ -36,13 +35,20 @@ export function buttonClass(variant: ButtonVariant = "primary", arrow = false, c
 }
 
 /** Blue circle with an arrow, used inside pill buttons. On hover the arrow swaps (see .arrow-swap). */
-export function ArrowDot({ small = false }: { small?: boolean }) {
+export function ArrowDot({
+  small = false,
+  inverse = false,
+}: {
+  small?: boolean;
+  inverse?: boolean;
+}) {
   const icon = small ? "size-3.5" : "size-4";
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "arrow-swap inline-flex shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground",
+        "arrow-swap inline-flex shrink-0 items-center justify-center rounded-full",
+        inverse ? "bg-white text-accent" : "bg-accent text-accent-foreground",
         small ? "size-7" : "size-9",
       )}
     >
@@ -86,7 +92,7 @@ export function ButtonLink({
       className={buttonClass(variant, arrow, className)}
     >
       {children}
-      {arrow && <ArrowDot />}
+      {arrow && <ArrowDot inverse={variant === "accent"} />}
     </Link>
   );
 }
@@ -146,37 +152,22 @@ export function Breadcrumbs({ current }: { current: string }) {
   );
 }
 
-/** Grid lines that echo the page columns; the brighter copy only shows around the cursor. */
-const CTA_GRID =
-  "pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,var(--ink-foreground)_1px,transparent_1px)] [background-size:calc(100%/12)_100%]";
-const CURSOR_MASK =
-  "radial-gradient(22rem circle at var(--x, 70%) var(--y, 40%), #000, transparent 70%)";
-
-/** Feeds the pointer position to the panel as --x/--y, without re-rendering. Mouse only. */
-function trackPointer(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== "mouse") return;
-  const box = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty("--x", `${event.clientX - box.left}px`);
-  event.currentTarget.style.setProperty("--y", `${event.clientY - box.top}px`);
-}
-
 /**
- * The closing conversation prompt used at the end of every page.
- * Deliberately calm: one heading, one sentence, one button. The heading lifts in word by
- * word, and on desktop a soft light and the column grid follow the cursor.
+ * The closing prompt used at the end of every page. Words change with the page; the design and
+ * the way to the contact form stay the same.
  */
 export function ClosingCta({
-  title = "Show us how a customer books you today.",
-  body = "Send your website, Instagram or booking link and tell us where jobs get stuck. We'll come back to discuss the next steps.",
+  title = "Let's make it easier for customers to enquire and book.",
+  body = "Show us your website, Instagram page or current booking process. We'll review your setup and discuss what could work better for your detailing business.",
   location,
-  cta = "Get a Booking Audit",
+  cta = "Request a Booking Audit",
   topic,
   showDemo = true,
 }: {
   title?: string;
   body?: string;
   location: string;
-  /** Button label; defaults to "Get a Booking Audit". */
+  /** Button label; defaults to "Request a Booking Audit". */
   cta?: string;
   /** Preselects this topic on the contact form. */
   topic?: ContactTopic;
@@ -184,62 +175,41 @@ export function ClosingCta({
   showDemo?: boolean;
 }) {
   const reveal = useRevealState<HTMLDivElement>(0.35);
-  const words = title.split(" ").length;
   return (
     <section
       aria-labelledby="closing-cta-title"
-      className="page-container py-[var(--section-space)]"
+      className="page-container py-[calc(var(--section-space)*0.8)]"
     >
       <div
         ref={reveal.ref}
         data-reveal={reveal.state}
-        onPointerMove={trackPointer}
-        className="group/cta relative overflow-hidden rounded-[1.25rem] bg-ink px-6 py-14 text-ink-foreground sm:px-12 sm:py-20 lg:px-16 lg:py-24"
+        className="rounded-[1.25rem] bg-frame px-5 py-9 text-ink-foreground sm:rounded-[1.75rem] sm:px-10 sm:py-14 lg:px-16 lg:py-[4.5rem]"
       >
-        <div aria-hidden="true" className={cn(CTA_GRID, "opacity-[0.07]")} />
-        <div
-          aria-hidden="true"
-          className={cn(
-            CTA_GRID,
-            "opacity-0 transition-opacity duration-[var(--dur-reveal)] ease-[var(--ease-standard)] group-hover/cta:opacity-25",
-          )}
-          style={{ maskImage: CURSOR_MASK, WebkitMaskImage: CURSOR_MASK }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--dur-reveal)] ease-[var(--ease-standard)] group-hover/cta:opacity-100"
-          style={{
-            background:
-              "radial-gradient(30rem circle at var(--x, 70%) var(--y, 40%), rgb(107 157 245 / 0.16), transparent 70%)",
-          }}
-        />
-        <div className="relative grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-10">
-          <h2 id="closing-cta-title" className="display-lg max-w-[20ch] lg:col-span-7">
+        <p className="fade-item flex items-center gap-2.5 text-[0.6875rem] font-medium tracking-[0.07em] text-ink-muted uppercase sm:text-[0.75rem] sm:tracking-[0.14em]">
+          <span aria-hidden="true" className="h-px w-6 shrink-0 bg-accent" />
+          Let's talk about your setup
+        </p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
+          <h2 id="closing-cta-title" className="max-w-[20ch] type-section lg:col-span-6">
             <BlurWords text={title} start={80} />
           </h2>
-          <div
-            className="fade-item lg:col-span-5"
-            style={{ "--d": `${200 + words * 55}ms` } as CSSProperties}
-          >
-            <p className="max-w-[32rem] text-[1.0625rem] leading-relaxed text-ink-muted">{body}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="fade-item lg:col-span-6" style={{ "--d": "260ms" } as CSSProperties}>
+            <p className="max-w-[32rem] leading-relaxed text-pretty text-ink-muted">{body}</p>
+            <div className="mt-6 flex flex-col gap-x-7 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center">
               <ButtonLink
                 to="/contact"
-                variant="inverse"
+                variant="accent"
                 arrow
+                className="justify-between sm:justify-center"
                 track={{ name: "lets_talk", location }}
                 {...(topic ? { topic } : {})}
               >
                 {cta}
               </ButtonLink>
               {showDemo && (
-                <ButtonLink
-                  to="/demo"
-                  variant="ghost-inverse"
-                  track={{ name: "open_demo", location }}
-                >
-                  Open Interactive Demo
-                </ButtonLink>
+                <TextLink to="/demo" inverse className="min-h-11 self-start sm:self-auto">
+                  Explore the Demo
+                </TextLink>
               )}
             </div>
           </div>

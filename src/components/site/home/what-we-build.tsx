@@ -1,144 +1,215 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, CalendarCheck, Megaphone, MonitorSmartphone } from "lucide-react";
-import type { CSSProperties } from "react";
-import { SOLUTION_AREAS, type SolutionId } from "@/lib/site";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  BellRing,
+  CalendarCheck,
+  MonitorSmartphone,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
+import { useRef, useState, type ComponentType, type CSSProperties } from "react";
+import {
+  BookingPreview,
+  CrmPreview,
+  FollowUpPreview,
+  WebsitePreview,
+} from "@/components/site/home/service-previews";
+import type { ServicePath } from "@/lib/site";
 import { useRevealState } from "@/lib/use-reveal-state";
+import { cn } from "@/lib/utils";
 
-const rowLinkClass =
-  "after:absolute after:inset-0 after:z-10 after:rounded-[1rem] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent";
-
-/** Homepage copy for each solution area; names, numbers and anchors come from SOLUTION_AREAS. */
-const PILLARS: Record<
-  SolutionId,
-  { lead: string; body: string; tags: readonly string[]; Icon: typeof MonitorSmartphone }
-> = {
-  "digital-presence": {
-    lead: "Make your business easier to find and choose.",
-    body: "A site that shows your work, explains your packages and is built to be found locally.",
-    tags: ["Website design", "Local SEO", "Google Business Profile"],
+const CARDS: readonly {
+  label: string;
+  title: string;
+  body: string;
+  feature: string;
+  Icon: LucideIcon;
+  Preview: ComponentType;
+  to: ServicePath;
+  hash: string;
+}[] = [
+  {
+    label: "Website",
+    title: "A website that puts your detailing business in its best light.",
+    body: "Showcase your services, packages, past work and business information through a professional website designed around your brand. Give customers a clear reason to choose your business and an easy way to get in touch.",
+    feature: "Your business. Your website.",
     Icon: MonitorSmartphone,
+    Preview: WebsitePreview,
+    to: "/services/website-design-for-detailers",
+    hash: "",
   },
-  "booking-operations": {
-    lead: "Turn customer enquiries into a smoother booking experience.",
-    body: "One place for requests, bookings, customer and vehicle details, and messages.",
-    tags: ["Online booking", "Photo intake", "CRM", "Scheduling"],
+  {
+    label: "Online Booking",
+    title: "Make it easier for customers to request an appointment.",
+    body: "Let customers choose a detailing service, enter their vehicle information, upload photos and select a preferred appointment time, all through one convenient booking experience.",
+    feature: "A simpler booking experience.",
     Icon: CalendarCheck,
+    Preview: BookingPreview,
+    to: "/services/booking-and-follow-up-for-detailers",
+    hash: "online-booking",
   },
-  "marketing-growth": {
-    lead: "Bring quiet quotes and past customers back.",
-    body: "Follow up open quotes, ask for reviews and send rebooking reminders, where your tools support it. Need ads or campaign pages too? Ask us.",
-    tags: ["Follow-ups", "Reviews", "Rebooking"],
-    Icon: Megaphone,
+  {
+    label: "Customer CRM",
+    title: "Every customer detail, organised in one place.",
+    body: "Keep track of customer enquiries, vehicle information, requested services, quotes and appointments. See the details you need without searching through conversations.",
+    feature: "One place for customer records.",
+    Icon: UsersRound,
+    Preview: CrmPreview,
+    to: "/services/booking-and-follow-up-for-detailers",
+    hash: "customer-crm",
   },
-};
+  {
+    label: "Follow-ups",
+    title: "Know which quotes need your attention.",
+    body: "Keep track of quotes you've sent, customers waiting to respond and follow-ups that are due. Give every enquiry a clear next step instead of letting conversations go quiet.",
+    feature: "Stay on top of every enquiry.",
+    Icon: BellRing,
+    Preview: FollowUpPreview,
+    to: "/services/customer-follow-up-for-detailers",
+    hash: "",
+  },
+];
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-/** Homepage solutions block: an editorial index of the three areas. Each row opens its solution. */
+/**
+ * Homepage services: four cards, each with a small working screen of what we build. One row on
+ * wide screens; below that a native scroll-snap carousel, so swiping needs no script.
+ */
 export function WhatWeBuild() {
   const header = useRevealState<HTMLDivElement>();
-  const list = useRevealState<HTMLOListElement>(0.15);
+  const list = useRevealState<HTMLOListElement>(0.05);
+  const bar = useRef<HTMLSpanElement>(null);
+  const [edge, setEdge] = useState<"start" | "end" | null>("start");
+
+  const onScroll = () => {
+    const el = list.ref.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    bar.current?.style.setProperty("--p", String(max > 0 ? el.scrollLeft / max : 0));
+    setEdge(el.scrollLeft < 4 ? "start" : el.scrollLeft > max - 4 ? "end" : null);
+  };
+  const move = (direction: 1 | -1) => {
+    const el = list.ref.current;
+    const card = el?.firstElementChild;
+    if (el && card) el.scrollBy({ left: direction * (card.clientWidth + 16) });
+  };
 
   return (
     <section
       id="what-we-do"
       aria-labelledby="build-title"
-      className="scroll-mt-24 overflow-clip border-t border-border"
+      className="scroll-mt-20 overflow-clip bg-frame text-white"
     >
-      <div className="py-[var(--section-space)]">
-        <div ref={header.ref} data-reveal={header.state} className="page-container">
-          <p className="fade-item eyebrow" style={d(0)}>
-            What we do
-          </p>
-          <h2 id="build-title" className="fade-item mt-5 max-w-[26ch] type-section" style={d(100)}>
-            We only work with detailers, so you never have to explain a two-stage correction.
-          </h2>
+      <div className="page-container py-[var(--section-space)]">
+        <div
+          ref={header.ref}
+          data-reveal={header.state}
+          className="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end"
+        >
+          <div className="lg:col-span-7">
+            <p
+              className="fade-item mb-4 flex items-center gap-2.5 text-[0.6875rem] font-medium tracking-[0.07em] text-ink-muted uppercase sm:text-[0.75rem] sm:tracking-[0.14em]"
+              style={d(0)}
+            >
+              <span aria-hidden="true" className="h-px w-6 shrink-0 bg-accent" />
+              What we build for auto detailers
+            </p>
+            <h2 id="build-title" className="fade-item max-w-[22ch] type-section" style={d(100)}>
+              Everything you need to manage customer enquiries and bookings.
+            </h2>
+          </div>
+          <div className="fade-item lg:col-span-5" style={d(200)}>
+            <p className="max-w-[36rem] text-[1.0625rem] leading-relaxed text-pretty text-ink-muted">
+              From the first visit to the final follow-up, we build the website and systems that
+              help customers enquire, request appointments and stay connected with your business.
+            </p>
+          </div>
         </div>
 
-        <div className="page-container">
-          <ol
-            ref={list.ref}
-            data-reveal={list.state}
-            className="mt-14 border-b border-border md:mt-20"
-          >
-            {SOLUTION_AREAS.map((area, index) => {
-              const { lead, body, tags, Icon } = PILLARS[area.id];
-              return (
-                <li
-                  key={area.id}
-                  className="group relative isolate grid gap-5 py-8 sm:py-10 lg:grid-cols-12 lg:gap-8"
+        <ol
+          ref={list.ref}
+          data-reveal={list.state}
+          onScroll={onScroll}
+          className="-mx-[var(--page-gutter)] mt-5 flex snap-x snap-mandatory scroll-px-[var(--page-gutter)] gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-[var(--page-gutter)] py-2 text-foreground [scrollbar-width:none] motion-reduce:scroll-auto lg:mt-12 xl:mx-0 xl:grid xl:grid-cols-4 xl:overflow-visible xl:px-0"
+        >
+          {CARDS.map(({ label, title, body, feature, Icon, Preview, to, hash }, index) => (
+            <li
+              key={label}
+              className="fade-item w-[min(86vw,20.5rem)] min-w-0 shrink-0 snap-start xl:w-auto"
+              style={d(index * 110)}
+            >
+              <article className="service-card group/card relative flex h-full flex-col overflow-clip rounded-[1.5rem] bg-linear-to-br from-card via-background to-surface px-4 pt-3.5 transition-[translate,box-shadow] duration-500 ease-[var(--ease-out)] xl:hover:-translate-y-1.5 xl:hover:shadow-[0_28px_56px_-24px_rgb(0_102_255/0.5)]">
+                <p className="flex min-h-9 items-center pr-12 text-[0.8125rem] font-medium text-accent">
+                  {`0${index + 1}`}&ensp;{label}
+                </p>
+                <h3 className="mt-1.5 text-[1.125rem] leading-[1.25] font-medium tracking-[-0.015em] text-balance">
+                  {title}
+                </h3>
+                <p className="mt-2 text-[0.8125rem] leading-[1.5] text-pretty text-muted-foreground">
+                  {body}
+                </p>
+                {/* Pinned above the screen, so labels and screens line up across the row. */}
+                <p className="mt-auto flex items-center gap-2 pt-4 text-[0.8125rem] font-medium">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-7 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground"
+                  >
+                    <Icon className="size-3.5" />
+                  </span>
+                  {feature}
+                </p>
+                <Link
+                  to={to}
+                  hash={hash}
+                  aria-label={`${label}: see the service`}
+                  className="press absolute top-3.5 right-3.5 grid size-9 place-items-center after:absolute after:-inset-1 rounded-full border border-border bg-card hover:border-accent hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  {/* Top hairline draws in; the row fills from the left on hover. */}
-                  <span
-                    aria-hidden="true"
-                    className="rule-x absolute inset-x-0 top-0 h-px origin-left bg-border"
-                    style={d(index * 160)}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-y-0 -right-4 -left-4 -z-10 origin-left scale-x-0 rounded-[1rem] bg-card transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-x-100 sm:-right-6 sm:-left-6"
-                  />
+                  <ArrowUpRight aria-hidden="true" className="size-4" />
+                </Link>
+                {/* The hidden strip below keeps the screen's edge out of sight while it lifts. */}
+                <div className="mt-4 -mb-2 transition-[translate] duration-500 ease-[var(--ease-out)] xl:group-hover/card:-translate-y-2">
+                  <Preview />
+                </div>
+              </article>
+            </li>
+          ))}
+        </ol>
 
-                  <div
-                    className="fade-item flex items-start justify-between lg:col-span-2 lg:block"
-                    style={d(index * 160 + 80)}
-                  >
-                    <span className="text-[clamp(1.5rem,2.2vw,2rem)] leading-none font-medium tracking-[-0.018em] text-muted-foreground transition-colors duration-300 group-hover:text-accent">
-                      {area.number}.
-                    </span>
-                    <IconBadge Icon={Icon} className="lg:hidden" />
-                  </div>
-
-                  <div className="fade-item lg:col-span-4" style={d(index * 160 + 140)}>
-                    <h3 className="type-title transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-1.5">
-                      {/* The whole row links to the area's service page. */}
-                      <Link to={area.servicePath} className={rowLinkClass}>
-                        {area.name}
-                      </Link>
-                    </h3>
-                    <p className="mt-3 max-w-[30ch] text-[1.0625rem] leading-snug text-foreground/80">
-                      {lead}
-                    </p>
-                  </div>
-
-                  <div className="fade-item lg:col-span-5" style={d(index * 160 + 200)}>
-                    <p className="max-w-[46ch] leading-relaxed text-muted-foreground">{body}</p>
-                    <p className="mt-4 text-[0.875rem] font-medium text-foreground/80">
-                      {tags.join(" · ")}
-                    </p>
-                  </div>
-
-                  <div
-                    className="fade-item hidden lg:col-span-1 lg:flex lg:justify-end"
-                    style={d(index * 160 + 260)}
-                  >
-                    <IconBadge Icon={Icon} />
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+        <div className="mt-5 flex items-center gap-3 xl:hidden">
+          <span
+            aria-hidden="true"
+            className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/20"
+          >
+            <span
+              ref={bar}
+              className="block h-full w-1/4 rounded-full bg-white"
+              style={{ translate: "calc(var(--p, 0) * 300%) 0" }}
+            />
+          </span>
+          {([-1, 1] as const).map((direction) => {
+            const Arrow = direction === 1 ? ArrowRight : ArrowLeft;
+            const stopped = edge === (direction === 1 ? "end" : "start");
+            return (
+              <button
+                key={direction}
+                type="button"
+                aria-label={direction === 1 ? "Next service" : "Previous service"}
+                aria-disabled={stopped}
+                onClick={() => move(direction)}
+                className={cn(
+                  "press grid size-12 place-items-center rounded-full border border-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+                  stopped ? "opacity-40" : "hover:bg-white hover:text-foreground",
+                )}
+              >
+                <Arrow aria-hidden="true" className="size-5" />
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
-  );
-}
-
-/** Round icon that turns into an arrow when its row is hovered, hinting the row opens. */
-function IconBadge({ Icon, className }: { Icon: typeof MonitorSmartphone; className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-background transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-foreground ${className ?? ""}`}
-    >
-      <Icon
-        className="size-5 transition-[transform,opacity] duration-300 group-hover:-translate-y-6 group-hover:opacity-0"
-        strokeWidth={1.6}
-      />
-      <ArrowUpRight
-        className="absolute size-5 translate-y-6 opacity-0 transition-[transform,opacity] duration-300 group-hover:translate-y-0 group-hover:opacity-100"
-        strokeWidth={1.8}
-      />
-    </span>
   );
 }

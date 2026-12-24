@@ -43,7 +43,7 @@ function PrivacyPage() {
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <header className="lg:col-span-4">
               <h1 className="display-lg">Privacy Policy</h1>
-              <p className="tech-label mt-4">Last updated 23 December 2026</p>
+              <p className="tech-label mt-4">Last updated 24 December 2026</p>
             </header>
 
             <div className="space-y-10 text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 lg:col-start-6">
@@ -63,9 +63,9 @@ function PrivacyPage() {
                   <Link to="/contact" className={linkClass}>
                     contact form
                   </Link>
-                  , we collect what you choose to send: your name and email address and, if you add
-                  them, your business name, your website or Instagram profile, how you work (solo or
-                  studio), the topics you select and the details you write.
+                  , we collect what you choose to send: your name, business name, email address and
+                  the topics you select and, if you add them, your phone or WhatsApp number, your
+                  website or Instagram profile and the details you write.
                 </p>
                 <p className="mt-3">
                   To stop automated spam, the form also uses a hidden field, a timing check and a

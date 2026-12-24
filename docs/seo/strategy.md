@@ -65,7 +65,7 @@ Search Console: **not connected in this environment**; indexing status, queries 
 | `/services/marketing-for-detailers`             | D: detailing marketing, leads, Google/Meta ads, reviews, reactivation | Paid and retention marketing, tied to the booking flow                                                                                                          | P2                                                                                    |
 | `/work/precision-toronto`                       | Evidence (brand + project)                                            | Factual project page                                                                                                                                            | On hold (owner, Phase 8): not created until facts and client permission are confirmed |
 
-Full outlines: `docs/content/plan.md`. Rationale and the merge decisions: `docs/growth/90-day-roadmap.md`. Status: `/services/booking-and-follow-up-for-detailers` and `/services/website-design-for-detailers` are live (PRs #11, #12). The other three URLs are still proposals; each is built only after the owner approves its copy (`/work/precision-toronto` is on hold).
+Full outlines: `docs/content/plan.md`. Rationale and the merge decisions: `docs/growth/90-day-roadmap.md`. Status: `/services/booking-and-follow-up-for-detailers` and `/services/website-design-for-detailers` are live (PRs #11, #12). `/services/customer-follow-up-for-detailers` was added at the owner's request on 2026-12-24 and is not deployed yet. The other three URLs are still proposals; each is built only after the owner approves its copy (`/work/precision-toronto` is on hold).
 
 ## Known gaps
 

@@ -7,7 +7,6 @@ import { WhatWeBuild } from "@/components/site/home/what-we-build";
 import { HomeProcess } from "@/components/site/home/home-process";
 import { HomeMarquee } from "@/components/site/home/home-marquee";
 import { HomeProblem } from "@/components/site/home/home-problem";
-import { HomeSandbox } from "@/components/site/sandbox";
 import { HOME_FAQS, HomeFaq } from "@/components/site/home/home-faq";
 import {
   ORGANIZATION_ID,
@@ -62,7 +61,6 @@ function HomePage() {
         <HomeHero />
         <HomeMarquee />
         <HomeProblem />
-        <HomeSandbox />
         <WhatWeBuild />
         <HomeProcess />
         <HomeFaq />

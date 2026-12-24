@@ -16,11 +16,11 @@ export const siteConfig = {
 
 export const defaultPageTitle = "Websites, Booking & Marketing for Auto Detailers | OperantScale";
 export const defaultPageDescription =
-  "OperantScale designs websites, online booking, lead follow-up and marketing for auto detailing businesses, from new mobile detailers to established studios.";
+  "OperantScale designs websites, online booking, lead follow-up and marketing for auto detailing businesses.";
 
 /** Plain description of the business, used in structured data (no call to action). */
 export const organizationDescription =
-  "OperantScale is a digital agency that works only with automotive detailing businesses: mobile detailers, detailing studios, ceramic coating and paint correction specialists. It builds websites, online booking and quote systems, customer and vehicle records, lead follow-up automation, local SEO and paid marketing.";
+  "OperantScale is a digital agency that works only with auto detailing businesses. It builds websites, online booking and quote systems, customer and vehicle records, lead follow-up automation, local SEO and paid marketing.";
 
 export const ORGANIZATION_ID = `${siteConfig.domain}/#organization`;
 export const WEBSITE_ID = `${siteConfig.domain}/#website`;

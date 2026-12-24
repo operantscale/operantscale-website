@@ -12,7 +12,7 @@ function trackTalk(location: string) {
 }
 
 /** Homepage sections the nav points at. */
-const SECTION_IDS = NAV_LINKS.map((item) => item.hash);
+const SECTION_IDS = NAV_LINKS.flatMap((item) => item.hash || []);
 
 const linkBase =
   "relative z-10 inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[0.875rem] font-medium transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[current=true]:text-foreground lg:px-4 lg:text-[0.9rem]";
@@ -60,8 +60,8 @@ export function SiteHeader() {
 
   const isCurrent = (item: NavLink) =>
     pathname === "/"
-      ? item.hash === section
-      : (item.hash === "demos" && pathname === "/demo") ||
+      ? section !== "" && item.hash === section
+      : (item.to === "/demo" && pathname === "/demo") ||
         // Service pages sit under the Services entry, which points at the homepage section.
         (item.hash === "what-we-do" && pathname.startsWith("/services/"));
 
@@ -173,7 +173,7 @@ export function SiteHeader() {
                 "hidden min-h-11 whitespace-nowrap pl-5 text-[0.875rem] md:max-lg:pr-5 shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
               )}
             >
-              Get a Booking Audit
+              Request a Booking Audit
               <span className="hidden lg:block">
                 <ArrowDot small />
               </span>
@@ -227,7 +227,7 @@ export function SiteHeader() {
               onClick={() => trackTalk("mobile_menu")}
               className={buttonClass("primary", true, "mt-3 min-h-13 justify-between text-base")}
             >
-              Get a Booking Audit
+              Request a Booking Audit
               <ArrowDot />
             </Link>
           </nav>

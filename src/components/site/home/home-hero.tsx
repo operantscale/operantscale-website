@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import {
   ArrowUpRight,
@@ -14,6 +15,7 @@ import {
   Wifi,
 } from "lucide-react";
 import { PaintPhotos } from "@/components/site/demos";
+import { openDemoTab } from "@/components/site/sandbox";
 import { ButtonLink } from "@/components/site/primitives";
 import { BlurWords } from "@/components/site/reveal";
 import { cn } from "@/lib/utils";
@@ -61,9 +63,6 @@ const CAPABILITIES = [
   { icon: Wallet, label: "Deposit holds", tab: 1 },
   { icon: ListChecks, label: "CRM queue", tab: 2 },
 ] as const;
-
-/** Switches the demo below to a tab; the link itself scrolls there. */
-const openDemoTab = (tab: number) => document.getElementById(`sandbox-tab-${tab}`)?.click();
 
 const playTime = (steps: readonly number[]) =>
   steps.reduce((total, step) => total + HOLDS[step]!, 0);
@@ -401,7 +400,7 @@ export function HomeHero() {
         <span className="hero-grid-lit" />
       </div>
 
-      <div className="page-container grid gap-x-8 gap-y-12 pt-10 pb-14 sm:pt-14 md:grid-cols-[minmax(0,1fr)_18.5rem] md:items-center lg:gap-x-14 lg:pt-16 xl:grid-cols-[minmax(0,1fr)_18.5rem_17.5rem] xl:gap-x-12 xl:pt-[4.5rem] xl:pb-20 2xl:grid-cols-[minmax(0,1fr)_18.5rem_18.5rem] 2xl:gap-x-16">
+      <div className="page-container grid gap-x-8 gap-y-10 pt-6 pb-10 sm:gap-y-12 sm:pt-14 sm:pb-14 md:grid-cols-[minmax(0,1fr)_18.5rem] md:items-center lg:gap-x-14 lg:pt-16 xl:grid-cols-[minmax(0,1fr)_18.5rem_17.5rem] xl:gap-x-12 xl:pt-[4.5rem] xl:pb-20 2xl:grid-cols-[minmax(0,1fr)_18.5rem_18.5rem] 2xl:gap-x-16">
         <div>
           <p className="hero-rise inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/8 py-1.5 pr-3 pl-2.5 text-[clamp(0.6875rem,3.3vw,0.8125rem)] font-medium whitespace-nowrap sm:gap-2.5 sm:pr-4 sm:pl-3">
             <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
@@ -433,13 +432,12 @@ export function HomeHero() {
           </p>
           <div className="hero-rise mt-7 flex flex-col gap-3 sm:mt-8 [animation-delay:420ms] sm:flex-row sm:flex-wrap">
             <ButtonLink
-              to="/"
-              hash="demos"
+              to="/demo"
               arrow
               className="w-full justify-between hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgb(5_22_42/0.7)] active:translate-y-0 sm:w-auto sm:justify-center"
               track={{ name: "start_demo", location: "hero" }}
             >
-              See the Demo
+              Explore the Demo
             </ButtonLink>
             <ButtonLink
               to="/contact"
@@ -447,21 +445,22 @@ export function HomeHero() {
               className="w-full hover:bg-card sm:w-auto"
               track={{ name: "lets_talk", location: "hero" }}
             >
-              Get a Booking Audit
+              Request a Booking Audit
             </ButtonLink>
           </div>
 
           <ul className="hero-rise mt-8 flex max-w-[34rem] flex-wrap border-t border-border pt-3 text-[0.8125rem] max-sm:justify-between sm:text-[0.875rem] font-medium [animation-delay:500ms] sm:gap-x-0 sm:divide-x sm:divide-border lg:mt-10 lg:pt-5">
             {CAPABILITIES.map(({ icon: Icon, label, tab }) => (
               <li key={label} className="md:max-lg:px-3 sm:px-5 sm:first:pl-0 sm:last:pr-0">
-                <a
-                  href="#demos"
+                <Link
+                  to="/demo"
+                  hash="demos"
                   onClick={() => openDemoTab(tab)}
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-sm whitespace-nowrap sm:gap-2 underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <Icon aria-hidden="true" className="size-4 shrink-0 text-accent" />
                   {label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -505,7 +504,7 @@ export function HomeHero() {
           </div>
         </div>
 
-        <ul className="grid gap-3 md:col-span-2 md:grid-cols-3 md:gap-4 xl:col-span-1 xl:auto-rows-fr xl:grid-cols-1">
+        <ul className="grid gap-2 md:col-span-2 md:grid-cols-3 md:gap-4 xl:col-span-1 xl:auto-rows-fr xl:grid-cols-1">
           {FEATURES.map(({ icon: Icon, title, body, steps, preview, tab }, index) => {
             const on = loop.animated && steps.some((own) => own === step);
             return (
@@ -514,8 +513,9 @@ export function HomeHero() {
                 className="hero-rise"
                 style={{ animationDelay: `${450 + index * 90}ms` }}
               >
-                <a
-                  href="#demos"
+                <Link
+                  to="/demo"
+                  hash="demos"
                   onClick={() => openDemoTab(tab)}
                   onPointerEnter={(event) => event.pointerType === "mouse" && loop.hold(preview)}
                   onPointerLeave={loop.release}
@@ -524,7 +524,7 @@ export function HomeHero() {
                   }
                   onBlur={loop.release}
                   className={cn(
-                    "group relative grid h-full grid-cols-[auto_1fr_auto] content-start gap-x-4 overflow-hidden rounded-2xl border p-5 transition-[border-color,background-color,box-shadow] duration-500 ease-[var(--ease-out)] hover:border-accent/50 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none md:grid-cols-[1fr_auto]",
+                    "group relative grid h-full grid-cols-[auto_1fr_auto] content-start gap-x-4 overflow-hidden rounded-2xl border p-5 max-md:items-center max-md:gap-x-3 max-md:p-3 transition-[border-color,background-color,box-shadow] duration-500 ease-[var(--ease-out)] hover:border-accent/50 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none md:grid-cols-[1fr_auto]",
                     // Quiet until its part of the booking plays, so the headline and phone lead.
                     on
                       ? "border-accent/60 bg-card shadow-[0_18px_40px_-22px_rgb(0_102_255/0.45)]"
@@ -541,7 +541,7 @@ export function HomeHero() {
                   </span>
                   <span className="md:col-span-2 md:row-start-2 md:mt-4">
                     <span className="block text-[1.0625rem] leading-snug font-medium">{title}</span>
-                    <span className="mt-1.5 block text-[0.875rem] leading-relaxed text-pretty text-muted-foreground">
+                    <span className="mt-1.5 hidden text-[0.875rem] leading-relaxed text-pretty text-muted-foreground md:block">
                       {body}
                     </span>
                   </span>
@@ -559,7 +559,7 @@ export function HomeHero() {
                       }}
                     />
                   )}
-                </a>
+                </Link>
               </li>
             );
           })}
