@@ -1,9 +1,11 @@
 /*
  * Where demo workspaces and their photos live. Every call takes the owner's hashed session key, so
- * there is no way to ask for a record without saying whose it is. Production uses two Supabase
- * tables that only the server can reach and that hold nothing but demo data (see the
- * demo_workspaces migration). Without Supabase settings, a local run keeps everything in memory.
+ * there is no way to ask for a record without saying whose it is. Production uses two MongoDB
+ * collections that hold nothing but demo data. Without MONGODB_URI, a local run keeps everything
+ * in memory.
  */
+import { Binary, type Db } from "mongodb";
+import { getDb } from "../mongo.server.ts";
 import type { Workspace } from "./model.ts";
 
 export type Stored = { workspace: Workspace; version: number };
@@ -19,7 +21,7 @@ export type Store = {
   getPhoto(owner: string, id: string): Promise<StoredPhoto | null>;
   /** Deletes one photo, or all of the owner's photos. */
   deletePhotos(owner: string, id?: string): Promise<void>;
-  /** Deletes every expired workspace, with its photos. */
+  /** Deletes every expired workspace with its photos, where the storage doesn't do so itself. */
   sweep(): Promise<void>;
 };
 
@@ -64,91 +66,84 @@ function memoryStore(): Store {
   };
 }
 
-/* ---------- Supabase ---------- */
+/* ---------- MongoDB ---------- */
 
-function supabaseStore(url: string, key: string): Store {
-  const request = async (path: string, init: RequestInit = {}, prefer = "return=minimal") => {
-    const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/${path}`, {
-      ...init,
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        Prefer: prefer,
-      },
-      signal: AbortSignal.timeout(8_000),
-    });
-    // The path holds the hashed session key, so only the table name is logged.
-    if (!response.ok)
-      throw new Error(`Demo store: ${path.split("?")[0]} answered ${response.status}`);
-    return response;
-  };
-  const rows = async <T>(path: string) => (await (await request(path)).json()) as T[];
-  const eq = encodeURIComponent;
-  const now = () => encodeURIComponent(new Date().toISOString());
+type WorkspaceRow = { _id: string; state: Workspace; version: number; expiresAt: Date };
+type PhotoRow = { _id: string; owner: string; type: string; data: Binary; expiresAt: Date };
 
+const collections = (db: Db) => ({
+  workspaces: db.collection<WorkspaceRow>("demo_workspaces"),
+  photos: db.collection<PhotoRow>("demo_photos"),
+});
+
+let indexes: Promise<unknown> | undefined;
+/** MongoDB deletes a document by itself, within minutes, once its expiresAt has passed. */
+function ensureIndexes(db: Db) {
+  const { workspaces, photos } = collections(db);
+  indexes ??= Promise.all([
+    workspaces.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    photos.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    photos.createIndex({ owner: 1 }),
+  ]).catch((error: unknown) => {
+    indexes = undefined;
+    throw error;
+  });
+  return indexes;
+}
+
+function mongoStore(db: Db): Store {
+  const { workspaces, photos } = collections(db);
   return {
     load: async (owner) => {
-      const [row] = await rows<{ state: Workspace; version: number }>(
-        `demo_workspaces?id=eq.${eq(owner)}&expires_at=gt.${now()}&select=state,version`,
-      );
-      return row ? { workspace: row.state, version: row.version } : null;
+      const row = await workspaces.findOne({ _id: owner, expiresAt: { $gt: new Date() } });
+      return row && { workspace: row.state, version: row.version };
     },
     create: async (owner, workspace) => {
-      await request("demo_workspaces", {
-        method: "POST",
-        body: JSON.stringify({ id: owner, state: workspace, expires_at: workspace.expiresAt }),
+      // Nothing is stored before the indexes that delete it again exist.
+      await ensureIndexes(db);
+      await workspaces.insertOne({
+        _id: owner,
+        state: workspace,
+        version: 1,
+        expiresAt: new Date(workspace.expiresAt),
       });
     },
     save: async (owner, version, workspace) => {
-      const response = await request(
-        `demo_workspaces?id=eq.${eq(owner)}&version=eq.${version}&select=version`,
+      const { matchedCount } = await workspaces.updateOne(
+        { _id: owner, version },
         {
-          method: "PATCH",
-          body: JSON.stringify({
+          $set: {
             state: workspace,
             version: version + 1,
-            expires_at: workspace.expiresAt,
-            updated_at: new Date().toISOString(),
-          }),
+            expiresAt: new Date(workspace.expiresAt),
+          },
         },
-        "return=representation",
       );
-      return ((await response.json()) as unknown[]).length === 1;
+      return matchedCount === 1;
     },
-    putPhoto: async (owner, id, photo) => {
-      await request("demo_photos", {
-        method: "POST",
-        body: JSON.stringify({
-          id,
-          workspace_id: owner,
-          content_type: photo.type,
-          data: photo.base64,
-        }),
-      });
+    putPhoto: async (owner, id, { type, base64 }) => {
+      // A photo expires together with its workspace.
+      const row = await workspaces.findOne({ _id: owner }, { projection: { expiresAt: 1 } });
+      if (!row) throw new Error("Demo store: photo without a workspace");
+      const data = new Binary(Buffer.from(base64, "base64"));
+      await photos.insertOne({ _id: id, owner, type, data, expiresAt: row.expiresAt });
     },
     getPhoto: async (owner, id) => {
-      const [row] = await rows<{ content_type: string; data: string }>(
-        `demo_photos?workspace_id=eq.${eq(owner)}&id=eq.${eq(id)}&select=content_type,data`,
-      );
-      return row ? { type: row.content_type, base64: row.data } : null;
+      const row = await photos.findOne({ _id: id, owner, expiresAt: { $gt: new Date() } });
+      return row && { type: row.type, base64: row.data.toString("base64") };
     },
     deletePhotos: async (owner, id) => {
-      const one = id ? `&id=eq.${eq(id)}` : "";
-      await request(`demo_photos?workspace_id=eq.${eq(owner)}${one}`, { method: "DELETE" });
+      await photos.deleteMany(id ? { _id: id, owner } : { owner });
     },
-    sweep: async () => {
-      // Photos go with their workspace (on delete cascade).
-      await request(`demo_workspaces?expires_at=lt.${now()}`, { method: "DELETE" });
-    },
+    // The expiry indexes do this.
+    sweep: async () => {},
   };
 }
 
 export function getStore(): Store {
-  const url = process.env["SUPABASE_URL"]?.trim();
-  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"]?.trim();
-  if (url && key) return supabaseStore(url, key);
+  const uri = process.env["MONGODB_URI"]?.trim();
+  if (uri) return mongoStore(getDb(uri));
   // Memory is not shared between Vercel's instances, so a visitor's records would come and go.
-  if (process.env["VERCEL"]) throw new Error("Demo store: Supabase settings are missing");
+  if (process.env["VERCEL"]) throw new Error("Demo store: MONGODB_URI is missing");
   return memoryStore();
 }

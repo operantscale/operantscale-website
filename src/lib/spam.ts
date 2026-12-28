@@ -11,7 +11,7 @@ const MAX_TRACKED_CLIENTS = 5_000;
  * Makes a check that records one attempt for a client and reports whether it is over the limit.
  *
  * shortcut: in-memory and per serverless instance, so limits reset on cold starts and are not
- * shared between instances. Upgrade to a shared store (e.g. a Supabase table or KV) if abuse appears.
+ * shared between instances. Upgrade to a shared store (e.g. a MongoDB collection or KV) if abuse appears.
  */
 export function createRateLimit(maxPerWindow: number, windowMs: number) {
   const recentByClient = new Map<string, number[]>();

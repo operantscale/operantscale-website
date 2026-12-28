@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { cleanLine, cleanText } from "./clean";
 import { sendAdminNotification, sendUserConfirmation } from "./email-service";
+import { getDb } from "./mongo.server";
 import { CONTACT_TOPICS } from "./site";
 import { isRateLimited, MIN_FILL_TIME_MS } from "./spam";
 
@@ -152,43 +153,22 @@ function loadLocalEnvironment(): void {
 }
 
 async function insertDiscoveryRequest(data: DiscoveryInput): Promise<void> {
-  const supabaseUrl = getRequiredEnv("SUPABASE_URL");
-  const serviceRoleKey = getRequiredEnv("SUPABASE_SERVICE_ROLE_KEY");
-  let response: Response;
-
   try {
-    response = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/discovery_requests`, {
-      method: "POST",
-      headers: {
-        apikey: serviceRoleKey,
-        Authorization: `Bearer ${serviceRoleKey}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal",
-      },
-      // Column names predate the current form; the migration is unchanged. The table has no phone
-      // column, so the number leads the details text.
-      body: JSON.stringify({
-        full_name: data.fullName,
-        work_email: data.workEmail,
-        agency_name: data.businessName,
-        agency_website: data.profile || null,
-        primary_challenge: data.helpTopic,
-        additional_context:
-          [data.phone && `Phone / WhatsApp: ${data.phone}`, data.additionalContext]
-            .filter(Boolean)
-            .join("\n") || null,
-      }),
-    });
+    await getDb(getRequiredEnv("MONGODB_URI"))
+      .collection("enquiries")
+      .insertOne({
+        fullName: data.fullName,
+        workEmail: data.workEmail,
+        businessName: data.businessName,
+        phone: data.phone || null,
+        website: data.profile || null,
+        topics: data.helpTopic,
+        message: data.additionalContext || null,
+        createdAt: new Date(),
+      });
   } catch (error) {
-    console.error("Supabase network error:", error);
-    throw new VisitorError(SUBMISSION_MESSAGES.generic);
-  }
-
-  if (!response.ok) {
-    console.error("Supabase insert failed:", {
-      status: response.status,
-      details: await response.text().catch(() => ""),
-    });
+    // Only the kind of error: a driver error can hold the enquiry or the server's address.
+    console.error("Saving the enquiry failed:", error instanceof Error ? error.name : "unknown");
     throw new VisitorError(SUBMISSION_MESSAGES.generic);
   }
 }
@@ -233,8 +213,7 @@ export const submitDiscoveryRequest = createServerFn({ method: "POST" })
         throw new VisitorError(SUBMISSION_MESSAGES.rateLimited);
 
       loadLocalEnvironment();
-      getRequiredEnv("SUPABASE_URL");
-      getRequiredEnv("SUPABASE_SERVICE_ROLE_KEY");
+      getRequiredEnv("MONGODB_URI");
       getRequiredEnv("RESEND_API_KEY");
 
       // Storage is the source of truth: no email is attempted until it succeeds.
