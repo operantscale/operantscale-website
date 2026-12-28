@@ -139,9 +139,10 @@ function PrivacyPage() {
                     Speed Insights (see below).
                   </li>
                   <li>
-                    <span className="text-foreground">Supabase</span> stores the enquiries sent
-                    through the contact form, and the interactive demo's workspaces, in a database
-                    that only our server can write to.
+                    <span className="text-foreground">MongoDB</span> (MongoDB Atlas) stores the
+                    enquiries sent through the contact form, and the interactive demo's workspaces,
+                    in a database in the United States that needs a sign-in only our server and we
+                    have.
                   </li>
                   <li>
                     <span className="text-foreground">Resend</span> sends the notification and

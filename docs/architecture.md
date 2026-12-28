@@ -61,7 +61,6 @@ src/
   styles.css                 fonts, tokens, utilities, animations
 public/                      fonts, favicon set + webmanifest, og-image.png (1200x630),
                              operantscale-logo.png/.webp, robots.txt, sitemap.xml, llms.txt
-supabase/                    config.toml (project id), migrations/
 ```
 
 ## Routing
@@ -81,8 +80,8 @@ One application inside this site. `/demo` is the entry page, `/demo/booking` the
 - **One set of records.** Each visitor has one workspace: a JSON document (`Workspace` in `src/lib/demo/model.ts`) with services, customers, vehicles, bookings, quotes, follow-ups, notes, messages and activity linked by id. Every figure, calendar entry and report is worked out from it in `views.ts`; nothing is stored twice.
 - **Changes** go through `actions.ts`: a zod-checked action is applied on the server by a pure function, which also works out prices, free times and customer matching. Saving is compare-and-swap on a version number, so two requests cannot both take the last free time.
 - **Sample records** (`seed.ts`) are made by running the real actions at past dates. The sample catalogue is `catalogue.ts`, the only place with sample prices.
-- **Session.** A random token in the HttpOnly cookie `os_demo`; its SHA-256 hash is the key in table `demo_workspaces`. Photos are in `demo_photos` and served by `/demo/photo/$id` only to their owner. Everything expires 24 hours after the workspace was created: expired rows are never returned, each new session deletes them, and an hourly `pg_cron` job does so too where that extension is on.
-- **Storage** (`store.server.ts`): Supabase over REST with the existing variables. Without them a local run keeps workspaces in memory; on Vercel it refuses instead, because instances don't share memory. **Migration `20261229090000_demo_workspaces.sql` must be applied before this is deployed.**
+- **Session.** A random token in the HttpOnly cookie `os_demo`; its SHA-256 hash is the key in collection `demo_workspaces`. Photos are in `demo_photos` and served by `/demo/photo/$id` only to their owner. Everything expires 24 hours after the workspace was created: expired documents are never returned, and MongoDB deletes them within minutes (TTL indexes on `expiresAt`).
+- **Storage** (`store.server.ts`): MongoDB, see below. Without `MONGODB_URI` a local run keeps workspaces in memory; on Vercel it refuses instead, because instances don't share memory.
 - **Simulated:** sending quotes and messages, the customer's answer to a quote, all integrations, payments. They change records and history and are labelled; nothing leaves the server.
 - **Design:** the CRM's tokens are set on `.demo-app` in `styles.css`; shared pieces are in `src/components/demo/ui.tsx`.
 - **Tests:** `npm test` runs `src/lib/demo/demo.test.ts` with Node's own runner.
@@ -101,19 +100,20 @@ One application inside this site. `/demo` is the entry page, `/demo/booking` the
 2. Honeypot filled → returns success without storing or sending.
 3. `elapsedMs` < 3,000 → visitor-facing "too fast" error.
 4. Per-IP rate limit (5 per 10 minutes, in memory).
-5. Requires `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`.
-6. Inserts into Supabase first (source of truth); only then sends emails. The table has no phone column, so the number is written as the first line of `additional_context`.
+5. Requires `MONGODB_URI`, `RESEND_API_KEY`.
+6. Inserts into MongoDB first (source of truth); only then sends emails.
 7. Returns `{ ok, emailDeliverySucceeded }`. Only predefined visitor-safe messages leave the server.
 
 In development it calls `process.loadEnvFile()` to load `.env` inside the Nitro worker.
 
-## Supabase
+## MongoDB Atlas
 
-- Project id is in `supabase/config.toml`.
-- Table `public.discovery_requests` (migration `20260816210627_…sql`): `id`, `full_name`, `work_email`, `agency_name`, `role`, `agency_website`, `primary_challenge`, `additional_context`, `created_at`. Column names predate the current form (business name is stored in `agency_name`, topics in `primary_challenge`, profile URL in `agency_website`, `role` is always null).
-- Access is via the REST endpoint `/rest/v1/discovery_requests` using the service-role key, server-side only. The site does not use the anon key.
-- RLS is enabled; the migration also grants INSERT to `anon` and `authenticated` with an always-true policy. See `docs/security.md`.
-- The live database state could not be checked (Supabase connector lacks permission on this project).
+- Free cluster `operantscale` (M0, AWS us-east-1, next to the Vercel functions), 512 MB, 500 connections. No automatic backups on this tier.
+- One connection per server instance, in `src/lib/mongo.server.ts`. Database `operantscale`.
+- `enquiries`: `fullName`, `workEmail`, `businessName`, `phone`, `website`, `topics`, `message`, `createdAt`. Kept until deleted by hand.
+- `demo_workspaces` and `demo_photos`: demo data only, deleted by TTL indexes. Photos are stored as binary.
+- Nothing to set up by hand: MongoDB creates collections on first use, and the store creates its indexes before it saves the first workspace. The database user needs `readWrite` on `operantscale`.
+- Until 2026-12-29 enquiries were stored in Supabase (`discovery_requests`). They were not copied over.
 
 ## Resend
 
@@ -136,14 +136,13 @@ The sender comes from `RESEND_FROM_EMAIL` (fallback `OperantScale <noreply@opera
 
 Names only; values live in Vercel and a local `.env` (gitignored). Template: `.env.example`.
 
-| Name                        | Purpose                                                        | Where used         |
-| --------------------------- | -------------------------------------------------------------- | ------------------ |
-| `SUPABASE_URL`              | Supabase project REST base URL                                 | Server function    |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-side access to `discovery_requests` and the demo tables | Server function    |
-| `RESEND_API_KEY`            | Sending email via Resend                                       | `email-service.ts` |
-| `RESEND_FROM_EMAIL`         | Sender address on a verified domain (optional, has fallback)   | `email-service.ts` |
+| Name                | Purpose                                                      | Where used         |
+| ------------------- | ------------------------------------------------------------ | ------------------ |
+| `MONGODB_URI`       | Atlas connection string with user and password               | `mongo.server.ts`  |
+| `RESEND_API_KEY`    | Sending email via Resend                                     | `email-service.ts` |
+| `RESEND_FROM_EMAIL` | Sender address on a verified domain (optional, has fallback) | `email-service.ts` |
 
-Verified via the Vercel API (names and targets only, values not read, 2026-12-18): all four exist as `sensitive` variables targeting **production and preview**. Preview deployments therefore use the production Supabase table and Resend account (see `docs/security.md`).
+Verified via the Vercel API (names and targets only, 2026-12-29): the Resend variables exist for **production only**. `MONGODB_URI` still has to be added there; the two `SUPABASE_*` variables are no longer read. Previews have no secrets, so on a preview the contact form and the demo's booking form and CRM show their error message.
 
 ## Hosting and deployment
 

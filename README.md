@@ -14,4 +14,4 @@ Marketing website for OperantScale, built with React, TanStack Start, Vite, and 
 - `npm run lint`
 - `npm run build`
 
-The contact form stores a submission in Supabase before attempting Resend notifications. Secrets must remain server-side.
+The contact form stores a submission in MongoDB before attempting Resend notifications. Secrets must remain server-side.

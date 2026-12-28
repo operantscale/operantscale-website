@@ -23,8 +23,8 @@
 
 ## Security considerations
 
-<!-- Contact form, server functions, headers, dependencies, Supabase or secrets. Write "None" if not affected. -->
+<!-- Contact form, server functions, headers, dependencies, database or secrets. Write "None" if not affected. -->
 
 ## Deployment considerations
 
-<!-- Merging to main deploys to production. Note env vars, DNS, Vercel or Supabase steps, and how to roll back. -->
+<!-- Merging to main deploys to production. Note env vars, DNS, Vercel or database steps, and how to roll back. -->
