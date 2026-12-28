@@ -12,7 +12,16 @@ import type { ContactTopic, ServicePath } from "@/lib/site";
 /* ------------------------------------------------------------------ */
 
 /** Every route in the site. Links are type-checked against this list. */
-export type SitePath = "/" | "/demo" | "/contact" | "/privacy-policy" | "/terms" | ServicePath;
+export type SitePath =
+  | "/"
+  | "/demo"
+  | "/demo/booking"
+  | "/demo/crm"
+  | "/demo/crm/follow-ups"
+  | "/contact"
+  | "/privacy-policy"
+  | "/terms"
+  | ServicePath;
 
 type ButtonVariant = "primary" | "secondary" | "accent";
 

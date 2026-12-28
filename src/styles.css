@@ -84,6 +84,20 @@
   --color-ink-accent: var(--ink-accent);
   --color-surface: var(--surface);
   --color-line: var(--line);
+  /* Set only inside .demo-app */
+  --color-selected: var(--selected);
+  --color-success: var(--success);
+  --color-success-ink: var(--success-ink);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-ink: var(--info-ink);
+  --color-info-soft: var(--info-soft);
 }
 
 :root {
@@ -702,5 +716,103 @@ dd {
 @keyframes check-pulse {
   50% {
     transform: scale(1.4);
+  }
+}
+
+/* ---------- Demo application (/demo/booking and /demo/crm) ---------- */
+
+/* Focused fields must not stop behind the sticky header or the phone step bar. */
+html:has(.demo-app) {
+  scroll-padding-block: 5rem calc(6rem + var(--consent-height, 0px));
+}
+
+/*
+ * The booking app and CRM use a cooler, denser look than the marketing pages. Overriding the same
+ * tokens in this scope restyles every shared utility inside it and nothing outside it.
+ */
+.demo-app {
+  --radius: 0.5rem;
+  --background: #f4f7fb;
+  --foreground: #14253d;
+  --card: #ffffff;
+  --card-foreground: #14253d;
+  --secondary: #eef2f8;
+  --secondary-foreground: #14253d;
+  --muted: #eef2f8;
+  --muted-foreground: #5a6980; /* #64748b is under 4.5:1 on the page background */
+  --border: #e2e8f0;
+  --line: #edf1f6;
+  --input: #b9c5d4;
+  --frame: #05162a;
+  --selected: #eaf2ff;
+  --success: #16a34a;
+  --success-ink: #166534;
+  --success-soft: #e8f6ed;
+  --warning: #d97706;
+  --warning-ink: #8a3f0a;
+  --warning-soft: #fdf2e0;
+  --danger: #dc2626;
+  --danger-ink: #a81c1c;
+  --danger-soft: #fdecec;
+  --info: #2563eb;
+  --info-ink: #1d4fc4;
+  --info-soft: #e8f0ff;
+  --card-shadow: 0 1px 2px rgb(5 22 42 / 0.04), 0 6px 20px -14px rgb(5 22 42 / 0.18);
+
+  min-height: 100dvh;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.demo-app :is(h1, h2, h3) {
+  letter-spacing: -0.01em;
+}
+
+/* One quiet entrance for a new screen or step; 220ms so it never holds anyone up. */
+@keyframes demo-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.demo-in {
+  animation: demo-in 220ms var(--ease-out) both;
+}
+@keyframes demo-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+.demo-skeleton {
+  border-radius: var(--radius);
+  background-color: #e3e9f2;
+  animation: demo-pulse 1.6s var(--ease-in-out) infinite;
+}
+
+.demo-dialog {
+  margin: auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  max-width: none;
+  max-height: none;
+}
+.demo-dialog::backdrop {
+  background-color: rgb(5 22 42 / 0.45);
+  animation: demo-fade 180ms var(--ease-standard) both;
+}
+@keyframes demo-fade {
+  from {
+    opacity: 0;
+  }
+}
+.demo-dialog[open] > * {
+  animation: demo-in 220ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-skeleton {
+    animation: none;
   }
 }

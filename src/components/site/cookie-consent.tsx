@@ -31,6 +31,7 @@ export function CookieConsent() {
   const [details, setDetails] = useState(false);
   const [consent, setConsent] = useState<AnalyticsConsent | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const headingId = useId();
   const detailsId = useId();
 
@@ -56,7 +57,23 @@ export function CookieConsent() {
     if (panel === "settings") headingRef.current?.focus();
   }, [panel]);
 
-  if (!mounted || panel === "hidden") return null;
+  // Lets bars pinned to the bottom of a page (the demo booking form) sit above this panel.
+  const open = mounted && panel !== "hidden";
+  useEffect(() => {
+    const element = panelRef.current;
+    if (!open || !element) return () => {};
+    const root = document.documentElement.style;
+    const observer = new ResizeObserver(() =>
+      root.setProperty("--consent-height", `${element.offsetHeight}px`),
+    );
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.removeProperty("--consent-height");
+    };
+  }, [open]);
+
+  if (!open) return null;
 
   const choose = (value: AnalyticsConsent) => {
     writeConsent(value);
@@ -76,6 +93,7 @@ export function CookieConsent() {
 
   return (
     <section
+      ref={panelRef}
       role="region"
       aria-labelledby={headingId}
       className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-border bg-background shadow-[0_-8px_24px_rgba(11,37,69,0.06)]"

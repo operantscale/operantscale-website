@@ -57,7 +57,7 @@ function BookingPage() {
       title="Turn customer enquiries into organised booking requests."
       intro="Give customers a clear way to choose a service, share their vehicle details and request an appointment. Keep the information, customer records and next steps organised in one place."
       cta="Discuss Your Booking Setup"
-      secondary={{ label: "Explore the Demo", to: "/demo" }}
+      secondary={{ label: "Try the Booking Demo", to: "/demo/booking" }}
       topic="Online Booking"
       location="service_booking"
       visual={<BookingHeroVisual />}

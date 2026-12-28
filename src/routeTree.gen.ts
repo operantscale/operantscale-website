@@ -11,12 +11,30 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as DemoRouteImport } from './routes/demo'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as DemoIndexRouteImport } from './routes/demo/index'
+import { Route as DemoBookingRouteImport } from './routes/demo/booking'
+import { Route as DemoCrmRouteImport } from './routes/demo/crm'
 import { Route as ServicesBookingAndFollowUpForDetailersRouteImport } from './routes/services/booking-and-follow-up-for-detailers'
 import { Route as ServicesCustomerFollowUpForDetailersRouteImport } from './routes/services/customer-follow-up-for-detailers'
 import { Route as ServicesWebsiteDesignForDetailersRouteImport } from './routes/services/website-design-for-detailers'
+import { Route as DemoCrmIndexRouteImport } from './routes/demo/crm/index'
+import { Route as DemoCrmCalendarRouteImport } from './routes/demo/crm/calendar'
+import { Route as DemoCrmFollowUpsRouteImport } from './routes/demo/crm/follow-ups'
+import { Route as DemoCrmGeneralRouteImport } from './routes/demo/crm/general'
+import { Route as DemoCrmIntegrationsRouteImport } from './routes/demo/crm/integrations'
+import { Route as DemoCrmReportsRouteImport } from './routes/demo/crm/reports'
+import { Route as DemoCrmServicesRouteImport } from './routes/demo/crm/services'
+import { Route as DemoCrmSettingsRouteImport } from './routes/demo/crm/settings'
+import { Route as DemoPhotoIdRouteImport } from './routes/demo/photo/$id'
+import { Route as DemoCrmBookingsIndexRouteImport } from './routes/demo/crm/bookings/index'
+import { Route as DemoCrmBookingsBookingIdRouteImport } from './routes/demo/crm/bookings/$bookingId'
+import { Route as DemoCrmCustomersIndexRouteImport } from './routes/demo/crm/customers/index'
+import { Route as DemoCrmCustomersCustomerIdRouteImport } from './routes/demo/crm/customers/$customerId'
+import { Route as DemoCrmQuotesIndexRouteImport } from './routes/demo/crm/quotes/index'
+import { Route as DemoCrmQuotesQuoteIdRouteImport } from './routes/demo/crm/quotes/$quoteId'
+import { Route as DemoCrmQuotesNewRouteImport } from './routes/demo/crm/quotes/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,11 +46,6 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DemoRoute = DemoRouteImport.update({
-  id: '/demo',
-  path: '/demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
@@ -41,6 +54,21 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoIndexRoute = DemoIndexRouteImport.update({
+  id: '/demo/',
+  path: '/demo/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoBookingRoute = DemoBookingRouteImport.update({
+  id: '/demo/booking',
+  path: '/demo/booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoCrmRoute = DemoCrmRouteImport.update({
+  id: '/demo/crm',
+  path: '/demo/crm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesBookingAndFollowUpForDetailersRoute =
@@ -61,80 +89,271 @@ const ServicesWebsiteDesignForDetailersRoute =
     path: '/services/website-design-for-detailers',
     getParentRoute: () => rootRouteImport,
   } as any)
+const DemoCrmIndexRoute = DemoCrmIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmCalendarRoute = DemoCrmCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmFollowUpsRoute = DemoCrmFollowUpsRouteImport.update({
+  id: '/follow-ups',
+  path: '/follow-ups',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmGeneralRoute = DemoCrmGeneralRouteImport.update({
+  id: '/general',
+  path: '/general',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmIntegrationsRoute = DemoCrmIntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmReportsRoute = DemoCrmReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmServicesRoute = DemoCrmServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmSettingsRoute = DemoCrmSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoPhotoIdRoute = DemoPhotoIdRouteImport.update({
+  id: '/demo/photo/$id',
+  path: '/demo/photo/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoCrmBookingsIndexRoute = DemoCrmBookingsIndexRouteImport.update({
+  id: '/bookings/',
+  path: '/bookings/',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmBookingsBookingIdRoute =
+  DemoCrmBookingsBookingIdRouteImport.update({
+    id: '/bookings/$bookingId',
+    path: '/bookings/$bookingId',
+    getParentRoute: () => DemoCrmRoute,
+  } as any)
+const DemoCrmCustomersIndexRoute = DemoCrmCustomersIndexRouteImport.update({
+  id: '/customers/',
+  path: '/customers/',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmCustomersCustomerIdRoute =
+  DemoCrmCustomersCustomerIdRouteImport.update({
+    id: '/customers/$customerId',
+    path: '/customers/$customerId',
+    getParentRoute: () => DemoCrmRoute,
+  } as any)
+const DemoCrmQuotesIndexRoute = DemoCrmQuotesIndexRouteImport.update({
+  id: '/quotes/',
+  path: '/quotes/',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmQuotesQuoteIdRoute = DemoCrmQuotesQuoteIdRouteImport.update({
+  id: '/quotes/$quoteId',
+  path: '/quotes/$quoteId',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
+const DemoCrmQuotesNewRoute = DemoCrmQuotesNewRouteImport.update({
+  id: '/quotes/new',
+  path: '/quotes/new',
+  getParentRoute: () => DemoCrmRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
-  '/demo': typeof DemoRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
+  '/demo/booking': typeof DemoBookingRoute
+  '/demo/crm': typeof DemoCrmRouteWithChildren
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
   '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
+  '/demo/': typeof DemoIndexRoute
+  '/demo/crm/calendar': typeof DemoCrmCalendarRoute
+  '/demo/crm/follow-ups': typeof DemoCrmFollowUpsRoute
+  '/demo/crm/general': typeof DemoCrmGeneralRoute
+  '/demo/crm/integrations': typeof DemoCrmIntegrationsRoute
+  '/demo/crm/reports': typeof DemoCrmReportsRoute
+  '/demo/crm/services': typeof DemoCrmServicesRoute
+  '/demo/crm/settings': typeof DemoCrmSettingsRoute
+  '/demo/photo/$id': typeof DemoPhotoIdRoute
+  '/demo/crm/': typeof DemoCrmIndexRoute
+  '/demo/crm/bookings/$bookingId': typeof DemoCrmBookingsBookingIdRoute
+  '/demo/crm/customers/$customerId': typeof DemoCrmCustomersCustomerIdRoute
+  '/demo/crm/quotes/$quoteId': typeof DemoCrmQuotesQuoteIdRoute
+  '/demo/crm/quotes/new': typeof DemoCrmQuotesNewRoute
+  '/demo/crm/bookings/': typeof DemoCrmBookingsIndexRoute
+  '/demo/crm/customers/': typeof DemoCrmCustomersIndexRoute
+  '/demo/crm/quotes/': typeof DemoCrmQuotesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
-  '/demo': typeof DemoRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
+  '/demo/booking': typeof DemoBookingRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
   '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
+  '/demo': typeof DemoIndexRoute
+  '/demo/crm/calendar': typeof DemoCrmCalendarRoute
+  '/demo/crm/follow-ups': typeof DemoCrmFollowUpsRoute
+  '/demo/crm/general': typeof DemoCrmGeneralRoute
+  '/demo/crm/integrations': typeof DemoCrmIntegrationsRoute
+  '/demo/crm/reports': typeof DemoCrmReportsRoute
+  '/demo/crm/services': typeof DemoCrmServicesRoute
+  '/demo/crm/settings': typeof DemoCrmSettingsRoute
+  '/demo/photo/$id': typeof DemoPhotoIdRoute
+  '/demo/crm': typeof DemoCrmIndexRoute
+  '/demo/crm/bookings/$bookingId': typeof DemoCrmBookingsBookingIdRoute
+  '/demo/crm/customers/$customerId': typeof DemoCrmCustomersCustomerIdRoute
+  '/demo/crm/quotes/$quoteId': typeof DemoCrmQuotesQuoteIdRoute
+  '/demo/crm/quotes/new': typeof DemoCrmQuotesNewRoute
+  '/demo/crm/bookings': typeof DemoCrmBookingsIndexRoute
+  '/demo/crm/customers': typeof DemoCrmCustomersIndexRoute
+  '/demo/crm/quotes': typeof DemoCrmQuotesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
-  '/demo': typeof DemoRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
+  '/demo/booking': typeof DemoBookingRoute
+  '/demo/crm': typeof DemoCrmRouteWithChildren
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
   '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
+  '/demo/': typeof DemoIndexRoute
+  '/demo/crm/calendar': typeof DemoCrmCalendarRoute
+  '/demo/crm/follow-ups': typeof DemoCrmFollowUpsRoute
+  '/demo/crm/general': typeof DemoCrmGeneralRoute
+  '/demo/crm/integrations': typeof DemoCrmIntegrationsRoute
+  '/demo/crm/reports': typeof DemoCrmReportsRoute
+  '/demo/crm/services': typeof DemoCrmServicesRoute
+  '/demo/crm/settings': typeof DemoCrmSettingsRoute
+  '/demo/photo/$id': typeof DemoPhotoIdRoute
+  '/demo/crm/': typeof DemoCrmIndexRoute
+  '/demo/crm/bookings/$bookingId': typeof DemoCrmBookingsBookingIdRoute
+  '/demo/crm/customers/$customerId': typeof DemoCrmCustomersCustomerIdRoute
+  '/demo/crm/quotes/$quoteId': typeof DemoCrmQuotesQuoteIdRoute
+  '/demo/crm/quotes/new': typeof DemoCrmQuotesNewRoute
+  '/demo/crm/bookings/': typeof DemoCrmBookingsIndexRoute
+  '/demo/crm/customers/': typeof DemoCrmCustomersIndexRoute
+  '/demo/crm/quotes/': typeof DemoCrmQuotesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/contact'
-    | '/demo'
     | '/privacy-policy'
     | '/terms'
+    | '/demo/booking'
+    | '/demo/crm'
     | '/services/booking-and-follow-up-for-detailers'
     | '/services/customer-follow-up-for-detailers'
     | '/services/website-design-for-detailers'
+    | '/demo/'
+    | '/demo/crm/calendar'
+    | '/demo/crm/follow-ups'
+    | '/demo/crm/general'
+    | '/demo/crm/integrations'
+    | '/demo/crm/reports'
+    | '/demo/crm/services'
+    | '/demo/crm/settings'
+    | '/demo/photo/$id'
+    | '/demo/crm/'
+    | '/demo/crm/bookings/$bookingId'
+    | '/demo/crm/customers/$customerId'
+    | '/demo/crm/quotes/$quoteId'
+    | '/demo/crm/quotes/new'
+    | '/demo/crm/bookings/'
+    | '/demo/crm/customers/'
+    | '/demo/crm/quotes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/contact'
-    | '/demo'
     | '/privacy-policy'
     | '/terms'
+    | '/demo/booking'
     | '/services/booking-and-follow-up-for-detailers'
     | '/services/customer-follow-up-for-detailers'
     | '/services/website-design-for-detailers'
+    | '/demo'
+    | '/demo/crm/calendar'
+    | '/demo/crm/follow-ups'
+    | '/demo/crm/general'
+    | '/demo/crm/integrations'
+    | '/demo/crm/reports'
+    | '/demo/crm/services'
+    | '/demo/crm/settings'
+    | '/demo/photo/$id'
+    | '/demo/crm'
+    | '/demo/crm/bookings/$bookingId'
+    | '/demo/crm/customers/$customerId'
+    | '/demo/crm/quotes/$quoteId'
+    | '/demo/crm/quotes/new'
+    | '/demo/crm/bookings'
+    | '/demo/crm/customers'
+    | '/demo/crm/quotes'
   id:
     | '__root__'
     | '/'
     | '/contact'
-    | '/demo'
     | '/privacy-policy'
     | '/terms'
+    | '/demo/booking'
+    | '/demo/crm'
     | '/services/booking-and-follow-up-for-detailers'
     | '/services/customer-follow-up-for-detailers'
     | '/services/website-design-for-detailers'
+    | '/demo/'
+    | '/demo/crm/calendar'
+    | '/demo/crm/follow-ups'
+    | '/demo/crm/general'
+    | '/demo/crm/integrations'
+    | '/demo/crm/reports'
+    | '/demo/crm/services'
+    | '/demo/crm/settings'
+    | '/demo/photo/$id'
+    | '/demo/crm/'
+    | '/demo/crm/bookings/$bookingId'
+    | '/demo/crm/customers/$customerId'
+    | '/demo/crm/quotes/$quoteId'
+    | '/demo/crm/quotes/new'
+    | '/demo/crm/bookings/'
+    | '/demo/crm/customers/'
+    | '/demo/crm/quotes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ContactRoute: typeof ContactRoute
-  DemoRoute: typeof DemoRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   TermsRoute: typeof TermsRoute
+  DemoBookingRoute: typeof DemoBookingRoute
+  DemoCrmRoute: typeof DemoCrmRouteWithChildren
   ServicesBookingAndFollowUpForDetailersRoute: typeof ServicesBookingAndFollowUpForDetailersRoute
   ServicesCustomerFollowUpForDetailersRoute: typeof ServicesCustomerFollowUpForDetailersRoute
   ServicesWebsiteDesignForDetailersRoute: typeof ServicesWebsiteDesignForDetailersRoute
+  DemoIndexRoute: typeof DemoIndexRoute
+  DemoPhotoIdRoute: typeof DemoPhotoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -153,13 +372,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/demo': {
-      id: '/demo'
-      path: '/demo'
-      fullPath: '/demo'
-      preLoaderRoute: typeof DemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/privacy-policy': {
       id: '/privacy-policy'
       path: '/privacy-policy'
@@ -172,6 +384,27 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/': {
+      id: '/demo/'
+      path: '/demo'
+      fullPath: '/demo/'
+      preLoaderRoute: typeof DemoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/booking': {
+      id: '/demo/booking'
+      path: '/demo/booking'
+      fullPath: '/demo/booking'
+      preLoaderRoute: typeof DemoBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/crm': {
+      id: '/demo/crm'
+      path: '/demo/crm'
+      fullPath: '/demo/crm'
+      preLoaderRoute: typeof DemoCrmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/booking-and-follow-up-for-detailers': {
@@ -195,21 +428,175 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesWebsiteDesignForDetailersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demo/crm/': {
+      id: '/demo/crm/'
+      path: '/'
+      fullPath: '/demo/crm/'
+      preLoaderRoute: typeof DemoCrmIndexRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/calendar': {
+      id: '/demo/crm/calendar'
+      path: '/calendar'
+      fullPath: '/demo/crm/calendar'
+      preLoaderRoute: typeof DemoCrmCalendarRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/follow-ups': {
+      id: '/demo/crm/follow-ups'
+      path: '/follow-ups'
+      fullPath: '/demo/crm/follow-ups'
+      preLoaderRoute: typeof DemoCrmFollowUpsRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/general': {
+      id: '/demo/crm/general'
+      path: '/general'
+      fullPath: '/demo/crm/general'
+      preLoaderRoute: typeof DemoCrmGeneralRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/integrations': {
+      id: '/demo/crm/integrations'
+      path: '/integrations'
+      fullPath: '/demo/crm/integrations'
+      preLoaderRoute: typeof DemoCrmIntegrationsRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/reports': {
+      id: '/demo/crm/reports'
+      path: '/reports'
+      fullPath: '/demo/crm/reports'
+      preLoaderRoute: typeof DemoCrmReportsRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/services': {
+      id: '/demo/crm/services'
+      path: '/services'
+      fullPath: '/demo/crm/services'
+      preLoaderRoute: typeof DemoCrmServicesRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/settings': {
+      id: '/demo/crm/settings'
+      path: '/settings'
+      fullPath: '/demo/crm/settings'
+      preLoaderRoute: typeof DemoCrmSettingsRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/photo/$id': {
+      id: '/demo/photo/$id'
+      path: '/demo/photo/$id'
+      fullPath: '/demo/photo/$id'
+      preLoaderRoute: typeof DemoPhotoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/crm/bookings/': {
+      id: '/demo/crm/bookings/'
+      path: '/bookings'
+      fullPath: '/demo/crm/bookings/'
+      preLoaderRoute: typeof DemoCrmBookingsIndexRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/bookings/$bookingId': {
+      id: '/demo/crm/bookings/$bookingId'
+      path: '/bookings/$bookingId'
+      fullPath: '/demo/crm/bookings/$bookingId'
+      preLoaderRoute: typeof DemoCrmBookingsBookingIdRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/customers/': {
+      id: '/demo/crm/customers/'
+      path: '/customers'
+      fullPath: '/demo/crm/customers/'
+      preLoaderRoute: typeof DemoCrmCustomersIndexRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/customers/$customerId': {
+      id: '/demo/crm/customers/$customerId'
+      path: '/customers/$customerId'
+      fullPath: '/demo/crm/customers/$customerId'
+      preLoaderRoute: typeof DemoCrmCustomersCustomerIdRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/quotes/': {
+      id: '/demo/crm/quotes/'
+      path: '/quotes'
+      fullPath: '/demo/crm/quotes/'
+      preLoaderRoute: typeof DemoCrmQuotesIndexRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/quotes/$quoteId': {
+      id: '/demo/crm/quotes/$quoteId'
+      path: '/quotes/$quoteId'
+      fullPath: '/demo/crm/quotes/$quoteId'
+      preLoaderRoute: typeof DemoCrmQuotesQuoteIdRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
+    '/demo/crm/quotes/new': {
+      id: '/demo/crm/quotes/new'
+      path: '/quotes/new'
+      fullPath: '/demo/crm/quotes/new'
+      preLoaderRoute: typeof DemoCrmQuotesNewRouteImport
+      parentRoute: typeof DemoCrmRoute
+    }
   }
 }
+
+interface DemoCrmRouteChildren {
+  DemoCrmCalendarRoute: typeof DemoCrmCalendarRoute
+  DemoCrmFollowUpsRoute: typeof DemoCrmFollowUpsRoute
+  DemoCrmGeneralRoute: typeof DemoCrmGeneralRoute
+  DemoCrmIntegrationsRoute: typeof DemoCrmIntegrationsRoute
+  DemoCrmReportsRoute: typeof DemoCrmReportsRoute
+  DemoCrmServicesRoute: typeof DemoCrmServicesRoute
+  DemoCrmSettingsRoute: typeof DemoCrmSettingsRoute
+  DemoCrmIndexRoute: typeof DemoCrmIndexRoute
+  DemoCrmBookingsBookingIdRoute: typeof DemoCrmBookingsBookingIdRoute
+  DemoCrmCustomersCustomerIdRoute: typeof DemoCrmCustomersCustomerIdRoute
+  DemoCrmQuotesQuoteIdRoute: typeof DemoCrmQuotesQuoteIdRoute
+  DemoCrmQuotesNewRoute: typeof DemoCrmQuotesNewRoute
+  DemoCrmBookingsIndexRoute: typeof DemoCrmBookingsIndexRoute
+  DemoCrmCustomersIndexRoute: typeof DemoCrmCustomersIndexRoute
+  DemoCrmQuotesIndexRoute: typeof DemoCrmQuotesIndexRoute
+}
+
+const DemoCrmRouteChildren: DemoCrmRouteChildren = {
+  DemoCrmCalendarRoute: DemoCrmCalendarRoute,
+  DemoCrmFollowUpsRoute: DemoCrmFollowUpsRoute,
+  DemoCrmGeneralRoute: DemoCrmGeneralRoute,
+  DemoCrmIntegrationsRoute: DemoCrmIntegrationsRoute,
+  DemoCrmReportsRoute: DemoCrmReportsRoute,
+  DemoCrmServicesRoute: DemoCrmServicesRoute,
+  DemoCrmSettingsRoute: DemoCrmSettingsRoute,
+  DemoCrmIndexRoute: DemoCrmIndexRoute,
+  DemoCrmBookingsBookingIdRoute: DemoCrmBookingsBookingIdRoute,
+  DemoCrmCustomersCustomerIdRoute: DemoCrmCustomersCustomerIdRoute,
+  DemoCrmQuotesQuoteIdRoute: DemoCrmQuotesQuoteIdRoute,
+  DemoCrmQuotesNewRoute: DemoCrmQuotesNewRoute,
+  DemoCrmBookingsIndexRoute: DemoCrmBookingsIndexRoute,
+  DemoCrmCustomersIndexRoute: DemoCrmCustomersIndexRoute,
+  DemoCrmQuotesIndexRoute: DemoCrmQuotesIndexRoute,
+}
+
+const DemoCrmRouteWithChildren =
+  DemoCrmRoute._addFileChildren(DemoCrmRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ContactRoute: ContactRoute,
-  DemoRoute: DemoRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   TermsRoute: TermsRoute,
+  DemoBookingRoute: DemoBookingRoute,
+  DemoCrmRoute: DemoCrmRouteWithChildren,
   ServicesBookingAndFollowUpForDetailersRoute:
     ServicesBookingAndFollowUpForDetailersRoute,
   ServicesCustomerFollowUpForDetailersRoute:
     ServicesCustomerFollowUpForDetailersRoute,
   ServicesWebsiteDesignForDetailersRoute:
     ServicesWebsiteDesignForDetailersRoute,
+  DemoIndexRoute: DemoIndexRoute,
+  DemoPhotoIdRoute: DemoPhotoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

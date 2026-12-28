@@ -65,6 +65,16 @@ Added 2026-12-18 (Phase 4A) as a mitigation for GHSA-mrhx-c7xc-m3w5. Status: **m
 - **Proposed fix (not applied, needs approval):** revoke the anon/authenticated INSERT grant and drop the always-true policy, since the service role bypasses RLS anyway. Ship as a new migration.
 - **Needs verification:** no SELECT grant exists for anon in the migration (good), but the live state of other tables and policies is unknown.
 
+## Interactive demo (2026-12-29, not deployed)
+
+- **Ownership:** no server function accepts a session, workspace or owner id. The owner is the SHA-256 hash of the `os_demo` cookie (256-bit random, HttpOnly, SameSite=Lax, Secure on https), so the database never holds a usable token.
+- **Tables** `demo_workspaces` and `demo_photos`: RLS on, no policies, privileges revoked from `anon` and `authenticated`. The code never touches `discovery_requests`.
+- **Input:** 20 KB cap, then zod with length and count limits; prices, durations, free times and customer matching come from the server. Text has control characters stripped and React escapes it. Workspaces have record limits.
+- **Photos:** resized in the browser (which drops EXIF), 1 MB and 12 per workspace, type decided by the file's first bytes (JPEG, PNG, WebP), stored under random ids, served with `no-store` to their owner and a 404 to anyone else.
+- **Rate limits:** 20 new sessions per IP and 30 photos per owner in 10 minutes, 90 actions per owner a minute. In memory per instance, with the limits described below.
+- **Analytics:** `analyticsUrl()` removes record ids and the query from demo addresses before GA4, Vercel Web Analytics or Speed Insights see them. CRM search text is kept in the history entry, never in the URL, because it can be a name.
+- **Production isolation:** previews share the production Supabase project, so demo rows from previews land in the same demo tables.
+
 ## Dependency advisories
 
 - Details and exposure assessment: `docs/technical-baseline.md`.

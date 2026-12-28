@@ -43,7 +43,7 @@ function PrivacyPage() {
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <header className="lg:col-span-4">
               <h1 className="display-lg">Privacy Policy</h1>
-              <p className="tech-label mt-4">Last updated 24 December 2026</p>
+              <p className="tech-label mt-4">Last updated 29 December 2026</p>
             </header>
 
             <div className="space-y-10 text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 lg:col-start-6">
@@ -73,9 +73,32 @@ function PrivacyPage() {
                   held briefly in the server's memory and is not stored with your message. Our
                   hosting provider also keeps standard technical logs of requests.
                 </p>
+              </section>
+
+              <section id="demo" className="scroll-mt-28">
+                <h2 className="text-lg font-medium text-foreground">The interactive demo</h2>
                 <p className="mt-3">
-                  The live booking app linked from the Demo page is a separate reference site. What
-                  you type there is saved to its demo database, so use made-up details.
+                  The{" "}
+                  <Link to="/demo" className={linkClass}>
+                    booking and CRM demo
+                  </Link>{" "}
+                  opens a private workspace for your browser, filled with sample records. Bookings,
+                  notes and photos you add are saved in it so the two sides of the demo can work
+                  together. Please use made-up details. No messages are sent and no payments are
+                  taken, and we don't use demo records to contact you.
+                </p>
+                <p className="mt-3">
+                  A cookie named <code className="font-mono text-[0.9375rem]">os_demo</code> holds a
+                  random key to your workspace. It is needed for the demo to work, is set only when
+                  you open the booking or CRM demo, and lasts 24 hours. While you fill in the
+                  booking form, your answers are also kept in that browser tab's own storage until
+                  you close it.
+                </p>
+                <p className="mt-3">
+                  A workspace can no longer be opened 24 hours after it was created, and its records
+                  and photos are then deleted by an automatic clean-up. Choosing "Reset demo"
+                  deletes what you added straight away. Location and camera details are removed from
+                  photos in your browser before they are uploaded.
                 </p>
               </section>
 
@@ -117,7 +140,8 @@ function PrivacyPage() {
                   </li>
                   <li>
                     <span className="text-foreground">Supabase</span> stores the enquiries sent
-                    through the contact form in a database that only our server can write to.
+                    through the contact form, and the interactive demo's workspaces, in a database
+                    that only our server can write to.
                   </li>
                   <li>
                     <span className="text-foreground">Resend</span> sends the notification and
@@ -145,8 +169,9 @@ function PrivacyPage() {
                   Google documents as lasting up to two years. It records the pages you visit and
                   actions such as clicking a button or sending the form, along with device, browser
                   and approximate location information that Google derives. Advertising features are
-                  not enabled. The contents of your contact form are never sent to analytics. If you
-                  reject, or have not chosen, Google Analytics is not loaded at all.
+                  not enabled. What you type in the contact form or the demo is never sent to
+                  analytics. If you reject, or have not chosen, Google Analytics is not loaded at
+                  all.
                 </p>
                 <p className="mt-3">
                   <span className="text-foreground">Vercel Web Analytics and Speed Insights.</span>{" "}

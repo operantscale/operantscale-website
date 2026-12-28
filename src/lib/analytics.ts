@@ -14,7 +14,15 @@ type AnalyticsEventName =
   | "demo_started"
   | "customer_flow_completed"
   | "crm_view_opened"
-  | "generate_lead";
+  | "generate_lead"
+  // Integrated demo: which parts are used. Never sent with names, contacts, notes or ids.
+  | "demo_opened"
+  | "demo_booking_started"
+  | "demo_booking_submitted"
+  | "demo_crm_opened"
+  | "demo_quote_created"
+  | "demo_follow_up_completed"
+  | "demo_reset";
 
 type AnalyticsParameters = Record<string, string>;
 
@@ -116,12 +124,27 @@ function sendToGoogleAnalytics(
   return true;
 }
 
+/**
+ * The address as analytics may see it. In the demo, record ids become ":id" and the query is
+ * dropped. Other pages keep theirs, for campaign tags.
+ */
+export function analyticsUrl(url: string): string {
+  const { origin, pathname, search } = new URL(url);
+  if (!pathname.startsWith("/demo")) return origin + pathname + search;
+  return origin + pathname.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, ":id");
+}
+
 /** Sends a page view once per path. Returns false when nothing was sent (no consent or same path). */
-export function trackPageView(pathname: string): boolean {
+export function trackPageView(path: string): boolean {
+  const page_location = analyticsUrl(window.location.origin + path);
+  const pathname = new URL(page_location).pathname;
   if (lastTrackedPath === pathname) return false;
 
+  // gtag adds the address to every event by itself: give it the cleaned one.
+  if (analyticsAllowed()) window.gtag?.("set", { page_location });
+
   const sent = sendToGoogleAnalytics("event", "page_view", {
-    page_location: `${window.location.origin}${pathname}`,
+    page_location,
     page_path: pathname,
     page_title: document.title,
   });
