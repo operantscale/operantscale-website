@@ -113,7 +113,7 @@ In development it calls `process.loadEnvFile()` to load `.env` inside the Nitro 
 - `enquiries`: `fullName`, `workEmail`, `businessName`, `phone`, `website`, `topics`, `message`, `createdAt`. Kept until deleted by hand.
 - `demo_workspaces` and `demo_photos`: demo data only, deleted by TTL indexes. Photos are stored as binary.
 - Nothing to set up by hand: MongoDB creates collections on first use, and the store creates its indexes before it saves the first workspace. The database user needs `readWrite` on `operantscale`.
-- Until 2026-12-29 enquiries were stored in Supabase (`discovery_requests`). They were not copied over.
+- Until 2026-12-29 enquiries were stored in Supabase (`discovery_requests`). Existing enquiries were copied over on 2026-12-29.
 
 ## Resend
 
@@ -142,7 +142,7 @@ Names only; values live in Vercel and a local `.env` (gitignored). Template: `.e
 | `RESEND_API_KEY`    | Sending email via Resend                                     | `email-service.ts` |
 | `RESEND_FROM_EMAIL` | Sender address on a verified domain (optional, has fallback) | `email-service.ts` |
 
-Verified via the Vercel API (names and targets only, 2026-12-29): the Resend variables exist for **production only**. `MONGODB_URI` still has to be added there; the two `SUPABASE_*` variables are no longer read. Previews have no secrets, so on a preview the contact form and the demo's booking form and CRM show their error message.
+Verified via the Vercel API (names and targets only, 2026-12-29): the Resend variables exist for **production only**. `MONGODB_URI` must be there too, or the contact form and the demo fail; the two `SUPABASE_*` variables are no longer read and can be removed. Previews have no secrets, so on a preview the contact form and the demo's booking form and CRM show their error message.
 
 ## Hosting and deployment
 

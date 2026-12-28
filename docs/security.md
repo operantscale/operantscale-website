@@ -65,7 +65,7 @@ Added 2026-12-18 (Phase 4A) as a mitigation for GHSA-mrhx-c7xc-m3w5. Status: **m
 - **Logs:** a failed save logs only the kind of error, never the enquiry or the address.
 - **Backups:** the free tier has none. The notification email is the second copy of each enquiry.
 - **Space:** 512 MB in total. Demo photos are at most 1 MB each and gone after 24 hours; a flood could still fill the cluster and block enquiries.
-- **Old Supabase project:** its table allowed public inserts and may hold past enquiries (personal data). Export what is needed, then delete the project.
+- **Old Supabase project:** its table allows public inserts and still holds past enquiries (personal data). They were copied to MongoDB on 2026-12-29, so the project can be deleted once the MongoDB version is live.
 
 ## Interactive demo (2026-12-29, not deployed)
 
@@ -112,7 +112,7 @@ The limiter in `src/lib/spam.ts` is an in-memory `Map` per serverless instance: 
 | #   | Item                                                                                                                                     | Type                          | Needs approval   |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ---------------- |
 | 1   | Attach www with redirect to apex                                                                                                         | Outstanding (confirmed issue) | Yes (DNS/Vercel) |
-| 2   | Export past enquiries from the old Supabase project, then delete it                                                                      | Owner action                  | Yes (data)       |
+| 2   | Delete the old Supabase project (enquiries already copied)                                                                               | Owner action                  | Yes (data)       |
 | 3   | ~~Upgrade zod to 4.x~~ Done: guard (PR #4) and zod 4.6.7 (PR #5), deployed 2026-12-18                                                    | Resolved                      | n/a              |
 | 4   | Add CSP in report-only mode, then enforce                                                                                                | Hardening                     | Yes (code)       |
 | 5   | Shared or edge rate limiting for the form                                                                                                | Hardening                     | Yes              |

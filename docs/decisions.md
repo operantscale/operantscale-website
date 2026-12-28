@@ -58,7 +58,7 @@ Only decisions supported by existing project context (project instructions, code
 
 - AI training crawlers (GPTBot, ClaudeBot, Google-Extended) are allowed today. Keep allowing or block them? Blocking does not affect search visibility. Phase 9, 2026-12-19.
 
-- Export past enquiries from the old Supabase project and delete it.
+- Delete the old Supabase project once the MongoDB version is live (enquiries already copied).
 - Add a report-only Content-Security-Policy.
 - Move to Node 26 (Active LTS) in a later, separate change.
 - Founder section on the homepage: compact, with a real owner-approved photo and no invented qualifications. Separate from the Phase 8 PRs; waits for photo and bio.
