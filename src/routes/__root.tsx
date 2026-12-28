@@ -14,6 +14,7 @@ import { ArrowRight } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import {
+  analyticsUrl,
   disableGoogleAnalytics,
   enableGoogleAnalytics,
   trackEvent,
@@ -239,14 +240,19 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+const cleanAddress = <T extends { url: string }>(event: T): T => ({
+  ...event,
+  url: analyticsUrl(event.url),
+});
+
 function RootComponent() {
   return (
     <>
       <AnalyticsTracker />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <Analytics />
-      <SpeedInsights />
+      <Analytics beforeSend={cleanAddress} />
+      <SpeedInsights beforeSend={cleanAddress} />
       <CookieConsent />
     </>
   );

@@ -66,13 +66,26 @@ supabase/                    config.toml (project id), migrations/
 
 ## Routing
 
-File-based routes in `src/routes`. Current routes: `/`, `/demo`, three service pages (`/services/website-design-for-detailers`, `/services/booking-and-follow-up-for-detailers` for booking and CRM, `/services/customer-follow-up-for-detailers`), `/contact` (accepts `?topic=` validated against `CONTACT_TOPICS`), `/privacy-policy`, `/terms`. Unknown paths render `NotFoundComponent` with HTTP 404 (verified on the live site). Errors render `ErrorComponent` with a retry.
+File-based routes in `src/routes`. Current routes: `/`, `/demo` with `/demo/booking` and `/demo/crm/*` (see Demo below), three service pages (`/services/website-design-for-detailers`, `/services/booking-and-follow-up-for-detailers` for booking and CRM, `/services/customer-follow-up-for-detailers`), `/contact` (accepts `?topic=` validated against `CONTACT_TOPICS`), `/privacy-policy`, `/terms`. Unknown paths render `NotFoundComponent` with HTTP 404 (verified on the live site). Errors render `ErrorComponent` with a retry.
 
 Homepage sections are reached by hash: `#demos`, `#what-we-do`, `#how-it-works`, `#faq`.
 
 Redirects (308) are defined in Nitro `routeRules` in `vite.config.ts`, not `vercel.json`: `/privacy` → `/privacy-policy`, `/solutions` → `/#what-we-do`, `/about` → `/#about`, `/how-it-works` → `/#how-it-works`, `/work` → `/`.
 
 Adding a route: create the file, add the path to `SitePath` in `primitives.tsx`, use `pageHead()` for its head, add breadcrumb schema if it is an inner page, add it to `public/sitemap.xml` and `public/llms.txt`.
+
+## Demo: booking system and CRM
+
+One application inside this site. `/demo` is the entry page, `/demo/booking` the customer's form, `/demo/crm` the shop's side (`/bookings`, `/customers`, `/calendar`, `/quotes`, `/follow-ups`, `/reports`, `/services`, `/settings`, `/integrations`, `/general`, with detail pages for bookings, customers and quotes). CRM pages are `noindex` and not in the sitemap.
+
+- **One set of records.** Each visitor has one workspace: a JSON document (`Workspace` in `src/lib/demo/model.ts`) with services, customers, vehicles, bookings, quotes, follow-ups, notes, messages and activity linked by id. Every figure, calendar entry and report is worked out from it in `views.ts`; nothing is stored twice.
+- **Changes** go through `actions.ts`: a zod-checked action is applied on the server by a pure function, which also works out prices, free times and customer matching. Saving is compare-and-swap on a version number, so two requests cannot both take the last free time.
+- **Sample records** (`seed.ts`) are made by running the real actions at past dates. The sample catalogue is `catalogue.ts`, the only place with sample prices.
+- **Session.** A random token in the HttpOnly cookie `os_demo`; its SHA-256 hash is the key in table `demo_workspaces`. Photos are in `demo_photos` and served by `/demo/photo/$id` only to their owner. Everything expires 24 hours after the workspace was created: expired rows are never returned, each new session deletes them, and an hourly `pg_cron` job does so too where that extension is on.
+- **Storage** (`store.server.ts`): Supabase over REST with the existing variables. Without them a local run keeps workspaces in memory; on Vercel it refuses instead, because instances don't share memory. **Migration `20261229090000_demo_workspaces.sql` must be applied before this is deployed.**
+- **Simulated:** sending quotes and messages, the customer's answer to a quote, all integrations, payments. They change records and history and are labelled; nothing leaves the server.
+- **Design:** the CRM's tokens are set on `.demo-app` in `styles.css`; shared pieces are in `src/components/demo/ui.tsx`.
+- **Tests:** `npm test` runs `src/lib/demo/demo.test.ts` with Node's own runner.
 
 ## Components and primitives
 
@@ -115,7 +128,7 @@ The sender comes from `RESEND_FROM_EMAIL` (fallback `OperantScale <noreply@opera
 
 - **GA4** (measurement id in `src/lib/analytics.ts`) is **consent-gated** (since 2026-12-19). Nothing Google-related is in the server HTML. `enableGoogleAnalytics()` injects `gtag/js` only after the visitor accepts analytics in `CookieConsent`; it first sets Consent Mode defaults (all four signals `denied`), then grants `analytics_storage` only, and configures `send_page_view: false`, `allow_google_signals: false`, `allow_ad_personalization_signals: false`. Page views are sent manually on route change, only while consent is `granted`; accepting sends the current page. `trackEvent()` is a no-op without consent.
 - **Consent** (`src/lib/consent.ts`, `src/components/site/cookie-consent.tsx`): choice stored in `localStorage` key `os_consent` (`{version:1, analytics, updatedAt}`), never sent to a server. Banner shows on first visit (client-only, after hydration); Accept and Reject are the same `secondary` button side by side; "Manage preferences" expands details. "Cookie settings" in the footer and on the privacy page reopens the panel. Reject or withdraw sets `ga-disable-<id>`, sends `consent update denied`, and deletes `_ga`, `_ga_*` and `_gid` cookies on every level of the hostname. A page reload is not needed.
-- Events: `cta_click` (with `cta_name`, `location`), `contact_page_view`, `form_start`, `form_submit`, `form_success` (form name `operational_discovery`, used by GA4 key events), `email_click`, `generate_lead` (enquiry saved by the server, skipped when the honeypot is filled), `demo_started`, `crm_view_opened`, `customer_flow_completed` (with `flow`: `booking` or `quote`). The three demo events are sent once per page load through `trackEventOnce()`. Lead data and anything typed in the demo are never sent to GA.
+- Events: `cta_click` (with `cta_name`, `location`), `contact_page_view`, `form_start`, `form_submit`, `form_success` (form name `operational_discovery`, used by GA4 key events), `email_click`, `generate_lead` (enquiry saved by the server, skipped when the honeypot is filled), `demo_started`, `crm_view_opened`, `customer_flow_completed` (with `flow`: `booking` or `quote`). The demo sends `demo_opened`, `demo_booking_started`, `demo_booking_submitted`, `demo_crm_opened`, `demo_quote_created`, `demo_follow_up_completed` and `demo_reset`, without any record contents or ids. `demo_started`, `crm_view_opened` and `customer_flow_completed` belonged to the earlier sandbox and are no longer sent. Lead data and anything typed in the demo are never sent to GA.
 - Legacy: `linkedin_click` listener in `__root.tsx` and `demo_interaction` event type remain, but the site has no LinkedIn links and nothing sends `demo_interaction`.
 - **Vercel Web Analytics** and **Speed Insights** components render in `RootComponent` for every visitor, independent of the GA consent. Vercel documents both as cookieless (Web Analytics identifies visits by a request hash discarded after 24 hours; Speed Insights records anonymous Web Vitals). Whether they need consent in every jurisdiction is a legal question, not settled here (see `docs/security.md`, Privacy).
 
@@ -123,12 +136,12 @@ The sender comes from `RESEND_FROM_EMAIL` (fallback `OperantScale <noreply@opera
 
 Names only; values live in Vercel and a local `.env` (gitignored). Template: `.env.example`.
 
-| Name                        | Purpose                                                      | Where used         |
-| --------------------------- | ------------------------------------------------------------ | ------------------ |
-| `SUPABASE_URL`              | Supabase project REST base URL                               | Server function    |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-side insert into `discovery_requests`                 | Server function    |
-| `RESEND_API_KEY`            | Sending email via Resend                                     | `email-service.ts` |
-| `RESEND_FROM_EMAIL`         | Sender address on a verified domain (optional, has fallback) | `email-service.ts` |
+| Name                        | Purpose                                                        | Where used         |
+| --------------------------- | -------------------------------------------------------------- | ------------------ |
+| `SUPABASE_URL`              | Supabase project REST base URL                                 | Server function    |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side access to `discovery_requests` and the demo tables | Server function    |
+| `RESEND_API_KEY`            | Sending email via Resend                                       | `email-service.ts` |
+| `RESEND_FROM_EMAIL`         | Sender address on a verified domain (optional, has fallback)   | `email-service.ts` |
 
 Verified via the Vercel API (names and targets only, values not read, 2026-12-18): all four exist as `sensitive` variables targeting **production and preview**. Preview deployments therefore use the production Supabase table and Resend account (see `docs/security.md`).
 

@@ -61,7 +61,7 @@ export function SiteHeader() {
   const isCurrent = (item: NavLink) =>
     pathname === "/"
       ? section !== "" && item.hash === section
-      : (item.to === "/demo" && pathname === "/demo") ||
+      : (item.to === "/demo" && pathname.startsWith("/demo")) ||
         // Service pages sit under the Services entry, which points at the homepage section.
         (item.hash === "what-we-do" && pathname.startsWith("/services/"));
 

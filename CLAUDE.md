@@ -30,7 +30,8 @@ src/lib/               seo.ts, site.ts (shared content), analytics.ts, consent.t
                        email-service.ts, spam.ts, motion.ts, use-reveal-state.ts, utils.ts
 src/styles.css         brand tokens, @font-face, type utilities, animations
 public/                fonts, favicons, og-image.png, logo, robots.txt, sitemap.xml, llms.txt
-supabase/migrations/   discovery_requests table
+src/components/demo/, src/lib/demo/   the booking and CRM demo (see docs/architecture.md)
+supabase/migrations/   discovery_requests, demo_workspaces, demo_photos
 vite.config.ts         plugins, security headers, redirects (Nitro routeRules)
 .github/               CI workflow (ci.yml) and pull request template
 .nvmrc / .npmrc        Node 24; engine-strict=true
@@ -41,7 +42,7 @@ vite.config.ts         plugins, security headers, redirects (Nitro routeRules)
 - `npm ci` install · `npm run dev` dev server · `npm run build` production build · `npm run preview`
 - `npm run lint` ESLint · `npx tsc --noEmit` type check (listed in README) · `npm run format` Prettier (rewrites files)
 
-Toolchain: **Node 24.x and npm 11+**, enforced by `engines` in package.json plus `engine-strict=true` in `.npmrc` (`npm ci` stops with `EBADENGINE` on anything else). Use `nvm use` (reads `.nvmrc`). Vercel builds with Node 24.x. There is no test runner. Before proposing any code change as done, run `npx tsc --noEmit`, `npm run lint` and `npm run build`, and report any you could not run. GitHub Actions (`.github/workflows/ci.yml`) runs the same checks on every PR to `main` and every push to `main`; it does not deploy.
+Toolchain: **Node 24.x and npm 11+**, enforced by `engines` in package.json plus `engine-strict=true` in `.npmrc` (`npm ci` stops with `EBADENGINE` on anything else). Use `nvm use` (reads `.nvmrc`). Vercel builds with Node 24.x. `npm test` runs the demo's tests with Node's own runner. Before proposing any code change as done, run `npx tsc --noEmit`, `npm run lint`, `npm test` and `npm run build`, and report any you could not run. GitHub Actions (`.github/workflows/ci.yml`) runs the type check, lint and build on every PR to `main` and every push to `main`; it does not deploy.
 
 ## Conventions
 

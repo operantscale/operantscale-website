@@ -1,11 +1,12 @@
 /*
- * Visuals for the service pages. The screens are real captures of the reference build
- * (audit/capture-service-shots.mjs) and always carry a demo-data label. A preferred time is never
+ * Visuals for the service pages. The booking and CRM screens are real captures of
+ * the demo at /demo (audit/capture-app.mjs) and always carry a demo-data label. A preferred time is never
  * shown as a confirmed appointment, and no message is shown as sent automatically.
  */
 import { Check } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { TextLink } from "./primitives";
 
 const SHOTS = "/demo-shots/services/";
 
@@ -136,8 +137,8 @@ export function BookingHeroVisual() {
           <Capture
             eager
             shot={{
-              name: "booking-vehicle-phone",
-              alt: "Booking form asking for the vehicle: 2022 Porsche Macan, silver",
+              name: "app-vehicle-phone",
+              alt: "Booking form asking for the vehicle, filled in for a 2022 Porsche 911 Carrera",
               ...PHONE,
             }}
           />
@@ -146,8 +147,8 @@ export function BookingHeroVisual() {
           <Capture
             eager
             shot={{
-              name: "booking-time-phone",
-              alt: "Booking form asking for a preferred day and time, with a note that the studio confirms the time",
+              name: "app-time-phone",
+              alt: "Booking form asking for a preferred day and time, with a note that the shop confirms the time",
               ...PHONE,
             }}
           />
@@ -165,10 +166,10 @@ export function FollowUpHeroVisual() {
         phone={PHONE}
         className="max-sm:h-[25rem] max-sm:object-cover max-sm:object-top"
         shot={{
-          name: "follow-ups",
-          alt: "Follow-up list with one check-in due and one planned, above a table of quotes and their status",
-          width: 1500,
-          height: 990,
+          name: "app-follow-ups",
+          alt: "Follow-up list in the CRM demo: what is due, the customer and booking it belongs to, and buttons to message, move or finish it",
+          width: 1600,
+          height: 1000,
         }}
       />
     </BrowserFrame>
@@ -254,9 +255,9 @@ export function WebsiteExample() {
 
 const REQUEST = [
   ["Service", "Ceramic coating"],
-  ["Vehicle", "2022 Porsche Macan"],
+  ["Vehicle", "2022 Porsche 911 Carrera"],
   ["Photos", "3 attached"],
-  ["Prefers", "Saturday, 10:00 AM"],
+  ["Time", "Requested, not confirmed"],
 ] as const;
 
 function SideTitle({ number, children }: { number: number; children: ReactNode }) {
@@ -290,8 +291,8 @@ export function BookingExample() {
           <PhoneFrame className="mx-auto w-full max-w-[15rem] lg:mx-0 lg:max-w-none">
             <Capture
               shot={{
-                name: "booking-review-phone",
-                alt: "Request summary on a phone: ceramic coating, 2022 Porsche Macan, paint condition, three photos and a preferred time, ready to send",
+                name: "app-review-phone",
+                alt: "Request summary on a phone: ceramic coating, 2022 Porsche 911 Carrera, three photos and a preferred time, ready to send",
                 ...PHONE,
               }}
             />
@@ -304,16 +305,19 @@ export function BookingExample() {
               phone={PHONE}
               className="max-sm:h-[27rem] max-sm:object-cover max-sm:object-top"
               shot={{
-                name: "booking-enquiry",
-                alt: "The same request in the shop dashboard: status New, three photos, the vehicle, and the time the customer prefers",
-                width: 1590,
-                height: 1110,
+                name: "app-enquiry",
+                alt: "The same request in the CRM: status New, the requested time not confirmed yet, the services, the estimate and the customer",
+                width: 1600,
+                height: 1000,
               }}
             />
           </BrowserFrame>
           <p className="mt-4 max-w-[38rem] text-[0.9375rem] text-pretty text-muted-foreground">
             The time is a preference. Nothing is booked until you review the request and confirm it.
           </p>
+          <TextLink to="/demo/crm" className="mt-2 min-h-11">
+            Open the CRM demo
+          </TextLink>
         </div>
       </div>
     </div>
@@ -417,7 +421,7 @@ export function FollowUpExample() {
             <div>
               <h3 className="text-[1.125rem] font-medium tracking-[-0.01em]">Hannah Brooks</h3>
               <p className="mt-0.5 text-[0.875rem] text-muted-foreground">
-                2023 Tesla Model 3, ceramic coating, $1,150
+                2023 Tesla Model 3, ceramic coating, $860
               </p>
             </div>
             <span className="shrink-0 text-[0.75rem] text-muted-foreground">Demo data</span>
@@ -461,6 +465,11 @@ export function FollowUpExample() {
             ))}
           </ol>
         </div>
+        <p className="mt-4 text-center">
+          <TextLink to="/demo/crm/follow-ups" className="min-h-11">
+            See follow-ups in the CRM demo
+          </TextLink>
+        </p>
       </div>
     </div>
   );

@@ -15,7 +15,6 @@ import {
   Wifi,
 } from "lucide-react";
 import { PaintPhotos } from "@/components/site/demos";
-import { openDemoTab } from "@/components/site/sandbox";
 import { ButtonLink } from "@/components/site/primitives";
 import { BlurWords } from "@/components/site/reveal";
 import { cn } from "@/lib/utils";
@@ -29,7 +28,7 @@ const HOLDS = [700, 2300, 1700, 2000, 2000, 4300] as const;
 const RESTING_STEP = 4;
 const CONFIRMATION_STEP = 5;
 
-/** The points beside the phone. Each lights up for its steps and links to its demo tab. */
+/** The points beside the phone. Each lights up for its steps and links to the demo that shows it. */
 const FEATURES = [
   {
     icon: Camera,
@@ -37,7 +36,7 @@ const FEATURES = [
     body: "Vehicle, service, paint concerns and photos, collected upfront.",
     steps: [0, 1],
     preview: 1,
-    tab: 1,
+    to: "/demo/booking",
   },
   {
     icon: CalendarCheck,
@@ -45,7 +44,7 @@ const FEATURES = [
     body: "Customers see your services and request a time that suits the job.",
     steps: [2, 3],
     preview: 3,
-    tab: 1,
+    to: "/demo/booking",
   },
   {
     icon: ClipboardList,
@@ -53,15 +52,15 @@ const FEATURES = [
     body: "Quotes and bookings sit in one queue, so you know what to do next.",
     steps: [4, 5],
     preview: 5,
-    tab: 2,
+    to: "/demo/crm",
   },
 ] as const;
 
-/** Each capability opens the demo tab that shows it. */
+/** Each capability opens the demo that shows it; no deposit is taken there, so that one opens the overview. */
 const CAPABILITIES = [
-  { icon: Camera, label: "Photo intake", tab: 1 },
-  { icon: Wallet, label: "Deposit holds", tab: 1 },
-  { icon: ListChecks, label: "CRM queue", tab: 2 },
+  { icon: Camera, label: "Photo intake", to: "/demo/booking" },
+  { icon: Wallet, label: "Deposit holds", to: "/demo" },
+  { icon: ListChecks, label: "CRM queue", to: "/demo/crm" },
 ] as const;
 
 const playTime = (steps: readonly number[]) =>
@@ -450,12 +449,10 @@ export function HomeHero() {
           </div>
 
           <ul className="hero-rise mt-8 flex max-w-[34rem] flex-wrap border-t border-border pt-3 text-[0.8125rem] max-sm:justify-between sm:text-[0.875rem] font-medium [animation-delay:500ms] sm:gap-x-0 sm:divide-x sm:divide-border lg:mt-10 lg:pt-5">
-            {CAPABILITIES.map(({ icon: Icon, label, tab }) => (
+            {CAPABILITIES.map(({ icon: Icon, label, to }) => (
               <li key={label} className="md:max-lg:px-3 sm:px-5 sm:first:pl-0 sm:last:pr-0">
                 <Link
-                  to="/demo"
-                  hash="demos"
-                  onClick={() => openDemoTab(tab)}
+                  to={to}
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-sm whitespace-nowrap sm:gap-2 underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <Icon aria-hidden="true" className="size-4 shrink-0 text-accent" />
@@ -505,7 +502,7 @@ export function HomeHero() {
         </div>
 
         <ul className="grid gap-2 md:col-span-2 md:grid-cols-3 md:gap-4 xl:col-span-1 xl:auto-rows-fr xl:grid-cols-1">
-          {FEATURES.map(({ icon: Icon, title, body, steps, preview, tab }, index) => {
+          {FEATURES.map(({ icon: Icon, title, body, steps, preview, to }, index) => {
             const on = loop.animated && steps.some((own) => own === step);
             return (
               <li
@@ -514,9 +511,7 @@ export function HomeHero() {
                 style={{ animationDelay: `${450 + index * 90}ms` }}
               >
                 <Link
-                  to="/demo"
-                  hash="demos"
-                  onClick={() => openDemoTab(tab)}
+                  to={to}
                   onPointerEnter={(event) => event.pointerType === "mouse" && loop.hold(preview)}
                   onPointerLeave={loop.release}
                   onFocus={(event) =>
