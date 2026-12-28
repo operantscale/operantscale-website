@@ -11,9 +11,6 @@ export const NAV_LINKS = [
   { label: "FAQ", to: "/", hash: "faq" },
 ] as const;
 
-/** Booking page of the running reference app, linked from /demo. */
-export const LIVE_DEMO_URL = "https://operantscale-demo.vercel.app/book";
-
 /** Set to a scheduling page to show a "pick a time" link on the contact page. */
 export const CALENDAR_URL: string = "";
 
@@ -25,7 +22,7 @@ export type ServicePath =
   | "/services/booking-and-follow-up-for-detailers"
   | "/services/customer-follow-up-for-detailers";
 
-/** The four services. Booking and CRM share a page, so each links to its own part of it. */
+/** The service pages, as the footer lists them. */
 export const SERVICES: readonly { label: string; to: ServicePath; hash: string }[] = [
   {
     label: "Website & Online Presence",
@@ -33,17 +30,22 @@ export const SERVICES: readonly { label: string; to: ServicePath; hash: string }
     hash: "",
   },
   {
-    label: "Online Booking",
+    label: "Booking & Customer CRM",
     to: "/services/booking-and-follow-up-for-detailers",
-    hash: "online-booking",
-  },
-  {
-    label: "Customer CRM",
-    to: "/services/booking-and-follow-up-for-detailers",
-    hash: "customer-crm",
+    hash: "",
   },
   { label: "Follow-ups", to: "/services/customer-follow-up-for-detailers", hash: "" },
 ];
+
+/** How customers mostly book today; optional on the contact form. */
+export const BOOKING_METHODS = [
+  "Instagram DMs",
+  "WhatsApp",
+  "Phone calls",
+  "Website",
+  "Booking software",
+  "Other",
+] as const;
 
 export const CONTACT_TOPICS = [
   "Website & Online Presence",

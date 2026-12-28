@@ -3,7 +3,15 @@
  * colours, radius and text size they use (see styles.css).
  */
 import { Link } from "@tanstack/react-router";
-import { AlertCircle, Check, ChevronLeft, LoaderCircle, X, type LucideIcon } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  LoaderCircle,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import {
   useEffect,
   useId,
@@ -116,6 +124,24 @@ export function Panel({
         {action}
       </div>
       {children}
+    </Card>
+  );
+}
+
+/** A panel that starts closed, for history and details that are rarely needed. */
+export function Fold({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card>
+      <details className="group">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 sm:px-5 [&::-webkit-details-marker]:hidden">
+          <h2 className="text-[0.9375rem] font-medium">{title}</h2>
+          <ChevronDown
+            aria-hidden="true"
+            className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+          />
+        </summary>
+        <div className="border-t border-line">{children}</div>
+      </details>
     </Card>
   );
 }
@@ -305,6 +331,15 @@ export function Switch({
   );
 }
 
+export const segmentGroup = "inline-flex rounded-md bg-[#e4eaf3] p-1";
+export const segment = (on: boolean) =>
+  cn(
+    "inline-flex min-h-11 items-center rounded-[0.375rem] px-3 text-[0.8125rem] font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 pointer-fine:min-h-8",
+    on
+      ? "bg-card shadow-[0_1px_3px_rgb(5_22_42/0.14)]"
+      : "text-muted-foreground hover:text-foreground",
+  );
+
 /** A few choices side by side; one is always on. */
 export function Segments<T extends string>({
   label,
@@ -318,19 +353,14 @@ export function Segments<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-md bg-[#e4eaf3] p-1">
+    <div role="group" aria-label={label} className={segmentGroup}>
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
-          className={cn(
-            "min-h-11 rounded-[0.375rem] px-3 text-[0.8125rem] font-medium transition-[background-color,color,box-shadow] duration-200 pointer-fine:min-h-8",
-            option.value === value
-              ? "bg-card shadow-[0_1px_3px_rgb(5_22_42/0.14)]"
-              : "text-muted-foreground hover:text-foreground",
-          )}
+          className={segment(option.value === value)}
         >
           {option.label}
         </button>

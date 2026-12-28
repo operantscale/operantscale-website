@@ -9,9 +9,12 @@ import { addDays, checkSlot, planSegments, shopTime, slotsOn } from "./schedule.
 import { createWorkspace } from "./seed.ts";
 import {
   appointmentsOn,
+  attention,
+  bookingRows,
   calendarEvents,
   customerRows,
   kpis,
+  nextAction,
   quoteStatus,
   report,
 } from "./views.ts";
@@ -77,9 +80,9 @@ test("sample data works at any time of day, on any weekday, in any timezone", ()
         const now = new Date(Date.UTC(2027, 0, 10 + day, hour, 5));
         const ws = createWorkspace(tz, now);
         const k = kpis(ws, now);
-        assert.deepEqual([k.newEnquiries, k.quotesWaiting], [2, 2]);
+        assert.deepEqual([k.newRequests, k.quotesWaiting], [2, 2]);
         assert.ok(
-          k.today >= 1 && k.confirmed >= 4,
+          k.today >= 1 && ws.bookings.filter((b) => b.status === "confirmed").length >= 4,
           `${tz} ${now.toISOString()} ${JSON.stringify(k)}`,
         );
         assert.ok(ws.activity.every((a) => a.at <= now.toISOString()));
@@ -249,8 +252,51 @@ test("quote to completed job: status, calendar, follow-ups and figures move toge
   ws = run(ws, { type: "complete_booking", bookingId }).workspace;
   assert.deepEqual(pending(ws), ["completed_job", "repeat_service"]);
   assert.equal(customerRows(ws)[0]?.lastAppointment, "2027-01-20");
-  assert.equal(kpis(ws, NOW).confirmed, 0);
+  assert.equal(ws.bookings[0]?.status, "completed");
   fails("invalid", () => run(ws, { type: "cancel_booking", bookingId, reason: "" }));
+});
+
+test("each status asks for one next step, and only an accepted quote asks to confirm", () => {
+  let ws = run(empty(), request()).workspace;
+  const bookingId = ws.bookings[0]?.id ?? "";
+  const next = () => {
+    const row = bookingRows(ws)[0];
+    assert.ok(row);
+    return nextAction(ws, row, NOW)?.label;
+  };
+  const step = (input: DemoActionInput) => {
+    const result = run(ws, input);
+    ws = result.workspace;
+    return result.id ?? "";
+  };
+  assert.equal(next(), "Review request");
+  assert.equal(attention(ws, NOW).length, 1);
+  step({ type: "set_status", bookingId, status: "under_review" });
+  assert.equal(next(), "Prepare quote");
+  const quoteId = step({
+    type: "save_quote",
+    bookingId,
+    lines: [
+      { kind: "service", refId: "exterior", name: "x", price: 120 },
+      { kind: "custom", refId: null, name: "Adjustment", price: -20 },
+    ],
+    notes: "",
+  });
+  assert.equal(sumPrice(ws.quotes[0]?.lines ?? []), 100);
+  assert.equal(bookingRows(ws)[0]?.services, "Exterior detailing");
+  assert.equal(next(), "Send quote");
+  step({ type: "send_quote", quoteId, channel: "email", body: "Hi" });
+  assert.equal(next(), "Record answer");
+  assert.equal(attention(ws, NOW).length, 0); // nothing to do until the follow-up is due
+  assert.equal(attention(ws, new Date(NOW.getTime() + 3 * 86_400_000)).length, 1);
+  step({ type: "answer_quote", quoteId, answer: "accepted" });
+  assert.equal(next(), "Confirm appointment");
+  assert.equal(ws.bookings[0]?.confirmed, null);
+  step({ type: "confirm_booking", bookingId, slot: null });
+  assert.equal(next(), "Complete job");
+  step({ type: "complete_booking", bookingId });
+  assert.equal(next(), "Schedule follow-up");
+  assert.equal(attention(ws, NOW).length, 0);
 });
 
 test("a returning customer keeps one record and their history", () => {
@@ -312,6 +358,16 @@ test("bad input is refused before it reaches the rules", () => {
       notes: "",
       lines: [{ kind: "custom", refId: null, name: "a", price: -5 }],
     },
+    {
+      type: "save_quote",
+      bookingId: "x",
+      notes: "",
+      lines: [
+        { kind: "service", refId: "exterior", name: "a", price: 50 },
+        { kind: "custom", refId: null, name: "Adjustment", price: -60 },
+      ],
+    },
+    { type: "set_status", bookingId: "x", status: "awaiting_confirmation" },
     { type: "delete_everything" },
   ];
   for (const input of bad) assert.equal(actionSchema.safeParse(input).success, false);

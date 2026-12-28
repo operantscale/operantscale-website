@@ -75,7 +75,7 @@ Adding a route: create the file, add the path to `SitePath` in `primitives.tsx`,
 
 ## Demo: booking system and CRM
 
-One application inside this site. `/demo` is the entry page, `/demo/booking` the customer's form, `/demo/crm` the shop's side (`/bookings`, `/customers`, `/calendar`, `/quotes`, `/follow-ups`, `/reports`, `/services`, `/settings`, `/integrations`, `/general`, with detail pages for bookings, customers and quotes). CRM pages are `noindex` and not in the sitemap.
+One application inside this site. `/demo` is the entry page, `/demo/booking` the customer's form, `/demo/crm` the shop's side (`/bookings`, `/customers`, `/calendar`, `/quotes`, `/follow-ups`, `/reports`, `/services`, `/settings`, `/integrations`, `/general`, with detail pages for bookings, customers and quotes). The menu calls these Home, Requests (`/bookings`, with Quotes as its second tab), Calendar, Customers, Tasks & Reminders (`/follow-ups`), Services & Pricing, Business Insights (`/reports`) and Settings (`/settings`, `/general`, `/integrations`). CRM pages are `noindex` and not in the sitemap.
 
 - **One set of records.** Each visitor has one workspace: a JSON document (`Workspace` in `src/lib/demo/model.ts`) with services, customers, vehicles, bookings, quotes, follow-ups, notes, messages and activity linked by id. Every figure, calendar entry and report is worked out from it in `views.ts`; nothing is stored twice.
 - **Changes** go through `actions.ts`: a zod-checked action is applied on the server by a pure function, which also works out prices, free times and customer matching. Saving is compare-and-swap on a version number, so two requests cannot both take the last free time.
@@ -83,6 +83,8 @@ One application inside this site. `/demo` is the entry page, `/demo/booking` the
 - **Session.** A random token in the HttpOnly cookie `os_demo`; its SHA-256 hash is the key in collection `demo_workspaces`. Photos are in `demo_photos` and served by `/demo/photo/$id` only to their owner. Everything expires 24 hours after the workspace was created: expired documents are never returned, and MongoDB deletes them within minutes (TTL indexes on `expiresAt`).
 - **Storage** (`store.server.ts`): MongoDB, see below. Without `MONGODB_URI` a local run keeps workspaces in memory; on Vercel it refuses instead, because instances don't share memory.
 - **Simulated:** sending quotes and messages, the customer's answer to a quote, all integrations, payments. They change records and history and are labelled; nothing leaves the server.
+- **One path.** Stored statuses map to six visible steps (`STAGE` in `views.ts`): New, Reviewing, Quote sent, Confirmed, Completed, Cancelled. `nextAction()` gives the one thing a request needs next; Home, the request page and the task list all show that same button (`next-action.tsx`), and `attention()` picks what Home lists. An accepted quote stays "Quote accepted" until the shop confirms the appointment.
+- **Welcome and tour** (`tour.tsx`): optional and not blocking. Closing the welcome is remembered in `localStorage` (`os_demo_welcome`) for that workspace.
 - **Design:** the CRM's tokens are set on `.demo-app` in `styles.css`; shared pieces are in `src/components/demo/ui.tsx`.
 - **Tests:** `npm test` runs `src/lib/demo/demo.test.ts` with Node's own runner.
 
@@ -110,7 +112,7 @@ In development it calls `process.loadEnvFile()` to load `.env` inside the Nitro 
 
 - Free cluster `operantscale` (M0, AWS us-east-1, next to the Vercel functions), 512 MB, 500 connections. No automatic backups on this tier.
 - One connection per server instance, in `src/lib/mongo.server.ts`. Database `operantscale`.
-- `enquiries`: `fullName`, `workEmail`, `businessName`, `phone`, `website`, `topics`, `message`, `createdAt`. Kept until deleted by hand.
+- `enquiries`: `fullName`, `workEmail`, `businessName`, `phone`, `website`, `topics`, `bookingMethod`, `message`, `createdAt`. Kept until deleted by hand.
 - `demo_workspaces` and `demo_photos`: demo data only, deleted by TTL indexes. Photos are stored as binary.
 - Nothing to set up by hand: MongoDB creates collections on first use, and the store creates its indexes before it saves the first workspace. The database user needs `readWrite` on `operantscale`.
 - Until 2026-12-29 enquiries were stored in Supabase (`discovery_requests`). Existing enquiries were copied over on 2026-12-29.

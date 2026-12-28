@@ -15,5 +15,5 @@ function NewQuote() {
   const { ws } = useWorkspace();
   const { booking } = Route.useSearch();
   const row = bookingRows(ws).find((r) => r.booking.id === booking);
-  return row ? <QuoteEditor row={row} /> : <NotInDemo what="booking" to="/demo/crm/bookings" />;
+  return row ? <QuoteEditor row={row} /> : <NotInDemo what="request" to="/demo/crm/bookings" />;
 }

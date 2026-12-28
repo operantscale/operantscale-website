@@ -1,10 +1,11 @@
 /* Windows that change a booking. Used on the booking page and in the calendar. */
 import { useState } from "react";
-import { agreedLines } from "@/lib/demo/actions";
+import { agreedLines, FOLLOW_UP_TEXT } from "@/lib/demo/actions";
 import { sumMinutes } from "@/lib/demo/catalogue";
 import { act } from "@/lib/demo/client";
 import type { Booking, Slot } from "@/lib/demo/model";
-import { checkSlot, formatSlot } from "@/lib/demo/schedule";
+import { addDays, checkSlot, formatSlot } from "@/lib/demo/schedule";
+import type { FollowUpRow } from "@/lib/demo/views";
 import { SlotPicker } from "./slot-picker";
 import { Button, Dialog, Field, inputClass, Problem } from "./ui";
 import { useWorkspace } from "./workspace";
@@ -40,7 +41,7 @@ export function TimeDialog({
       },
       {
         quiet: true,
-        done: `${mode === "confirm" ? "Booking confirmed" : "Moved"} for ${formatSlot(slot)}`,
+        done: `${mode === "confirm" ? "Appointment confirmed" : "Moved"} for ${formatSlot(slot)}`,
       },
     );
     setPending(false);
@@ -100,7 +101,7 @@ export function CancelDialog({ booking, onClose }: { booking: Booking; onClose: 
     setPending(true);
     const result = await act(
       { type: "cancel_booking", bookingId: booking.id, reason },
-      { quiet: true, done: "Booking cancelled" },
+      { quiet: true, done: "Request cancelled" },
     );
     setPending(false);
     if (result.ok) onClose();
@@ -109,15 +110,15 @@ export function CancelDialog({ booking, onClose }: { booking: Booking; onClose: 
   return (
     <Dialog
       title={`Cancel ${booking.ref}?`}
-      intro="Its time becomes free again and its open follow-ups are closed. You can reopen the booking later."
+      intro="Its time becomes free again and its open tasks are closed. You can reopen the request later."
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Keep booking
+            Keep request
           </Button>
           <Button variant="danger" pending={pending} onClick={() => void save()}>
-            Cancel booking
+            Cancel request
           </Button>
         </>
       }
@@ -133,6 +134,59 @@ export function CancelDialog({ booking, onClose }: { booking: Booking; onClose: 
           />
         )}
       </Field>
+    </Dialog>
+  );
+}
+
+/** Gives a task another date. */
+export function DateDialog({ row, onClose }: { row: FollowUpRow; onClose: () => void }) {
+  const { today } = useWorkspace();
+  const [due, setDue] = useState(row.overdue ? addDays(today, 1) : row.followUp.due);
+  const [pending, setPending] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const save = async () => {
+    setPending(true);
+    const result = await act(
+      { type: "reschedule_follow_up", followUpId: row.followUp.id, due },
+      { quiet: true, done: "Task rescheduled" },
+    );
+    setPending(false);
+    if (result.ok) onClose();
+    else setProblem(result.message);
+  };
+  return (
+    <Dialog
+      title="Reschedule task"
+      intro={`${FOLLOW_UP_TEXT[row.followUp.type]}, ${row.customer.name}`}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button pending={pending} onClick={() => void save()}>
+            Save date
+          </Button>
+        </>
+      }
+    >
+      <Field label="Due date">
+        {(props) => (
+          <input
+            {...props}
+            type="date"
+            min={today}
+            value={due}
+            onChange={(e) => setDue(e.target.value)}
+            className={inputClass}
+          />
+        )}
+      </Field>
+      {problem && (
+        <div className="mt-4">
+          <Problem>{problem}</Problem>
+        </div>
+      )}
     </Dialog>
   );
 }

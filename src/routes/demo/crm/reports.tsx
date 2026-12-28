@@ -22,13 +22,13 @@ function Reports() {
   return (
     <>
       <PageTitle
-        title="Reports"
+        title="Business Insights"
         intro="Counted from the records in this demo: the samples and anything you add."
         actions={<Segments label="Period" options={RANGES} value={range} onChange={setRange} />}
       />
       {r.total === 0 ? (
         <Card>
-          <Empty icon={BarChart3} title="No bookings in this period">
+          <Empty icon={BarChart3} title="No requests in this period">
             Choose a longer period to see figures.
           </Empty>
         </Card>
@@ -49,19 +49,19 @@ function Reports() {
           <div className="grid gap-5">
             <Panel title="Requests by current status">
               <div className={body}>
-                <BarList items={r.statuses} unit="bookings" />
+                <BarList items={r.statuses} unit="requests" />
               </div>
             </Panel>
-            <Panel title="Follow-ups">
+            <Panel title="Tasks">
               <div className={body}>
-                <BarList items={r.followUps} unit="follow-ups" />
+                <BarList items={r.followUps} unit="tasks" />
               </div>
             </Panel>
           </div>
           <div className="grid gap-5">
             <Panel title="Most requested services">
               <div className={body}>
-                <BarList items={r.services} unit="bookings" />
+                <BarList items={r.services} unit="requests" />
               </div>
             </Panel>
             <Panel title="What happened to requests">

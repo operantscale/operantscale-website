@@ -5,7 +5,7 @@ import { z } from "zod";
 import { cleanLine, cleanText } from "./clean";
 import { sendAdminNotification, sendUserConfirmation } from "./email-service";
 import { getDb } from "./mongo.server";
-import { CONTACT_TOPICS } from "./site";
+import { BOOKING_METHODS, CONTACT_TOPICS } from "./site";
 import { isRateLimited, MIN_FILL_TIME_MS } from "./spam";
 
 const PROFILE_ERROR =
@@ -101,6 +101,9 @@ export const discoverySchema = z.object({
     .min(1, "Choose at least one, or pick Not Sure Yet")
     .max(CONTACT_TOPICS.length, "Please choose from the options shown")
     .transform((topics) => [...new Set(topics)].join(", ")),
+  bookingMethod: z
+    .enum(["", ...BOOKING_METHODS], { error: "Please choose from the options shown" })
+    .default(""),
   additionalContext: z
     .string()
     .default("")
@@ -163,6 +166,7 @@ async function insertDiscoveryRequest(data: DiscoveryInput): Promise<void> {
         phone: data.phone || null,
         website: data.profile || null,
         topics: data.helpTopic,
+        bookingMethod: data.bookingMethod || null,
         message: data.additionalContext || null,
         createdAt: new Date(),
       });
@@ -226,6 +230,7 @@ export const submitDiscoveryRequest = createServerFn({ method: "POST" })
         phone: data.phone || undefined,
         profileUrl: data.profile || undefined,
         helpTopic: data.helpTopic,
+        bookingMethod: data.bookingMethod || undefined,
         additionalContext: data.additionalContext || undefined,
         submittedAt: new Date(),
       };

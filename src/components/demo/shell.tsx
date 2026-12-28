@@ -3,20 +3,19 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
   Bell,
-  BellRing,
   CalendarDays,
   ClipboardList,
-  FileText,
+  Compass,
+  House,
   LayoutDashboard,
+  ListTodo,
   LogOut,
   Menu as MenuIcon,
   MoreHorizontal,
   PanelLeft,
-  Plug,
   RotateCcw,
   Search,
   Settings2,
-  SlidersHorizontal,
   SquareArrowOutUpRight,
   Tags,
   UsersRound,
@@ -41,6 +40,7 @@ import { cn } from "@/lib/utils";
 import { LoadProblem } from "./load-problem";
 import { ResetDialog } from "./reset-dialog";
 import { Badge, demoButton, Dialog, Empty, IconButton, inputClass, Skeleton, Toasts } from "./ui";
+import { Tour, Welcome } from "./tour";
 import { useWorkspace, WorkspaceProvider } from "./workspace";
 
 const skipLink =
@@ -181,55 +181,58 @@ export function BookingShell({ children }: { children: ReactNode }) {
 type CrmPath =
   | "/demo/crm"
   | "/demo/crm/bookings"
-  | "/demo/crm/customers"
   | "/demo/crm/calendar"
-  | "/demo/crm/quotes"
+  | "/demo/crm/customers"
   | "/demo/crm/follow-ups"
-  | "/demo/crm/reports"
   | "/demo/crm/services"
-  | "/demo/crm/settings"
-  | "/demo/crm/integrations"
-  | "/demo/crm/general";
-type NavItem = { to: CrmPath; label: string; icon: LucideIcon };
+  | "/demo/crm/reports"
+  | "/demo/crm/settings";
+type NavItem = {
+  to: CrmPath;
+  label: string;
+  /** For the phone's bottom bar, where the full name does not fit. */
+  short?: string;
+  icon: LucideIcon;
+  /** Pages reached through this one. */
+  also?: readonly string[];
+};
 
-const NAV: readonly { title: string; items: readonly NavItem[] }[] = [
+const MAIN: readonly NavItem[] = [
+  { to: "/demo/crm", label: "Home", icon: House },
   {
-    title: "Workspace",
-    items: [
-      { to: "/demo/crm", label: "Overview", icon: LayoutDashboard },
-      { to: "/demo/crm/bookings", label: "Bookings", icon: ClipboardList },
-      { to: "/demo/crm/customers", label: "Customers", icon: UsersRound },
-      { to: "/demo/crm/calendar", label: "Calendar", icon: CalendarDays },
-      { to: "/demo/crm/quotes", label: "Quotes", icon: FileText },
-      { to: "/demo/crm/follow-ups", label: "Follow-ups", icon: BellRing },
-      { to: "/demo/crm/reports", label: "Reports", icon: BarChart3 },
-    ],
+    to: "/demo/crm/bookings",
+    label: "Requests",
+    icon: ClipboardList,
+    also: ["/demo/crm/quotes"],
   },
+  { to: "/demo/crm/calendar", label: "Calendar", icon: CalendarDays },
+  { to: "/demo/crm/customers", label: "Customers", icon: UsersRound },
+  { to: "/demo/crm/follow-ups", label: "Tasks & Reminders", short: "Tasks", icon: ListTodo },
+];
+const MANAGE: readonly NavItem[] = [
+  { to: "/demo/crm/services", label: "Services & Pricing", icon: Tags },
+  { to: "/demo/crm/reports", label: "Business Insights", icon: BarChart3 },
   {
-    title: "Management",
-    items: [
-      { to: "/demo/crm/services", label: "Services & Packages", icon: Tags },
-      { to: "/demo/crm/settings", label: "Booking Settings", icon: SlidersHorizontal },
-      { to: "/demo/crm/integrations", label: "Integrations", icon: Plug },
-      { to: "/demo/crm/general", label: "General Settings", icon: Settings2 },
-    ],
+    to: "/demo/crm/settings",
+    label: "Settings",
+    icon: Settings2,
+    also: ["/demo/crm/general", "/demo/crm/integrations"],
   },
 ];
-const ITEMS = NAV.flatMap((group) => group.items);
+const ITEMS = [...MAIN, ...MANAGE];
+const within = (pathname: string, path: string) =>
+  pathname === path || pathname.startsWith(`${path}/`);
+const currentItem = (pathname: string) =>
+  ITEMS.slice(1).find((item) => [item.to, ...(item.also ?? [])].some((p) => within(pathname, p))) ??
+  MAIN[0];
 
-function Navigation({ narrow = false, counts }: { narrow?: boolean; counts: Counts }) {
+type NavProps = { counts: Counts; current: NavItem | undefined };
+
+function Navigation({ narrow = false, counts, current }: NavProps & { narrow?: boolean }) {
   return (
     <nav aria-label="CRM" className="flex-1 overflow-y-auto px-3 pb-4">
-      {NAV.map(({ title, items }) => (
-        <div key={title} className="mt-5">
-          <p
-            className={cn(
-              "px-3 pb-1.5 text-[0.75rem] text-[#94a7bf]",
-              narrow && "lg:pointer-events-none lg:opacity-0",
-            )}
-          >
-            {title}
-          </p>
+      {[MAIN, MANAGE].map((items, group) => (
+        <div key={group} className={cn("mt-3", group > 0 && "border-t border-white/10 pt-3")}>
           <ul className="space-y-0.5">
             {items.map(({ to, label, icon: Icon }) => {
               const count = counts[to];
@@ -237,7 +240,8 @@ function Navigation({ narrow = false, counts }: { narrow?: boolean; counts: Coun
                 <li key={to}>
                   <Link
                     to={to}
-                    activeOptions={{ exact: to === "/demo/crm" }}
+                    activeOptions={{ exact: true }}
+                    aria-current={to === current?.to ? "page" : undefined}
                     title={narrow ? label : undefined}
                     className="relative flex min-h-11 items-center gap-3 rounded-md px-3 text-[#c3d0e0] transition-colors duration-200 hover:bg-white/8 hover:text-white focus-visible:outline-[var(--brand-blue-soft)] aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-white pointer-fine:min-h-10"
                   >
@@ -294,9 +298,53 @@ function SidebarFoot({ narrow = false, onReset }: { narrow?: boolean; onReset: (
   );
 }
 
+/** The phone's main menu. Pages with their own action at the bottom leave it out. */
+function BottomNav({ counts, current }: NavProps) {
+  return (
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-[var(--consent-height,0px)] z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+    >
+      <ul className="mx-auto grid max-w-[34rem] grid-cols-5">
+        {MAIN.map(({ to, label, short, icon: Icon }) => {
+          const count = counts[to];
+          return (
+            <li key={to}>
+              <Link
+                to={to}
+                activeOptions={{ exact: true }}
+                aria-current={to === current?.to ? "page" : undefined}
+                className="relative flex min-h-[3.75rem] flex-col items-center justify-center gap-1 text-[0.75rem] text-muted-foreground aria-[current=page]:font-medium aria-[current=page]:text-info-ink"
+              >
+                <Icon aria-hidden="true" className="size-5" />
+                {short ?? label}
+                {count ? (
+                  <span className="absolute top-1.5 left-[calc(50%+0.375rem)] rounded-full bg-accent px-1.5 text-[0.6875rem] leading-4 font-medium text-white tabular-nums">
+                    {count}
+                    <span className="sr-only"> to deal with</span>
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 type Counts = Partial<Record<CrmPath, number>>;
 
 const NARROW_KEY = "os_demo_sidebar";
+/** Holds the start of the workspace whose welcome was closed, so a new workspace shows it again. */
+const WELCOME_KEY = "os_demo_welcome";
+const remember = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Not remembered, that's all.
+  }
+};
 
 export function CrmShell({ children }: { children: ReactNode }) {
   const { workspace: ws, problem } = useDemoState();
@@ -304,22 +352,30 @@ export function CrmShell({ children }: { children: ReactNode }) {
   const [narrow, setNarrow] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [welcomed, setWelcomed] = useState<string | null>(null);
+  const [tour, setTour] = useState<number | null>(null);
   const drawerRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     try {
       setNarrow(localStorage.getItem(NARROW_KEY) === "1");
+      setWelcomed(localStorage.getItem(WELCOME_KEY));
     } catch {
-      // Storage is blocked: the sidebar starts wide.
+      // Storage is blocked: the sidebar starts wide and the welcome shows.
     }
   }, []);
+  const closeWelcome = () => {
+    if (!ws) return;
+    setWelcomed(ws.createdAt);
+    remember(WELCOME_KEY, ws.createdAt);
+  };
+  const startTour = () => {
+    closeWelcome();
+    setTour(0);
+  };
   const toggleNarrow = () => {
     setNarrow(!narrow);
-    try {
-      localStorage.setItem(NARROW_KEY, narrow ? "0" : "1");
-    } catch {
-      // Not remembered, that's all.
-    }
+    remember(NARROW_KEY, narrow ? "0" : "1");
   };
   useEffect(() => setDrawer(false), [pathname]);
   useEffect(() => {
@@ -340,8 +396,10 @@ export function CrmShell({ children }: { children: ReactNode }) {
     setDrawer(false);
     setResetting(true);
   };
-  const current = [...ITEMS].reverse().find((item) => pathname.startsWith(item.to));
-  const deeper = current && pathname.replace(/\/$/, "") !== current.to;
+  const path = pathname.replace(/\/$/, "");
+  const current = currentItem(path);
+  const deeper = current && path !== current.to;
+  const record = /^\/demo\/crm\/(bookings|quotes)\/./.test(path);
 
   return (
     <div className="demo-app flex">
@@ -355,7 +413,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
         )}
       >
         <Brand narrow={narrow} />
-        <Navigation narrow={narrow} counts={counts} />
+        <Navigation narrow={narrow} counts={counts} current={current} />
         <SidebarFoot narrow={narrow} onReset={reset} />
       </aside>
 
@@ -376,7 +434,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
               className="text-white hover:bg-white/10 hover:text-white"
             />
           </div>
-          <Navigation counts={counts} />
+          <Navigation counts={counts} current={current} />
           <SidebarFoot onReset={reset} />
         </div>
       </dialog>
@@ -396,7 +454,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
               onClick={toggleNarrow}
               className="-ml-2 max-lg:hidden"
             />
-            <nav aria-label="Breadcrumb" className="min-w-0 pl-1">
+            <nav aria-label="Breadcrumb" className="min-w-0 pl-1 max-sm:hidden">
               <ol className="flex items-center gap-2">
                 <li className="text-muted-foreground max-sm:hidden">CRM</li>
                 <li aria-hidden="true" className="text-muted-foreground max-sm:hidden">
@@ -449,6 +507,17 @@ export function CrmShell({ children }: { children: ReactNode }) {
                       className={menuItem}
                       onClick={() => {
                         close();
+                        startTour();
+                      }}
+                    >
+                      <Compass aria-hidden="true" className="size-4" />
+                      Show me around
+                    </button>
+                    <button
+                      type="button"
+                      className={menuItem}
+                      onClick={() => {
+                        close();
                         reset();
                       }}
                     >
@@ -467,10 +536,13 @@ export function CrmShell({ children }: { children: ReactNode }) {
         </header>
         <main
           id="main"
-          className="mx-auto w-full max-w-[84rem] flex-1 px-4 pt-6 pb-[calc(3.5rem+var(--consent-height,0px))] sm:px-6 lg:px-8"
+          className="mx-auto w-full max-w-[84rem] flex-1 px-4 pt-6 pb-[calc(6.5rem+var(--consent-height,0px))] sm:px-6 lg:px-8 lg:pb-[calc(3.5rem+var(--consent-height,0px))]"
         >
           {ws ? (
             <WorkspaceProvider ws={ws}>
+              {path === "/demo/crm" && tour === null && welcomed !== ws.createdAt && (
+                <Welcome onStart={closeWelcome} onTour={startTour} />
+              )}
               <div key={pathname} className="demo-in">
                 {children}
               </div>
@@ -482,6 +554,8 @@ export function CrmShell({ children }: { children: ReactNode }) {
           )}
         </main>
       </div>
+      {!record && <BottomNav counts={counts} current={current} />}
+      {tour !== null && <Tour step={tour} onStep={setTour} />}
       {resetting && <ResetDialog onClose={() => setResetting(false)} />}
       <Toasts />
     </div>
@@ -492,7 +566,7 @@ function Brand({ narrow = false }: { narrow?: boolean }) {
   return (
     <Link
       to="/demo"
-      aria-label="OperantScale demo overview"
+      aria-label="OperantScale Demo Workspace, back to the demo overview"
       className="flex h-16 shrink-0 items-center gap-2.5 px-[1.125rem] text-white focus-visible:outline-[var(--brand-blue-soft)]"
     >
       <span
@@ -538,11 +612,11 @@ function SearchBox() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Search bookings and customers"
+        aria-label="Search requests, customers"
         className="press flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md px-3 xl:justify-start text-muted-foreground hover:bg-secondary hover:text-foreground pointer-fine:min-h-10 xl:w-64 xl:border xl:border-border xl:bg-background"
       >
         <Search aria-hidden="true" className="size-[1.125rem]" />
-        <span className="max-xl:hidden">Search bookings, customers</span>
+        <span className="max-xl:hidden">Search requests, customers</span>
       </button>
       {open && <SearchDialog onClose={() => setOpen(false)} />}
     </>
@@ -610,7 +684,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
         )}
         {bookings.length > 0 && (
           <>
-            <h3 className="px-3 pt-3 pb-1 text-[0.8125rem] text-muted-foreground">Bookings</h3>
+            <h3 className="px-3 pt-3 pb-1 text-[0.8125rem] text-muted-foreground">Requests</h3>
             <ul>
               {bookings.map((row) => (
                 <li key={row.booking.id}>
@@ -647,7 +721,7 @@ function Notifications() {
   const due = followUpRows(ws, now).filter((row) => row.dueNow);
   return (
     <Popover
-      label={`Notifications, ${due.length} due`}
+      label={`Notifications, ${due.length} tasks due`}
       className="w-[min(22rem,calc(100vw-1.5rem))] max-sm:-right-12"
       button={
         <>
@@ -665,7 +739,7 @@ function Notifications() {
     >
       {(close) => (
         <>
-          <p className="px-3 pt-1.5 pb-2 font-medium">Needs your attention</p>
+          <p className="px-3 pt-1.5 pb-2 font-medium">Tasks due</p>
           {due.length === 0 ? (
             <p className="px-3 pb-3 text-muted-foreground">Nothing is due. You're up to date.</p>
           ) : (

@@ -777,7 +777,7 @@ html:has(.demo-app) {
   }
 }
 .demo-in {
-  animation: demo-in 220ms var(--ease-out) both;
+  animation: demo-in 220ms var(--ease-out) backwards;
 }
 @keyframes demo-pulse {
   50% {

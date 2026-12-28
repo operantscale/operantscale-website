@@ -162,6 +162,14 @@ export function Breadcrumbs({ current }: { current: string }) {
 }
 
 /**
+ * The visible number of a step in an ordered list. Drawn by CSS: the list already carries the
+ * number, so as text it would be read, copied and indexed twice.
+ */
+export function StepNumber({ value }: { value: number | string }) {
+  return <span data-n={value} className="before:content-[attr(data-n)]" />;
+}
+
+/**
  * The closing prompt used at the end of every page. Words change with the page; the design and
  * the way to the contact form stay the same.
  */

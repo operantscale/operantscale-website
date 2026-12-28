@@ -55,9 +55,9 @@ function Phone({ label, children }: { label: string; children: ReactNode }) {
 const PAGES = ["Home", "Services", "Our work"] as const;
 
 const PACKAGES = [
-  { name: "Full detail", note: "Inside and out", price: "from $349" },
-  { name: "Paint correction", note: "Swirls and light scratches", price: "from $499" },
-  { name: "Ceramic coating", note: "Long-lasting protection", price: "from $899" },
+  { name: "Full detail", note: "Inside and out", price: "from $220" },
+  { name: "Paint correction", note: "Swirls and light scratches", price: "from $420" },
+  { name: "Ceramic coating", note: "Long-lasting protection", price: "from $780" },
 ] as const;
 
 const WORK = [
@@ -311,17 +311,17 @@ const CUSTOMERS = [
     fields: [
       ["Vehicle", "2021 BMW 330i"],
       ["Service", "Paint correction"],
-      ["Quote", "$499, sent Monday"],
+      ["Quote", "$460, sent Monday"],
       ["Appointment", "Not booked"],
     ],
   },
   {
     name: "Riley T.",
-    status: "Booked",
+    status: "Confirmed",
     fields: [
       ["Vehicle", "2020 Toyota RAV4"],
       ["Service", "Interior detail"],
-      ["Quote", "$229, accepted"],
+      ["Quote", "$175, accepted"],
       ["Appointment", "Wed, 1:00 PM"],
     ],
   },

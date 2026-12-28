@@ -3,6 +3,7 @@ import { CreditCard, Mail, MessageCircle, MessageSquareText, type LucideIcon } f
 import { useState } from "react";
 import { CHANNELS } from "@/components/demo/message-dialog";
 import { Badge, Card, PageTitle, Switch } from "@/components/demo/ui";
+import { Tabs } from "@/components/demo/tabs";
 import { useWorkspace } from "@/components/demo/workspace";
 import { act } from "@/lib/demo/client";
 import type { Channel } from "@/lib/demo/model";
@@ -42,8 +43,9 @@ function Integrations() {
   return (
     <>
       <PageTitle
-        title="Integrations"
-        intro="Everything here is simulated. You can preview and record messages, but nothing leaves this demo."
+        title="Settings"
+        intro="Integrations. Everything here is simulated: you can preview and record messages, but nothing leaves this demo."
+        actions={<Tabs of="Settings" current="/demo/crm/integrations" />}
       />
       <div className="grid gap-4 md:grid-cols-2">
         {CHANNEL_INFO.map(({ id, icon, body }) => (
@@ -69,7 +71,7 @@ function Integrations() {
           </p>
           <p className="mt-0.5 text-muted-foreground">
             The demo never asks for card details and never takes money. You can preview a deposit
-            request from any booking under Message.
+            request from any customer request, under Message customer.
           </p>
         </Card>
       </div>

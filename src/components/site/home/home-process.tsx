@@ -6,6 +6,7 @@ import {
   CrmPreview,
   WebsitePreview,
 } from "@/components/site/home/service-previews";
+import { StepNumber } from "@/components/site/primitives";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { cn } from "@/lib/utils";
 
@@ -166,7 +167,7 @@ export function HomeProcess() {
                               : "text-muted-foreground group-hover/step:text-accent",
                         )}
                       >
-                        {`0${index + 1}`}
+                        <StepNumber value={`0${index + 1}`} />
                       </span>
                       <span
                         className={cn(

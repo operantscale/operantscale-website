@@ -1,5 +1,4 @@
 import { ArrowUpRight } from "lucide-react";
-import { LIVE_DEMO_URL } from "@/lib/site";
 
 /** Real screens of the interactive demo, captured from its example business. */
 const SCREENS = [
@@ -55,7 +54,7 @@ export function LiveApp() {
       </ol>
       <p className="mt-8 text-center">
         <a
-          href={LIVE_DEMO_URL}
+          href="/demo"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-11 items-center gap-2 font-medium underline underline-offset-4 hover:text-accent"
