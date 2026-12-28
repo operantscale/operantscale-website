@@ -7,7 +7,7 @@ export function NotInDemo({
   what,
   to,
 }: {
-  what: "booking" | "customer" | "quote";
+  what: "request" | "customer" | "quote";
   to: "/demo/crm/bookings" | "/demo/crm/customers" | "/demo/crm/quotes";
 }) {
   return (

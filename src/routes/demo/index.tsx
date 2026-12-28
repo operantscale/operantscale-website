@@ -1,6 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
-import { ArrowDot, Breadcrumbs, buttonClass, ClosingCta } from "@/components/site/primitives";
+import {
+  ArrowDot,
+  Breadcrumbs,
+  buttonClass,
+  ClosingCta,
+  StepNumber,
+} from "@/components/site/primitives";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { trackEvent } from "@/lib/analytics";
@@ -42,12 +48,12 @@ const EXPERIENCES = [
     title: "CRM & Business Dashboard",
     side: "What you see",
     points: [
-      "Booking management",
-      "Customer records",
-      "Calendar",
+      "What needs your attention",
+      "Booking requests",
       "Quotes",
-      "Follow-ups",
-      "Operational overview",
+      "Calendar",
+      "Customer records",
+      "Tasks and reminders",
     ],
     cta: "Explore CRM",
   },
@@ -55,8 +61,8 @@ const EXPERIENCES = [
 
 const FLOW = [
   "Send a sample booking as a customer.",
-  "Open the CRM and find it waiting as a new enquiry.",
-  "Quote it, confirm the time and watch the calendar and follow-ups change.",
+  "Open the CRM and find it waiting as a new request.",
+  "Quote it, confirm the time and watch the calendar and tasks change.",
 ];
 
 function DemoPage() {
@@ -152,7 +158,7 @@ function DemoPage() {
                   className="flex gap-4 border-b border-border py-4 first:pt-0 last:border-b-0"
                 >
                   <span aria-hidden="true" className="w-5 shrink-0 font-medium text-accent">
-                    {index + 1}
+                    <StepNumber value={index + 1} />
                   </span>
                   {step}
                 </li>

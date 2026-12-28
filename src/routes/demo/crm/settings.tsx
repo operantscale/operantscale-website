@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSettings } from "@/components/demo/settings-form";
 import { Field, inputClass, PageTitle, Panel, Switch } from "@/components/demo/ui";
+import { Tabs } from "@/components/demo/tabs";
 import type { DayHours, Settings } from "@/lib/demo/model";
 import { formatTime } from "@/lib/demo/schedule";
 import { cn } from "@/lib/utils";
@@ -50,8 +51,9 @@ function BookingSettings() {
   return (
     <>
       <PageTitle
-        title="Booking Settings"
+        title="Settings"
         intro="These decide which times customers can choose. Appointments that are already booked stay where they are."
+        actions={<Tabs of="Settings" current="/demo/crm/settings" />}
       />
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <Panel title="Opening hours">

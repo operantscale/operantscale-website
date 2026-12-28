@@ -8,10 +8,10 @@ import {
   Car,
   Check,
   ClipboardList,
+  FileText,
   ListChecks,
   Play,
   Signal,
-  Wallet,
   Wifi,
 } from "lucide-react";
 import { PaintPhotos } from "@/components/site/demos";
@@ -20,8 +20,8 @@ import { BlurWords } from "@/components/site/reveal";
 import { cn } from "@/lib/utils";
 
 /**
- * How long each phone step holds (ms): empty inbox, request, slot, deposit, job in the
- * queue, customer's confirmation page. Then it starts again.
+ * How long each phone step holds (ms): empty inbox, customer's message, booking
+ * request, next action, accepted quote, the appointment once the shop confirms it.
  */
 const HOLDS = [700, 2300, 1700, 2000, 2000, 4300] as const;
 /** The step shown without motion: the whole inbox, filled in. */
@@ -56,10 +56,10 @@ const FEATURES = [
   },
 ] as const;
 
-/** Each capability opens the demo that shows it; no deposit is taken there, so that one opens the overview. */
+/** Each capability opens the part of the demo that shows it. */
 const CAPABILITIES = [
   { icon: Camera, label: "Photo intake", to: "/demo/booking" },
-  { icon: Wallet, label: "Deposit holds", to: "/demo" },
+  { icon: FileText, label: "Quotes", to: "/demo/crm/quotes" },
   { icon: ListChecks, label: "CRM queue", to: "/demo/crm" },
 ] as const;
 
@@ -69,8 +69,8 @@ const playTime = (steps: readonly number[]) =>
 /** The inbox's progress bars, and the step at which each one fills. */
 const STAGES = [
   { label: "Request", at: 1 },
-  { label: "Slot", at: 2 },
-  { label: "Queued", at: 4 },
+  { label: "Quote", at: 4 },
+  { label: "Confirmed", at: 5 },
 ] as const;
 
 /**
@@ -144,7 +144,7 @@ function Stage({
   );
 }
 
-/** What the shop sees: the request, the slot and the job it becomes. */
+/** What the shop sees: the request, its next action and the quote, waiting for a confirmed time. */
 function Inbox({ step }: { step: number }) {
   return (
     <>
@@ -189,15 +189,18 @@ function Inbox({ step }: { step: number }) {
 
         <Stage on={step >= 2}>
           <div className="rounded-2xl border border-line bg-white p-3.5">
-            <p className="font-medium">Sat · 10:00 AM held</p>
-            <p className="mt-0.5 text-muted-foreground">Quote accepted · about 6 hours</p>
-            <p className="mt-0.5 text-muted-foreground">Ceramic coating · Bay 2</p>
-            <Stage on={step >= 3} className="mt-3 border-t border-line pt-2.5">
-              <p className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Deposit</span>
-                <span className="rounded-full border border-accent bg-accent/15 px-2.5 py-0.5 text-[0.75rem] font-medium text-frame">
-                  Held · simulated
-                </span>
+            <p className="flex items-center justify-between gap-2">
+              <span className="font-medium">Booking request received</span>
+              <span className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[0.6875rem] font-medium">
+                New
+              </span>
+            </p>
+            <p className="mt-1 text-muted-foreground">Prefers Sat · 10:00 AM</p>
+            <p className="mt-0.5 text-muted-foreground">Estimate from $975</p>
+            <Stage on={step >= 3} className="mt-2.5 border-t border-line pt-2.5">
+              <p>
+                <span className="text-muted-foreground">Next: </span>
+                <span className="font-medium">review and prepare a quote</span>
               </p>
             </Stage>
           </div>
@@ -205,19 +208,11 @@ function Inbox({ step }: { step: number }) {
 
         <Stage on={step >= 4}>
           <div className="rounded-2xl border border-frame/25 bg-white p-3.5">
-            <p className="flex items-center justify-between gap-2">
-              <span className="font-medium">Model Y · Ceramic</span>
-              <span className="flex items-center gap-1 rounded-full bg-frame px-2.5 py-0.5 text-[0.75rem] font-medium text-white">
-                <Check
-                  className={cn(
-                    "size-3 motion-reduce:animate-none",
-                    step >= 4 && "animate-[check-pulse_0.5s_ease-out_0.15s_1]",
-                  )}
-                />
-                Confirmed
-              </span>
+            <p className="font-medium">Quote accepted · $975</p>
+            <p className="mt-1 text-muted-foreground">Time still needs your confirmation</p>
+            <p className="mt-2.5 rounded-full bg-accent py-1.5 text-center text-[0.75rem] font-medium text-accent-foreground">
+              Confirm appointment
             </p>
-            <p className="mt-1.5 text-muted-foreground">Next: swirl check at drop-off</p>
           </div>
         </Stage>
       </div>
@@ -227,11 +222,11 @@ function Inbox({ step }: { step: number }) {
 
 const CONFIRMATION = [
   ["Service", "Ceramic coating"],
-  ["Drop-off", "Sat · 10:00 AM"],
-  ["Deposit", "Held · simulated"],
+  ["Appointment", "Sat · 10:00 AM"],
+  ["Status", "Confirmed by you"],
 ] as const;
 
-/** What the customer sees once the job is booked. Slides up over the inbox. */
+/** The booking after the shop confirms it. Slides up over the inbox. */
 function ConfirmationPage({ on }: { on: boolean }) {
   return (
     <div
@@ -250,7 +245,7 @@ function ConfirmationPage({ on }: { on: boolean }) {
         >
           <Check className="size-7" strokeWidth={2.5} />
         </span>
-        <p className="mt-4 text-[1.25rem] leading-tight font-medium">You're booked in</p>
+        <p className="mt-4 text-[1.25rem] leading-tight font-medium">Appointment confirmed</p>
         <p className="mt-1 text-[0.8125rem] text-ink-muted">
           Sample booking, Your Detailing Studio
         </p>
@@ -275,7 +270,7 @@ function ConfirmationPage({ on }: { on: boolean }) {
           ))}
         </dl>
         <p className="mt-4 leading-snug text-pretty text-muted-foreground">
-          We'll check the paint with you at drop-off, before any work starts.
+          It's on your calendar, with the photos and quote attached.
         </p>
       </div>
     </div>
@@ -286,7 +281,7 @@ function Phone({ step }: { step: number }) {
   return (
     <div
       role="img"
-      aria-label="Demo: a ceramic coating request for a 2022 Model Y is quoted and accepted, gets a Saturday 10 AM slot with a simulated deposit, joins the queue as confirmed, and the customer sees a booking confirmation page."
+      aria-label="Example: a ceramic coating request for a 2022 Model Y arrives with three photos and a preferred time, Saturday 10 AM. The shop reviews it, the customer accepts the quote, and the appointment is confirmed only when the shop confirms it."
       className="relative rounded-[2.6rem] bg-frame p-[0.5rem] shadow-[0_44px_80px_-36px_rgb(5_22_42/0.65),0_0_0_1px_rgb(255_255_255/0.1)_inset]"
     >
       {/* Side buttons */}
@@ -492,9 +487,9 @@ export function HomeHero() {
               className="-top-5 -left-12"
             />
             <Chip
-              on={loop.animated && step >= 4}
+              on={loop.animated && step === CONFIRMATION_STEP}
               icon={CalendarCheck}
-              title="Added to the queue"
+              title="Added to the calendar"
               detail="Model Y · Sat 10:00 AM"
               className="-right-8 -bottom-7"
             />

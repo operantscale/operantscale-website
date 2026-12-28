@@ -3,10 +3,12 @@ import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { FOLLOW_UP_TEXT } from "@/lib/demo/actions";
 import { act } from "@/lib/demo/client";
-import { addDays, formatDate } from "@/lib/demo/schedule";
+import { formatDate } from "@/lib/demo/schedule";
 import { FOLLOW_UP_MESSAGE, type FollowUpRow } from "@/lib/demo/views";
+import { DateDialog } from "./booking-actions";
 import { MessageDialog } from "./message-dialog";
-import { Button, Dialog, Field, IconButton, inputClass, Problem } from "./ui";
+import { NextActionButton } from "./next-action";
+import { Button, IconButton } from "./ui";
 import { useWorkspace } from "./workspace";
 
 export function DueText({ row }: { row: FollowUpRow }) {
@@ -24,36 +26,48 @@ export function FollowUpActions({ row }: { row: FollowUpRow }) {
   const [pending, setPending] = useState(false);
   const about = `${FOLLOW_UP_TEXT[row.followUp.type].toLowerCase()}, ${row.customer.name}`;
   if (row.followUp.status !== "pending") return null;
+  // Reviewing or confirming the request is what completes these two.
+  const step = row.followUp.type === "new_enquiry" || row.followUp.type === "confirmation";
   return (
-    <div className="relative flex shrink-0 items-center gap-1">
+    <div className="relative flex shrink-0 flex-wrap items-center gap-1">
+      {step ? (
+        <NextActionButton row={row} variant="secondary" className="px-3 text-info-ink" />
+      ) : (
+        <Button
+          variant="secondary"
+          aria-label={`Message: ${about}`}
+          className="px-3"
+          onClick={() => setOpen("message")}
+        >
+          <MessageSquareText aria-hidden="true" className="size-4" />
+          Message
+        </Button>
+      )}
       <IconButton
-        label={`Message: ${about}`}
-        icon={MessageSquareText}
-        onClick={() => setOpen("message")}
-      />
-      <IconButton
-        label={`Change date: ${about}`}
+        label={`Reschedule: ${about}`}
         icon={CalendarClock}
         onClick={() => setOpen("date")}
       />
-      <Button
-        variant="secondary"
-        pending={pending}
-        aria-label={`Mark done: ${about}`}
-        className="px-3"
-        onClick={async () => {
-          setPending(true);
-          const result = await act(
-            { type: "complete_follow_up", followUpId: row.followUp.id },
-            { done: "Follow-up completed" },
-          );
-          if (result.ok) trackEvent("demo_follow_up_completed", { kind: row.followUp.type });
-          setPending(false);
-        }}
-      >
-        {!pending && <Check aria-hidden="true" className="size-4" />}
-        Done
-      </Button>
+      {!step && (
+        <Button
+          variant="secondary"
+          pending={pending}
+          aria-label={`Mark done: ${about}`}
+          className="px-3"
+          onClick={async () => {
+            setPending(true);
+            const result = await act(
+              { type: "complete_follow_up", followUpId: row.followUp.id },
+              { done: "Task completed" },
+            );
+            if (result.ok) trackEvent("demo_follow_up_completed", { kind: row.followUp.type });
+            setPending(false);
+          }}
+        >
+          {!pending && <Check aria-hidden="true" className="size-4" />}
+          Done
+        </Button>
+      )}
       {open === "message" && (
         <MessageDialog
           row={row}
@@ -63,57 +77,5 @@ export function FollowUpActions({ row }: { row: FollowUpRow }) {
       )}
       {open === "date" && <DateDialog row={row} onClose={() => setOpen(null)} />}
     </div>
-  );
-}
-
-function DateDialog({ row, onClose }: { row: FollowUpRow; onClose: () => void }) {
-  const { today } = useWorkspace();
-  const [due, setDue] = useState(row.overdue ? addDays(today, 1) : row.followUp.due);
-  const [pending, setPending] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const save = async () => {
-    setPending(true);
-    const result = await act(
-      { type: "reschedule_follow_up", followUpId: row.followUp.id, due },
-      { quiet: true, done: "Follow-up date changed" },
-    );
-    setPending(false);
-    if (result.ok) onClose();
-    else setProblem(result.message);
-  };
-  return (
-    <Dialog
-      title="Change follow-up date"
-      intro={`${FOLLOW_UP_TEXT[row.followUp.type]}, ${row.customer.name}`}
-      onClose={onClose}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button pending={pending} onClick={() => void save()}>
-            Save date
-          </Button>
-        </>
-      }
-    >
-      <Field label="Due date">
-        {(props) => (
-          <input
-            {...props}
-            type="date"
-            min={today}
-            value={due}
-            onChange={(e) => setDue(e.target.value)}
-            className={inputClass}
-          />
-        )}
-      </Field>
-      {problem && (
-        <div className="mt-4">
-          <Problem>{problem}</Problem>
-        </div>
-      )}
-    </Dialog>
   );
 }

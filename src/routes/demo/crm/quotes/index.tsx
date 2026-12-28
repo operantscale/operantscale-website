@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
 import { row, rowLink, td, th } from "@/components/demo/bookings-table";
 import { Badge, Card, Empty, PageTitle, Segments } from "@/components/demo/ui";
+import { Tabs } from "@/components/demo/tabs";
 import { useWorkspace } from "@/components/demo/workspace";
 import { formatDate, shopTime } from "@/lib/demo/schedule";
 import { bookingRows, QUOTE, quoteStatus, vehicleName } from "@/lib/demo/views";
@@ -36,7 +37,8 @@ function Quotes() {
     <>
       <PageTitle
         title="Quotes"
-        intro="Every quote belongs to a booking. To make a new one, open the booking it is for."
+        intro="Every quote belongs to a request. To make one, open the request it is for."
+        actions={<Tabs of="Requests" current="/demo/crm/quotes" />}
       />
       <div className="mb-4 max-w-full overflow-x-auto">
         <Segments
@@ -51,11 +53,11 @@ function Quotes() {
       <Card>
         {rows.length === 0 ? (
           <Empty icon={FileText} title="No quotes here">
-            Open a booking and choose Create quote to make one.
+            Open a request and choose Prepare quote to make one.
           </Empty>
         ) : (
           <>
-            <table className="w-full max-md:hidden">
+            <table className="w-full max-lg:hidden">
               <caption className="sr-only">Quotes</caption>
               <thead className="text-[0.8125rem]">
                 <tr>
@@ -100,7 +102,7 @@ function Quotes() {
                 ))}
               </tbody>
             </table>
-            <ul className="md:hidden">
+            <ul className="lg:hidden">
               {rows.map(({ quote, state, customer, vehicle, services, amount }) => (
                 <li key={quote.id} className="border-t border-line first:border-t-0">
                   <Link

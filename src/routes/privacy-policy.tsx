@@ -65,7 +65,8 @@ function PrivacyPage() {
                   </Link>
                   , we collect what you choose to send: your name, business name, email address and
                   the topics you select and, if you add them, your phone or WhatsApp number, your
-                  website or Instagram profile and the details you write.
+                  website or Instagram profile, how customers mostly book with you today and the
+                  details you write.
                 </p>
                 <p className="mt-3">
                   To stop automated spam, the form also uses a hidden field, a timing check and a
@@ -92,7 +93,8 @@ function PrivacyPage() {
                   random key to your workspace. It is needed for the demo to work, is set only when
                   you open the booking or CRM demo, and lasts 24 hours. While you fill in the
                   booking form, your answers are also kept in that browser tab's own storage until
-                  you close it.
+                  you close it. The CRM demo also keeps two display choices in your browser: whether
+                  its menu is narrow and whether you closed its welcome message.
                 </p>
                 <p className="mt-3">
                   A workspace can no longer be opened 24 hours after it was created, and its records

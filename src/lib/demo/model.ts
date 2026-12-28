@@ -65,6 +65,9 @@ export type Line = {
   minutes: number;
 };
 
+/** Name of the custom line that holds a quote's discount or extra charge. */
+export const ADJUSTMENT = "Adjustment";
+
 export type Customer = {
   id: string;
   createdAt: string;

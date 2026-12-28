@@ -79,7 +79,7 @@ export function MessageDialog({
     >
       {channels.length === 0 ? (
         <Empty icon={Plug} title="No channels are switched on">
-          Turn on email, text messages or WhatsApp in Integrations first.
+          Turn on email, text messages or WhatsApp under Settings, Integrations first.
         </Empty>
       ) : (
         <div className="space-y-4">

@@ -12,7 +12,13 @@ import {
 import { Eyebrow } from "@/components/site/service-page";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
-import { ArrowDot, Breadcrumbs, TextLink, buttonClass } from "@/components/site/primitives";
+import {
+  ArrowDot,
+  Breadcrumbs,
+  StepNumber,
+  TextLink,
+  buttonClass,
+} from "@/components/site/primitives";
 import {
   discoverySchema,
   submitDiscoveryRequest,
@@ -20,7 +26,13 @@ import {
 } from "@/lib/discovery.functions";
 import { trackEvent } from "@/lib/analytics";
 import { getBreadcrumbSchema, jsonLd, pageHead, siteConfig } from "@/lib/seo";
-import { CALENDAR_URL, CONTACT_TOPICS, isContactTopic, type ContactTopic } from "@/lib/site";
+import {
+  BOOKING_METHODS,
+  CALENDAR_URL,
+  CONTACT_TOPICS,
+  isContactTopic,
+  type ContactTopic,
+} from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/contact")({
@@ -51,6 +63,7 @@ type FieldName =
   | "phone"
   | "profile"
   | "helpTopic"
+  | "bookingMethod"
   | "additionalContext";
 type TextField = Exclude<FieldName, "helpTopic">;
 type Values = Record<TextField, string> & {
@@ -65,6 +78,7 @@ const FIELD_ORDER: FieldName[] = [
   "phone",
   "profile",
   "helpTopic",
+  "bookingMethod",
   "additionalContext",
 ];
 
@@ -75,6 +89,7 @@ const FIELD_LABELS: Record<FieldName, string> = {
   phone: "Phone / WhatsApp",
   profile: "Website or Instagram",
   helpTopic: "What would you like help with?",
+  bookingMethod: "How do most customers book with you today?",
   additionalContext: "What's happening with your enquiries and bookings today?",
 };
 
@@ -157,8 +172,9 @@ function ContactIntro() {
         Let's talk about your detailing business.
       </h1>
       <p className="hero-rise lede mt-5 max-w-[30rem] text-pretty" style={rise(160)}>
-        Tell us a little about your business, how customers currently enquire and what you'd like to
-        improve. We'll review your message and get back to you with the next steps.
+        Tell us how customers find you and enquire today. In a Booking Audit, we review your current
+        website, enquiry process and booking experience, then discuss practical improvements for
+        your detailing business.
       </p>
     </>
   );
@@ -178,7 +194,7 @@ function NextSteps() {
             style={rise(280 + index * 70)}
           >
             <span aria-hidden="true" className="text-[0.875rem] leading-6 font-medium text-accent">
-              {`0${index + 1}`}
+              <StepNumber value={`0${index + 1}`} />
             </span>
             {step}
           </li>
@@ -247,6 +263,7 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
     phone: "",
     profile: "",
     helpTopic: initialTopic ? [initialTopic] : [],
+    bookingMethod: "",
     additionalContext: "",
   });
   const [errors, setErrors] = useState<Errors>({});
@@ -320,6 +337,7 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
       const response = await submit({
         data: {
           ...values,
+          bookingMethod: BOOKING_METHODS.find((m) => m === values.bookingMethod) ?? "",
           company_url_confirm: honeypot.current?.value ?? "",
           elapsedMs: Math.max(0, Date.now() - shownAt.current),
         },
@@ -522,6 +540,22 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
             )
           }
         />
+
+        <Field name="bookingMethod" error={errors.bookingMethod} className="sm:max-w-[20rem]">
+          {(props) => (
+            <select
+              {...props}
+              value={values.bookingMethod}
+              onChange={(e) => update("bookingMethod", e.target.value)}
+              className={cn(controlClass, "h-12")}
+            >
+              <option value="">Choose one (optional)</option>
+              {BOOKING_METHODS.map((method) => (
+                <option key={method}>{method}</option>
+              ))}
+            </select>
+          )}
+        </Field>
 
         <Field
           name="additionalContext"

@@ -11,9 +11,6 @@ import { contactSchema, vehicleSchema } from "@/lib/demo/actions";
 import {
   buildLines,
   priceFor,
-  SAMPLE_ADDONS,
-  SAMPLE_SERVICES,
-  SAMPLE_SETTINGS,
   SIZES,
   sumMinutes,
   sumPrice,
@@ -139,13 +136,6 @@ function errorsFrom(result: z.ZodSafeParseResult<unknown>): Errors {
   return errors;
 }
 
-/** Sample catalogue for the first paint, before the visitor's workspace has loaded. */
-const PREVIEW = {
-  services: SAMPLE_SERVICES,
-  addons: SAMPLE_ADDONS,
-  settings: { currency: SAMPLE_SETTINGS.currency },
-};
-
 export function BookingApp() {
   const { workspace: ws, problem: loadProblem, resets } = useDemoState();
   // A reset starts the form over.
@@ -197,17 +187,16 @@ function Form({
     setProblem(null);
   };
 
-  const catalogue = ws ?? PREVIEW;
-  const money = (amount: number) => formatMoney(amount, catalogue.settings.currency);
+  // Prices come only from the visitor's workspace, which may differ from the samples.
+  const money = (amount: number) => formatMoney(amount, ws?.settings.currency ?? "USD");
   const lines = useMemo(
-    () => buildLines(catalogue, draft.size, draft.serviceIds, draft.addonIds),
-    [catalogue, draft.size, draft.serviceIds, draft.addonIds],
+    () => (ws ? buildLines(ws, draft.size, draft.serviceIds, draft.addonIds) : []),
+    [ws, draft.size, draft.serviceIds, draft.addonIds],
   );
   const minutes = sumMinutes(lines);
   const total = sumPrice(lines);
-  const quoteFirst = catalogue.services.some(
-    (s) => s.quoteFirst && lines.some((line) => line.refId === s.id),
-  );
+  const quoteFirst =
+    ws?.services.some((s) => s.quoteFirst && lines.some((line) => line.refId === s.id)) ?? false;
   const slotIsFree =
     ws !== null &&
     draft.slot !== null &&
@@ -331,7 +320,7 @@ function Form({
         {sending ? "Sending request" : "Send booking request"}
       </Button>
     ) : (
-      <Button disabled={uploading} onClick={next} className={className}>
+      <Button disabled={uploading || (step > 0 && !ws)} onClick={next} className={className}>
         Continue
         <ArrowRight aria-hidden="true" className="size-4" />
       </Button>
@@ -361,9 +350,12 @@ function Form({
               {TITLES[step]}
             </h2>
             {step === 0 && <VehicleStep draft={draft} set={set} errors={errors} />}
-            {step === 1 && (
-              <ServicesStep draft={draft} set={set} catalogue={catalogue} money={money} />
-            )}
+            {step === 1 &&
+              (ws ? (
+                <ServicesStep draft={draft} set={set} catalogue={ws} money={money} />
+              ) : (
+                <Skeleton className="mt-5 h-72" />
+              ))}
             {step === 2 &&
               (ws ? (
                 <div className="mt-5">

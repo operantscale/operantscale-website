@@ -6,7 +6,7 @@
 import { Check } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { TextLink } from "./primitives";
+import { StepNumber, TextLink } from "./primitives";
 
 const SHOTS = "/demo-shots/services/";
 
@@ -104,7 +104,7 @@ const PHONE = { width: 702, height: 1440 };
 export function WebsiteHeroVisual() {
   return (
     <div className="relative pr-3 pb-8 sm:pr-8 sm:pb-12">
-      <BrowserFrame title="showroomshine.example">
+      <BrowserFrame title="yourstudio.com">
         <Capture
           eager
           shot={{
@@ -160,14 +160,14 @@ export function BookingHeroVisual() {
 
 export function FollowUpHeroVisual() {
   return (
-    <BrowserFrame title="Quotes and follow-ups">
+    <BrowserFrame title="Tasks & Reminders">
       <Capture
         eager
         phone={PHONE}
         className="max-sm:h-[25rem] max-sm:object-cover max-sm:object-top"
         shot={{
           name: "app-follow-ups",
-          alt: "Follow-up list in the CRM demo: what is due, the customer and booking it belongs to, and buttons to message, move or finish it",
+          alt: "Tasks and reminders in the CRM demo: what is overdue or due today, the customer and request it belongs to, and buttons to message, reschedule or finish it",
           width: 1600,
           height: 1000,
         }}
@@ -225,7 +225,7 @@ export function WebsiteExample() {
           </button>
         ))}
       </div>
-      <BrowserFrame title="showroomshine.example" className="mt-5">
+      <BrowserFrame title="yourstudio.com" className="mt-5">
         {/* All three share one cell, so changing page fades in place. */}
         <div className="grid">
           {PAGES.map(({ name, alt }, index) => (
@@ -306,7 +306,7 @@ export function BookingExample() {
               className="max-sm:h-[27rem] max-sm:object-cover max-sm:object-top"
               shot={{
                 name: "app-enquiry",
-                alt: "The same request in the CRM: status New, the requested time not confirmed yet, the services, the estimate and the customer",
+                alt: "The same request in the CRM: status New, the customer, the vehicle and photos, and the next step, Review request",
                 width: 1600,
                 height: 1000,
               }}
@@ -399,7 +399,7 @@ export function FollowUpExample() {
                         : "text-muted-foreground",
                   )}
                 >
-                  {index < at ? <Check className="size-4" /> : index + 1}
+                  {index < at ? <Check className="size-4" /> : <StepNumber value={index + 1} />}
                 </span>
                 <span
                   className={cn(
@@ -467,7 +467,7 @@ export function FollowUpExample() {
         </div>
         <p className="mt-4 text-center">
           <TextLink to="/demo/crm/follow-ups" className="min-h-11">
-            See follow-ups in the CRM demo
+            See the task list in the CRM demo
           </TextLink>
         </p>
       </div>

@@ -32,7 +32,7 @@ function Customers() {
     <>
       <PageTitle
         title="Customers"
-        intro="One record per person, with their vehicles, bookings and quotes."
+        intro="One record per person, with their vehicles, appointments and quotes."
       />
       <Card>
         <div className="grid gap-2.5 p-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:p-4">
@@ -57,8 +57,8 @@ function Customers() {
             className={inputClass}
           >
             <option value="all">All customers</option>
-            <option value="returning">More than one booking</option>
-            <option value="upcoming">Has a confirmed booking</option>
+            <option value="returning">Returning customers</option>
+            <option value="upcoming">Has a confirmed appointment</option>
             <option value="enquiry">No completed job yet</option>
           </select>
         </div>
@@ -74,7 +74,7 @@ function Customers() {
           </Empty>
         ) : (
           <>
-            <table className="w-full max-md:hidden">
+            <table className="w-full max-lg:hidden">
               <caption className="sr-only">Customers</caption>
               <thead className="text-[0.8125rem]">
                 <tr>
@@ -88,7 +88,7 @@ function Customers() {
                     Vehicles
                   </th>
                   <th scope="col" className={`${th} text-right`}>
-                    Bookings
+                    Requests
                   </th>
                   <th scope="col" className={th}>
                     Last appointment
@@ -126,7 +126,7 @@ function Customers() {
                 ))}
               </tbody>
             </table>
-            <ul className="border-t border-line md:hidden">
+            <ul className="border-t border-line lg:hidden">
               {rows.map(({ customer, vehicles, bookings, lastAppointment }) => (
                 <li key={customer.id} className="border-t border-line first:border-t-0">
                   <Link
@@ -137,7 +137,7 @@ function Customers() {
                     <span className="flex justify-between gap-3">
                       <span className="font-medium">{customer.name}</span>
                       <span className="text-[0.8125rem] text-muted-foreground">
-                        {bookings.length} {bookings.length === 1 ? "booking" : "bookings"}
+                        {bookings.length} {bookings.length === 1 ? "request" : "requests"}
                       </span>
                     </span>
                     <span className="mt-0.5 block text-muted-foreground">

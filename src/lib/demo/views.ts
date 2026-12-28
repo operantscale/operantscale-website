@@ -2,37 +2,51 @@
  * Everything the CRM shows is worked out here from the workspace records: figures, lists, reports
  * and message drafts. Nothing in this file is stored and no number is typed in by hand.
  */
-import { agreedLines } from "./actions.ts";
+import { agreedLines, FOLLOW_UP_TEXT } from "./actions.ts";
 import { sumPrice } from "./catalogue.ts";
 import {
-  BOOKING_STATUSES,
+  ADJUSTMENT,
+  isOpen,
   type Appointment,
   type Booking,
   type BookingStatus,
+  type ContactPreference,
   type Customer,
   type FollowUp,
   type FollowUpType,
+  type Line,
   type MessageTemplate,
   type Quote,
   type QuoteStatus,
   type Vehicle,
   type Workspace,
 } from "./model.ts";
-import { addDays, daysBetween, formatSlot, shopTime } from "./schedule.ts";
+import { addDays, daysBetween, formatDate, formatSlot, shopTime } from "./schedule.ts";
 
 /* ---------- Labels ---------- */
 
 export type Tone = "neutral" | "info" | "warning" | "success" | "danger";
 
-export const STATUS: Record<BookingStatus, { label: string; tone: Tone }> = {
-  new: { label: "New", tone: "info" },
-  under_review: { label: "Under Review", tone: "neutral" },
-  awaiting_quote: { label: "Awaiting Quote", tone: "warning" },
-  quote_sent: { label: "Quote Sent", tone: "info" },
-  awaiting_confirmation: { label: "Awaiting Confirmation", tone: "warning" },
-  confirmed: { label: "Confirmed", tone: "success" },
-  completed: { label: "Completed", tone: "success" },
-  cancelled: { label: "Cancelled", tone: "danger" },
+/** The steps people see. Several stored statuses can share one step. */
+export type Stage = "new" | "reviewing" | "quote_sent" | "confirmed" | "completed" | "cancelled";
+export const STAGE: Record<Stage, string> = {
+  new: "New",
+  reviewing: "Reviewing",
+  quote_sent: "Quote sent",
+  confirmed: "Confirmed",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+export const STATUS: Record<BookingStatus, { label: string; tone: Tone; stage: Stage }> = {
+  new: { label: "New", tone: "info", stage: "new" },
+  under_review: { label: "Reviewing", tone: "neutral", stage: "reviewing" },
+  awaiting_quote: { label: "Reviewing", tone: "neutral", stage: "reviewing" },
+  quote_sent: { label: "Quote sent", tone: "info", stage: "quote_sent" },
+  // An accepted quote is not a confirmed appointment, so it says so.
+  awaiting_confirmation: { label: "Quote accepted", tone: "warning", stage: "quote_sent" },
+  confirmed: { label: "Confirmed", tone: "success", stage: "confirmed" },
+  completed: { label: "Completed", tone: "success", stage: "completed" },
+  cancelled: { label: "Cancelled", tone: "danger", stage: "cancelled" },
 };
 export const QUOTE: Record<QuoteStatus, { label: string; tone: Tone }> = {
   draft: { label: "Draft", tone: "neutral" },
@@ -41,6 +55,13 @@ export const QUOTE: Record<QuoteStatus, { label: string; tone: Tone }> = {
   accepted: { label: "Accepted", tone: "success" },
   declined: { label: "Declined", tone: "danger" },
   expired: { label: "Expired", tone: "warning" },
+};
+
+export const PREFERS: Record<ContactPreference, string> = {
+  email: "Email",
+  phone: "Phone call",
+  sms: "Text message",
+  whatsapp: "WhatsApp",
 };
 
 export const formatMoney = (amount: number, currency: string) =>
@@ -71,6 +92,13 @@ export type BookingRow = {
   amount: number;
 };
 
+/** The work by name, without add-ons and price adjustments. */
+export const serviceNames = (lines: readonly Line[]) =>
+  lines
+    .filter((l) => l.kind !== "addon" && l.name !== ADJUSTMENT)
+    .map((l) => l.name)
+    .join(", ");
+
 /** Bookings joined with their customer, vehicle and quote, newest first. */
 export function bookingRows(ws: Workspace): BookingRow[] {
   const customers = new Map(ws.customers.map((c) => [c.id, c]));
@@ -87,10 +115,7 @@ export function bookingRows(ws: Workspace): BookingRow[] {
         customer,
         vehicle,
         quote: quotes.get(booking.id),
-        services: lines
-          .filter((l) => l.kind !== "addon")
-          .map((l) => l.name)
-          .join(", "),
+        services: serviceNames(lines),
         when: booking.confirmed ?? booking.requested,
         amount: sumPrice(lines),
       };
@@ -153,14 +178,114 @@ export const appointmentsOn = (ws: Workspace, date: string) =>
 
 export function kpis(ws: Workspace, now: Date) {
   const today = todayOf(ws, now);
-  const count = (status: BookingStatus) => ws.bookings.filter((b) => b.status === status).length;
   return {
-    newEnquiries: count("new"),
-    confirmed: count("confirmed"),
+    newRequests: ws.bookings.filter((b) => b.status === "new").length,
     quotesWaiting: ws.quotes.filter((q) => ["sent", "viewed"].includes(quoteStatus(q, today)))
       .length,
     today: appointmentsOn(ws, today).length,
+    tasksDue: followUpRows(ws, now).filter((row) => row.dueNow).length,
   };
+}
+
+/* ---------- What to do next ---------- */
+
+export type NextAction = {
+  kind: "review" | "quote" | "confirm" | "complete" | "follow_up" | "reopen";
+  /** Names the button. */
+  label: string;
+  /** One sentence on where the request stands. */
+  hint: string;
+};
+
+/** The one step a request needs now. Null when a finished job has nothing left to follow up. */
+export function nextAction(ws: Workspace, row: BookingRow, now: Date): NextAction | null {
+  const { booking, quote } = row;
+  const today = todayOf(ws, now);
+  const state = quote && quoteStatus(quote, today);
+  switch (booking.status) {
+    case "new":
+      return {
+        kind: "review",
+        label: "Review request",
+        hint: `Asked for ${formatSlot(booking.requested)}. Not reviewed yet.`,
+      };
+    case "under_review":
+    case "awaiting_quote":
+      return state === "draft"
+        ? { kind: "quote", label: "Send quote", hint: "The quote is ready. Check it and send it." }
+        : state
+          ? { kind: "quote", label: "Revise quote", hint: "The last quote was declined." }
+          : {
+              kind: "quote",
+              label: "Prepare quote",
+              hint: "Reviewed. Price the work and send the customer a quote.",
+            };
+    case "quote_sent":
+      return state === "expired"
+        ? { kind: "quote", label: "Renew quote", hint: "The quote has expired. Send it again." }
+        : {
+            kind: "quote",
+            label: "Record answer",
+            hint: "The quote is with the customer. The appointment is not booked yet.",
+          };
+    case "awaiting_confirmation":
+      return {
+        kind: "confirm",
+        label: "Confirm appointment",
+        hint: `Quote accepted. ${formatSlot(booking.requested)} still needs your confirmation.`,
+      };
+    case "confirmed":
+      return {
+        kind: "complete",
+        label: "Complete job",
+        hint: `Booked for ${formatSlot(row.when)}. Mark it done when the work is finished.`,
+      };
+    case "completed": {
+      const task = ws.followUps
+        .filter((f) => f.bookingId === booking.id && f.status === "pending")
+        .sort((a, b) => a.due.localeCompare(b.due))[0];
+      return task
+        ? {
+            kind: "follow_up",
+            label: "Schedule follow-up",
+            hint: `${FOLLOW_UP_TEXT[task.type]}, planned for ${formatDate(task.due)}.`,
+          }
+        : null;
+    }
+    case "cancelled":
+      return { kind: "reopen", label: "Reopen request", hint: "This request was cancelled." };
+  }
+}
+
+const URGENCY: Partial<Record<BookingStatus, number>> = {
+  new: 0,
+  awaiting_confirmation: 1,
+  under_review: 2,
+  awaiting_quote: 2,
+  quote_sent: 3,
+  confirmed: 4,
+};
+
+/**
+ * Requests that wait for the shop: unanswered ones, quotes with no answer by their follow-up date
+ * and appointments that have passed without being marked done.
+ */
+export function attention(ws: Workspace, now: Date): BookingRow[] {
+  const today = todayOf(ws, now);
+  const due = new Set(
+    followUpRows(ws, now)
+      .filter((row) => row.dueNow)
+      .map((row) => row.booking.id),
+  );
+  return bookingRows(ws)
+    .filter(({ booking, when, quote }) =>
+      booking.status === "quote_sent"
+        ? due.has(booking.id) || (quote && quoteStatus(quote, today) === "expired")
+        : booking.status === "confirmed"
+          ? (when.segments.at(-1)?.date ?? when.date) < today
+          : isOpen(booking),
+    )
+    .sort((a, b) => (URGENCY[a.booking.status] ?? 9) - (URGENCY[b.booking.status] ?? 9));
 }
 
 export type CustomerRow = {
@@ -262,9 +387,9 @@ export function report(ws: Workspace, now: Date, days: number | null) {
       weeks,
       rows.map((row) => dayOf(row.booking.createdAt)),
     ),
-    statuses: BOOKING_STATUSES.map((status) => ({
-      label: STATUS[status].label,
-      value: rows.filter((row) => row.booking.status === status).length,
+    statuses: Object.entries(STAGE).map(([stage, label]) => ({
+      label,
+      value: rows.filter((row) => STATUS[row.booking.status].stage === stage).length,
     })),
     services: [...services]
       .map(([label, value]) => ({ label, value }))

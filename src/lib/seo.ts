@@ -20,7 +20,7 @@ export const defaultPageDescription =
 
 /** Plain description of the business, used in structured data (no call to action). */
 export const organizationDescription =
-  "OperantScale is a digital agency that works only with auto detailing businesses. It builds websites, online booking and quote systems, customer and vehicle records, lead follow-up automation, local SEO and paid marketing.";
+  "OperantScale is a digital agency that works only with auto detailing businesses. It builds websites, online booking and quote systems, customer and vehicle records, follow-up systems, local SEO and paid marketing.";
 
 export const ORGANIZATION_ID = `${siteConfig.domain}/#organization`;
 export const WEBSITE_ID = `${siteConfig.domain}/#website`;

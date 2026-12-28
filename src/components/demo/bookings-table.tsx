@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import type { Booking } from "@/lib/demo/model";
 import { formatSlot } from "@/lib/demo/schedule";
-import { STATUS, vehicleName, type BookingRow } from "@/lib/demo/views";
+import { nextAction, STATUS, vehicleName, type BookingRow } from "@/lib/demo/views";
 import { Badge } from "./ui";
 import { useWorkspace } from "./workspace";
 
@@ -11,114 +12,102 @@ export const rowLink = "font-medium whitespace-nowrap after:absolute after:inset
 export const row =
   "relative border-t border-line transition-colors duration-200 hover:bg-background";
 
-/** Bookings as a table, or as a list of cards where a table would not fit. */
+/** Says what the date is, so a requested time never reads as an agreed one. */
+const dateNote = (booking: Booking) =>
+  booking.status === "cancelled" ? null : booking.confirmed ? "Confirmed" : "Requested";
+
+/** Requests as a table, or as a list of cards where a table would not fit. */
 export function BookingsTable({
   rows,
   showCustomer = true,
-  brief = false,
   caption,
 }: {
   rows: readonly BookingRow[];
   showCustomer?: boolean;
-  /** For a narrow panel: the service goes under the vehicle and the amount is left out. */
-  brief?: boolean;
   caption: string;
 }) {
-  const { money } = useWorkspace();
+  const { ws, now } = useWorkspace();
+  const next = (item: BookingRow) => nextAction(ws, item, now)?.label ?? "Nothing to do";
   return (
     <>
-      <table className="w-full max-md:hidden">
+      <table className="w-full max-lg:hidden">
         <caption className="sr-only">{caption}</caption>
         <thead className="text-[0.8125rem]">
           <tr>
-            <th scope="col" className={th}>
-              {showCustomer ? "Customer" : "Booking"}
-            </th>
-            <th scope="col" className={th}>
-              Vehicle
-            </th>
-            {!brief && (
-              <th scope="col" className={`${th} max-lg:hidden`}>
-                Service
+            {[
+              showCustomer ? "Customer" : "Request",
+              "Vehicle",
+              "Requested service",
+              "Preferred date",
+              "Status",
+              "Next action",
+            ].map((name) => (
+              <th key={name} scope="col" className={th}>
+                {name}
               </th>
-            )}
-            <th scope="col" className={th}>
-              Date
-            </th>
-            {!brief && (
-              <th scope="col" className={`${th} text-right max-xl:hidden`}>
-                Amount
-              </th>
-            )}
-            <th scope="col" className={th}>
-              Status
-            </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ booking, customer, vehicle, services, when, amount }) => (
-            <tr key={booking.id} className={row}>
-              <td className={td}>
-                <Link
-                  to="/demo/crm/bookings/$bookingId"
-                  params={{ bookingId: booking.id }}
-                  className={rowLink}
-                >
-                  {showCustomer ? customer.name : booking.ref}
-                </Link>
-                {showCustomer && (
+          {rows.map((item) => {
+            const { booking, customer, vehicle, services, when } = item;
+            return (
+              <tr key={booking.id} className={row}>
+                <td className={td}>
+                  <Link
+                    to="/demo/crm/bookings/$bookingId"
+                    params={{ bookingId: booking.id }}
+                    className={rowLink}
+                  >
+                    {showCustomer ? customer.name : booking.ref}
+                  </Link>
+                </td>
+                <td className={td}>{vehicleName(vehicle)}</td>
+                <td className={td}>{services}</td>
+                <td className={td}>
+                  {formatSlot(when)}
                   <span className="block text-[0.8125rem] text-muted-foreground">
-                    {booking.ref}
+                    {dateNote(booking)}
                   </span>
-                )}
-              </td>
-              <td className={td}>
-                {vehicleName(vehicle)}
-                {brief && (
-                  <span className="block text-[0.8125rem] text-muted-foreground">{services}</span>
-                )}
-              </td>
-              {!brief && <td className={`${td} max-lg:hidden`}>{services}</td>}
-              <td className={`${td} whitespace-nowrap`}>
-                {formatSlot(when)}
-                {!booking.confirmed && booking.status !== "cancelled" && (
-                  <span className="block text-[0.8125rem] text-muted-foreground">Requested</span>
-                )}
-              </td>
-              {!brief && (
-                <td className={`${td} text-right tabular-nums max-xl:hidden`}>{money(amount)}</td>
-              )}
-              <td className={td}>
-                <Badge tone={STATUS[booking.status].tone}>{STATUS[booking.status].label}</Badge>
-              </td>
-            </tr>
-          ))}
+                </td>
+                <td className={td}>
+                  <Badge tone={STATUS[booking.status].tone}>{STATUS[booking.status].label}</Badge>
+                </td>
+                <td className={td}>{next(item)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
-      <ul className="md:hidden">
-        {rows.map(({ booking, customer, vehicle, services, when }) => (
-          <li key={booking.id} className="border-t border-line first:border-t-0">
-            <Link
-              to="/demo/crm/bookings/$bookingId"
-              params={{ bookingId: booking.id }}
-              className="block px-4 py-3.5 active:bg-background"
-            >
-              <span className="flex items-start justify-between gap-3">
-                <span className="font-medium">{showCustomer ? customer.name : booking.ref}</span>
-                <Badge tone={STATUS[booking.status].tone}>{STATUS[booking.status].label}</Badge>
-              </span>
-              <span className="mt-1 block text-muted-foreground">
-                {vehicleName(vehicle)}, {services}
-              </span>
-              <span className="mt-0.5 block text-[0.8125rem]">
-                {formatSlot(when)}
-                {!booking.confirmed && booking.status !== "cancelled" && (
-                  <span className="text-muted-foreground"> (requested)</span>
-                )}
-              </span>
-            </Link>
-          </li>
-        ))}
+      <ul className="lg:hidden">
+        {rows.map((item) => {
+          const { booking, customer, vehicle, services, when } = item;
+          const note = dateNote(booking);
+          return (
+            <li key={booking.id} className="border-t border-line first:border-t-0">
+              <Link
+                to="/demo/crm/bookings/$bookingId"
+                params={{ bookingId: booking.id }}
+                className="block px-4 py-3.5 active:bg-background sm:px-5"
+              >
+                <span className="flex items-start justify-between gap-3">
+                  <span className="font-medium">{showCustomer ? customer.name : booking.ref}</span>
+                  <Badge tone={STATUS[booking.status].tone}>{STATUS[booking.status].label}</Badge>
+                </span>
+                <span className="mt-1 block">
+                  {services}, {vehicleName(vehicle)}
+                </span>
+                <span className="mt-0.5 block text-[0.8125rem] text-muted-foreground">
+                  {note && `${note}: `}
+                  {formatSlot(when)}
+                </span>
+                <span className="mt-1.5 block text-[0.8125rem]">
+                  Next: <span className="font-medium">{next(item)}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </>
   );

@@ -82,8 +82,8 @@ function Services() {
   return (
     <>
       <PageTitle
-        title="Services & Packages"
-        intro="The booking form uses this list. Changes apply to new requests; earlier bookings keep the price they were made with."
+        title="Services & Pricing"
+        intro="The booking form uses this list. Changes apply to new requests; earlier ones keep the price they were made with."
       />
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <Panel

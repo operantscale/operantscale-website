@@ -177,7 +177,7 @@ function Calendar() {
                 params={{ bookingId: event.booking.id }}
                 className={demoButton()}
               >
-                Open booking
+                Open request
               </Link>
             </>
           }
@@ -439,7 +439,7 @@ function MonthGrid({
               <button
                 type="button"
                 onClick={() => onDay(day)}
-                aria-label={`${formatDate(day, { weekday: "long", month: "long", day: "numeric" })}, ${list.length} ${list.length === 1 ? "booking" : "bookings"}`}
+                aria-label={`${formatDate(day, { weekday: "long", month: "long", day: "numeric" })}, ${list.length} ${list.length === 1 ? "entry" : "entries"}`}
                 aria-current={day === today ? "date" : undefined}
                 className="flex min-h-14 w-full flex-col items-center gap-1 rounded-md py-1.5 text-[0.8125rem] hover:bg-secondary pointer-fine:min-h-8 sm:items-start sm:px-1.5 sm:py-1"
               >

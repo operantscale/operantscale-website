@@ -12,6 +12,7 @@ export interface DiscoveryRequestData {
   /** Normalised website or Instagram URL. */
   profileUrl?: string | undefined;
   helpTopic: string;
+  bookingMethod?: string | undefined;
   additionalContext?: string | undefined;
   submittedAt?: Date;
 }
@@ -150,6 +151,7 @@ export async function sendAdminNotification(data: DiscoveryRequestData): Promise
         : "Not provided",
     ),
     field("Wants help with", escapeHtml(data.helpTopic)),
+    field("Mostly books through", escapeHtml(data.bookingMethod ?? "Not provided")),
     field(
       "Enquiries and bookings today",
       data.additionalContext ? escapeMultiline(data.additionalContext) : "Not provided",

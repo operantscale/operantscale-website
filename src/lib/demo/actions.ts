@@ -8,6 +8,7 @@ import { z } from "zod";
 import { cleanLine, cleanText } from "../clean.ts";
 import { buildLines, SAMPLE_PHOTOS, sumMinutes, sumPrice } from "./catalogue.ts";
 import {
+  ADJUSTMENT,
   DemoError,
   isLocked,
   isOpen,
@@ -51,7 +52,8 @@ const size = z.enum(["small", "medium", "large", "xl"]);
 const channel = z.enum(["email", "sms", "whatsapp"]);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date");
 const slot = z.object({ date, start: z.number().int().min(0).max(1439) });
-const price = z.number({ error: "Enter a price" }).min(0, "Enter 0 or more").max(100_000);
+const amount = z.number({ error: "Enter a price" }).max(100_000);
+const price = amount.min(0, "Enter 0 or more");
 const minutes = z.number({ error: "Enter a duration" }).int().min(0).max(4_800);
 
 /** Vehicle and contact fields are also used by the form, one step at a time. */
@@ -140,7 +142,8 @@ export const actionSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("set_status"),
     bookingId: id,
-    status: z.enum(["under_review", "awaiting_quote", "awaiting_confirmation"]),
+    // "awaiting_confirmation" is left out: only an accepted quote leads there.
+    status: z.enum(["under_review", "awaiting_quote"]),
   }),
   z.object({ type: z.literal("confirm_booking"), bookingId: id, slot: slot.nullable() }),
   z.object({ type: z.literal("reschedule_booking"), bookingId: id, slot }),
@@ -157,15 +160,22 @@ export const actionSchema = z.discriminatedUnion("type", [
     bookingId: id,
     lines: z
       .array(
-        z.object({
-          kind: z.enum(["service", "addon", "custom"]),
-          refId: id.nullable(),
-          name: line(80, "Enter a description"),
-          price,
-        }),
+        z
+          .object({
+            kind: z.enum(["service", "addon", "custom"]),
+            refId: id.nullable(),
+            name: line(80, "Enter a description"),
+            price: amount.min(-100_000),
+          })
+          .refine((l) => l.price >= 0 || (l.kind === "custom" && l.name === ADJUSTMENT), {
+            error: "Enter 0 or more",
+          }),
       )
       .min(1, "Add at least one line")
-      .max(20),
+      .max(20)
+      .refine((lines) => lines.reduce((sum, l) => sum + l.price, 0) >= 0, {
+        error: "The discount is larger than the price.",
+      }),
     notes: text(1000),
   }),
   z.object({
@@ -300,13 +310,13 @@ class Change {
 
   requireChannel(channel: "email" | "sms" | "whatsapp") {
     if (!this.ws.settings.channels[channel])
-      throw new DemoError("That channel is switched off in Integrations.");
+      throw new DemoError("That channel is switched off under Settings, Integrations.");
   }
 }
 
 function requireOpen(booking: Booking, what: string) {
   if (!isOpen(booking))
-    throw new DemoError(`${what} This booking is already ${booking.status.replace("_", " ")}.`);
+    throw new DemoError(`${what} This request is already ${booking.status.replace("_", " ")}.`);
 }
 
 /* ------------------------------------------------------------------ */
@@ -319,7 +329,7 @@ function submitBooking(c: Change, input: Of<"submit_booking">): string {
   const { ws } = c;
   const repeat = ws.bookings.find((b) => b.requestKey === input.requestKey);
   if (repeat) return repeat.id;
-  room(ws.bookings, MAX.bookings, "bookings");
+  room(ws.bookings, MAX.bookings, "requests");
 
   const lines = buildLines(ws, input.vehicle.size, input.serviceIds, input.addonIds);
   if (!lines.some((l) => l.kind === "service"))
@@ -395,7 +405,7 @@ function submitBooking(c: Change, input: Of<"submit_booking">): string {
 
 function saveQuote(c: Change, input: Of<"save_quote">): string {
   const { ws } = c;
-  const booking = find(ws.bookings, input.bookingId, "booking");
+  const booking = find(ws.bookings, input.bookingId, "request");
   requireOpen(booking, "The quote can't be changed.");
   let quote = ws.quotes.find((q) => q.bookingId === booking.id);
   const before = [...(quote?.lines ?? []), ...booking.lines];
@@ -493,14 +503,14 @@ function run(c: Change, action: DemoAction): string | null {
       return submitBooking(c, action);
 
     case "set_status": {
-      const booking = find(ws.bookings, action.bookingId, "booking");
+      const booking = find(ws.bookings, action.bookingId, "request");
       if (booking.status === action.status) return booking.id;
       if (booking.status === "cancelled" && action.status === "under_review") {
         // Reopening takes the requested time back, so it has to be free.
         if (ws.settings.holdRequests) booking.requested = c.reserve(booking, booking.requested);
         booking.confirmed = null;
         c.enter(booking, "under_review");
-        c.log(booking, "Booking reopened");
+        c.log(booking, "Request reopened");
         return booking.id;
       }
       requireOpen(booking, "The status can't be changed.");
@@ -508,26 +518,25 @@ function run(c: Change, action: DemoAction): string | null {
       c.log(
         booking,
         {
-          under_review: "Enquiry reviewed",
+          under_review: "Request reviewed",
           awaiting_quote: "Marked as needing a quote",
-          awaiting_confirmation: "Ready to confirm",
         }[action.status],
       );
       return booking.id;
     }
 
     case "confirm_booking": {
-      const booking = find(ws.bookings, action.bookingId, "booking");
+      const booking = find(ws.bookings, action.bookingId, "request");
       requireOpen(booking, "It can't be confirmed again.");
       booking.confirmed = c.reserve(booking, action.slot ?? booking.requested);
       c.enter(booking, "confirmed");
-      c.log(booking, `Booking confirmed for ${formatSlot(booking.confirmed)}`);
+      c.log(booking, `Appointment confirmed for ${formatSlot(booking.confirmed)}`);
       return booking.id;
     }
 
     case "reschedule_booking": {
-      const booking = find(ws.bookings, action.bookingId, "booking");
-      if (isLocked(booking)) throw new DemoError(`A ${booking.status} booking can't be moved.`);
+      const booking = find(ws.bookings, action.bookingId, "request");
+      if (isLocked(booking)) throw new DemoError(`A ${booking.status} request can't be moved.`);
       const moved = c.reserve(booking, action.slot);
       if (booking.status === "confirmed") {
         booking.confirmed = moved;
@@ -541,30 +550,30 @@ function run(c: Change, action: DemoAction): string | null {
     }
 
     case "complete_booking": {
-      const booking = find(ws.bookings, action.bookingId, "booking");
+      const booking = find(ws.bookings, action.bookingId, "request");
       if (booking.status !== "confirmed")
         throw new DemoError("Confirm the appointment before marking it completed.");
       c.enter(booking, "completed");
-      c.log(booking, "Booking completed");
+      c.log(booking, "Job completed");
       return booking.id;
     }
 
     case "cancel_booking": {
-      const booking = find(ws.bookings, action.bookingId, "booking");
-      if (isLocked(booking)) throw new DemoError(`This booking is already ${booking.status}.`);
+      const booking = find(ws.bookings, action.bookingId, "request");
+      if (isLocked(booking)) throw new DemoError(`This request is already ${booking.status}.`);
       c.enter(booking, "cancelled");
       const quote = ws.quotes.find((q) => q.bookingId === booking.id);
       if (quote && quote.status !== "accepted") quote.status = "declined";
-      c.log(booking, `Booking cancelled${action.reason ? `: ${action.reason}` : ""}`);
+      c.log(booking, `Request cancelled${action.reason ? `: ${action.reason}` : ""}`);
       return booking.id;
     }
 
     case "add_note": {
       room(ws.notes, MAX.notes, "notes");
       const customer = find(ws.customers, action.customerId, "customer");
-      const booking = action.bookingId ? find(ws.bookings, action.bookingId, "booking") : null;
+      const booking = action.bookingId ? find(ws.bookings, action.bookingId, "request") : null;
       if (booking && booking.customerId !== customer.id)
-        throw new DemoError("That booking belongs to another customer.");
+        throw new DemoError("That request belongs to another customer.");
       const note = {
         id: newId(),
         at: c.at,
@@ -581,7 +590,7 @@ function run(c: Change, action: DemoAction): string | null {
 
     case "send_quote": {
       const quote = find(ws.quotes, action.quoteId, "quote");
-      const booking = find(ws.bookings, quote.bookingId, "booking");
+      const booking = find(ws.bookings, quote.bookingId, "request");
       requireOpen(booking, "The quote can't be sent.");
       if (quote.status === "accepted") throw new DemoError("This quote is already accepted.");
       record(c, booking, { channel: action.channel, template: "quote", body: action.body });
@@ -596,7 +605,7 @@ function run(c: Change, action: DemoAction): string | null {
 
     case "answer_quote": {
       const quote = find(ws.quotes, action.quoteId, "quote");
-      const booking = find(ws.bookings, quote.bookingId, "booking");
+      const booking = find(ws.bookings, quote.bookingId, "request");
       requireOpen(booking, "The quote can't be answered.");
       if (quote.status !== "sent" && quote.status !== "viewed")
         throw new DemoError("Only a sent quote can be answered.");
@@ -611,11 +620,11 @@ function run(c: Change, action: DemoAction): string | null {
     }
 
     case "complete_follow_up": {
-      const followUp = find(ws.followUps, action.followUpId, "follow-up");
+      const followUp = find(ws.followUps, action.followUpId, "task");
       if (followUp.status !== "pending") return followUp.id;
-      const booking = find(ws.bookings, followUp.bookingId, "booking");
+      const booking = find(ws.bookings, followUp.bookingId, "request");
       c.resolve(followUp, "done");
-      c.log(booking, `Follow-up completed: ${FOLLOW_UP_TEXT[followUp.type].toLowerCase()}`);
+      c.log(booking, `Task completed: ${FOLLOW_UP_TEXT[followUp.type].toLowerCase()}`);
       // Reviewing an enquiry is what its follow-up asks for, so the booking moves on with it.
       if (followUp.type === "new_enquiry" && booking.status === "new")
         c.enter(booking, "under_review");
@@ -623,18 +632,18 @@ function run(c: Change, action: DemoAction): string | null {
     }
 
     case "reschedule_follow_up": {
-      const followUp = find(ws.followUps, action.followUpId, "follow-up");
-      if (followUp.status !== "pending") throw new DemoError("This follow-up is already closed.");
+      const followUp = find(ws.followUps, action.followUpId, "task");
+      if (followUp.status !== "pending") throw new DemoError("This task is already closed.");
       if (Number.isNaN(Date.parse(action.due)) || action.due < c.today)
         throw new DemoError("Choose today or a later date.");
       followUp.due = action.due;
-      const booking = find(ws.bookings, followUp.bookingId, "booking");
-      c.log(booking, `Follow-up moved to ${formatDate(action.due)}`);
+      const booking = find(ws.bookings, followUp.bookingId, "request");
+      c.log(booking, `Task moved to ${formatDate(action.due)}`);
       return followUp.id;
     }
 
     case "record_message": {
-      const booking = find(ws.bookings, action.bookingId, "booking");
+      const booking = find(ws.bookings, action.bookingId, "request");
       record(c, booking, action);
       c.log(
         booking,
@@ -687,17 +696,17 @@ function run(c: Change, action: DemoAction): string | null {
 }
 
 export const FOLLOW_UP_TEXT: Record<FollowUpType, string> = {
-  new_enquiry: "Review new enquiry",
-  quote_response: "Quote awaiting a response",
-  confirmation: "Confirm the booking",
-  reminder: "Appointment reminder",
+  new_enquiry: "Review the new request",
+  quote_response: "Follow up on the quote",
+  confirmation: "Confirm the appointment",
+  reminder: "Remind about the appointment",
   completed_job: "Check in after the job",
-  repeat_service: "Repeat-service reminder",
+  repeat_service: "Suggest the next visit",
 };
 export const TEMPLATE_TEXT: Record<(typeof MESSAGE_TEMPLATES)[number], string> = {
   received: "Request received",
   quote: "Quote",
-  confirmation: "Booking confirmation",
+  confirmation: "Appointment confirmation",
   reminder: "Appointment reminder",
   deposit: "Deposit request",
   after_service: "After-service check-in",

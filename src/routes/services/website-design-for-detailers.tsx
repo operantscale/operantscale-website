@@ -6,7 +6,7 @@ import { pageHead } from "@/lib/seo";
 
 /*
  * Service page: website. No promise of visual editing for every site, no rankings, timelines or
- * results. The example is the reference build, not a client's website.
+ * results. The example is illustrative, not a client's website.
  */
 
 const PATH = "/services/website-design-for-detailers";
@@ -79,7 +79,7 @@ function WebsitePage() {
       ]}
       example={{
         title: "See how the pages work together.",
-        body: "An example detailing website we built. Yours is designed around your own brand, services and photos.",
+        body: "An example of how your detailing website could look and work. Yours is designed around your own brand, services and photos.",
         visual: <WebsiteExample />,
       }}
       faqTitle="Questions about your website"
