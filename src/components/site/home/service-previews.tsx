@@ -302,7 +302,7 @@ const CUSTOMERS = [
       ["Vehicle", "2022 Tesla Model Y"],
       ["Service", "Ceramic coating"],
       ["Quote", "Not sent yet"],
-      ["Appointment", "Requested Sat, 10 AM"],
+      ["Requested", "Sat, 10 AM"],
     ],
   },
   {
@@ -452,21 +452,21 @@ export function FollowUpPreview() {
 const LISTINGS = [
   {
     place: "Profile",
-    status: "Hours up to date",
-    service: "Listed as a service",
-    contact: "Quote link added",
+    status: "Accurate",
+    service: "Listed",
+    contact: "Quote link",
   },
   {
     place: "Website",
-    status: "Page complete",
-    service: "Has its own page",
+    status: "Complete",
+    service: "Own page",
     contact: "Quote form",
   },
   {
     place: "Directory",
-    status: "Details match",
-    service: "In the description",
-    contact: "Website link added",
+    status: "Matching",
+    service: "Described",
+    contact: "Website link",
   },
 ] as const;
 

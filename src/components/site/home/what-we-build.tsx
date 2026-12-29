@@ -76,7 +76,7 @@ const CARDS: readonly {
     label: "Google Business Profile & Local SEO",
     title: "Help nearby customers find and understand your business.",
     body: "Keep your Google Business Profile, service pages and directory listings accurate, so people searching in your area can see what you do, where you work and how to ask for a quote.",
-    feature: "The right details, wherever customers look.",
+    feature: "Clear, matching details.",
     Icon: MapPin,
     Preview: LocalSeoPreview,
     to: "/services/google-visibility-for-detailers",
@@ -87,9 +87,9 @@ const CARDS: readonly {
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /**
- * Homepage services: five cards, each with a small working screen of what we build. On wide
- * screens four stand in a row and the last lies under them, with its screen beside the text. Below
- * that they are a native scroll-snap carousel, so swiping needs no script.
+ * Homepage services: five equal cards, each with a small working screen of what we build. From
+ * 84rem all five stand in one row, a little wider than the page column (heading included) so the
+ * screens stay readable. Below that they are a native scroll-snap carousel, so swiping needs no script.
  */
 export function WhatWeBuild() {
   const header = useRevealState<HTMLDivElement>();
@@ -120,7 +120,7 @@ export function WhatWeBuild() {
         <div
           ref={header.ref}
           data-reveal={header.state}
-          className="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end"
+          className="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end min-[84rem]:mx-[calc((100%-min(100vw-4rem,90rem))/2)]"
         >
           <div className="lg:col-span-7">
             <p
@@ -146,15 +146,15 @@ export function WhatWeBuild() {
           ref={list.ref}
           data-reveal={list.state}
           onScroll={onScroll}
-          className="-mx-[var(--page-gutter)] mt-5 flex snap-x snap-mandatory scroll-px-[var(--page-gutter)] gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-[var(--page-gutter)] py-2 text-foreground [scrollbar-width:none] motion-reduce:scroll-auto lg:mt-12 xl:mx-0 xl:grid xl:grid-cols-4 xl:overflow-visible xl:px-0"
+          className="-mx-[var(--page-gutter)] mt-5 flex snap-x snap-mandatory scroll-px-[var(--page-gutter)] gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-[var(--page-gutter)] py-2 text-foreground [scrollbar-width:none] motion-reduce:scroll-auto lg:mt-12 min-[84rem]:mx-[calc((100%-min(100vw-4rem,90rem))/2)] min-[84rem]:grid min-[84rem]:grid-cols-5 min-[84rem]:gap-3 min-[84rem]:overflow-visible min-[84rem]:px-0"
         >
           {CARDS.map(({ label, title, body, feature, Icon, Preview, to, hash }, index) => (
             <li
               key={label}
-              className="group/item fade-item w-[min(86vw,20.5rem)] min-w-0 shrink-0 snap-start xl:w-auto xl:last:col-span-4"
+              className="fade-item w-[min(86vw,20.5rem)] min-w-0 shrink-0 snap-start min-[84rem]:w-auto"
               style={d(index * 110)}
             >
-              <article className="service-card group/card relative flex h-full flex-col overflow-clip xl:group-last/item:grid xl:group-last/item:grid-cols-2 xl:group-last/item:grid-rows-[auto_auto_auto_1fr] xl:group-last/item:gap-x-10 rounded-[1.5rem] bg-linear-to-br from-card via-background to-surface px-4 pt-3.5 transition-[translate,box-shadow] duration-500 ease-[var(--ease-out)] xl:hover:-translate-y-1.5 xl:hover:shadow-[0_28px_56px_-24px_rgb(0_102_255/0.5)]">
+              <article className="service-card group/card relative flex h-full flex-col overflow-clip rounded-[1.5rem] bg-linear-to-br from-card via-background to-surface px-4 pt-3.5 min-[84rem]:px-3 transition-[translate,box-shadow] duration-500 ease-[var(--ease-out)] xl:hover:-translate-y-1.5 xl:hover:shadow-[0_28px_56px_-24px_rgb(0_102_255/0.5)]">
                 <p className="flex min-h-9 items-center pr-12 text-[0.8125rem] leading-[1.35] font-medium text-accent">
                   {`0${index + 1}`}&ensp;{label}
                 </p>
@@ -165,7 +165,7 @@ export function WhatWeBuild() {
                   {body}
                 </p>
                 {/* Pinned above the screen, so labels and screens line up across the row. */}
-                <p className="mt-auto flex items-center gap-2 pt-4 xl:group-last/item:pb-5 text-[0.8125rem] font-medium">
+                <p className="mt-auto flex items-center gap-2 pt-4 text-[0.8125rem] font-medium">
                   <span
                     aria-hidden="true"
                     className="grid size-7 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground"
@@ -183,7 +183,7 @@ export function WhatWeBuild() {
                   <ArrowUpRight aria-hidden="true" className="size-4" />
                 </Link>
                 {/* The hidden strip below keeps the screen's edge out of sight while it lifts. */}
-                <div className="mt-4 -mb-2 xl:group-last/item:col-start-2 xl:group-last/item:row-span-4 xl:group-last/item:row-start-1 xl:group-last/item:mr-14 transition-[translate] duration-500 ease-[var(--ease-out)] xl:group-hover/card:-translate-y-2">
+                <div className="mt-4 -mb-2 transition-[translate] duration-500 ease-[var(--ease-out)] xl:group-hover/card:-translate-y-2">
                   <Preview />
                 </div>
               </article>
@@ -191,7 +191,7 @@ export function WhatWeBuild() {
           ))}
         </ol>
 
-        <div className="mt-5 flex items-center gap-3 xl:hidden">
+        <div className="mt-5 flex items-center gap-3 min-[84rem]:hidden">
           <span
             aria-hidden="true"
             className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/20"
