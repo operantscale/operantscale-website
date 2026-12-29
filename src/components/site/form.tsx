@@ -45,6 +45,7 @@ export function Field<Name extends string>({
   name,
   required = false,
   max,
+  hint,
   className,
   children,
 }: {
@@ -53,12 +54,15 @@ export function Field<Name extends string>({
   required?: boolean;
   /** Shows a character count against this limit once something is typed. */
   max?: number;
+  /** One short line of help between the label and the control. */
+  hint?: string;
   className?: string;
   children: (props: ControlProps) => ReactNode;
 }) {
   const error = form.errors[name];
   const { length } = form.values[name];
   const counted = max !== undefined && length > 0;
+  const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(" ");
   return (
     <div className={cn("min-w-0", className)}>
       <label htmlFor={name} className="mb-2 block text-[0.9375rem] font-medium text-foreground">
@@ -69,6 +73,11 @@ export function Field<Name extends string>({
           </span>
         )}
       </label>
+      {hint && (
+        <p id={`${name}-hint`} className="-mt-1 mb-2 text-[0.875rem] text-muted-foreground">
+          {hint}
+        </p>
+      )}
       {children({
         id: name,
         name,
@@ -77,7 +86,7 @@ export function Field<Name extends string>({
         onBlur: () => form.onBlur(name),
         ...(required ? { "aria-required": true } : {}),
         "aria-invalid": Boolean(error),
-        ...(error ? { "aria-describedby": `${name}-error` } : {}),
+        ...(describedBy ? { "aria-describedby": describedBy } : {}),
       })}
       {(error || counted) && (
         <div className="mt-2 flex items-start justify-between gap-3">
@@ -103,9 +112,82 @@ export function Field<Name extends string>({
   );
 }
 
-export function RequiredNote() {
+/**
+ * Native checkboxes styled as chips, for a question with several answers. The group has a real
+ * legend, and the first chip carries the id the error summary links to.
+ */
+export function ChipGroup<Option extends string>({
+  name,
+  label,
+  options,
+  value,
+  error,
+  required = false,
+  onChange,
+}: {
+  name: string;
+  label: string;
+  options: readonly Option[];
+  value: readonly Option[];
+  error?: string | undefined;
+  required?: boolean;
+  onChange: (value: Option[]) => void;
+}) {
   return (
-    <p className="mt-2 text-[0.875rem] text-muted-foreground">
+    <fieldset className="min-w-0" {...(error ? { "aria-describedby": `${name}-error` } : {})}>
+      <legend className="mb-3 text-[0.9375rem] font-medium text-foreground">
+        {label}
+        {required && (
+          <>
+            <span aria-hidden="true" className="ml-0.5 text-accent">
+              *
+            </span>
+            <span className="sr-only"> (required)</span>
+          </>
+        )}{" "}
+        <span className="font-normal text-muted-foreground">Choose all that apply.</span>
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option, index) => (
+          <label key={option} className="relative">
+            <input
+              type="checkbox"
+              name={name}
+              value={option}
+              checked={value.includes(option)}
+              onChange={() =>
+                onChange(
+                  value.includes(option)
+                    ? value.filter((chosen) => chosen !== option)
+                    : [...value, option],
+                )
+              }
+              {...(index === 0 ? { id: name } : {})}
+              className="peer sr-only scroll-mt-32"
+            />
+            <span className="press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f5f7fa] px-4 text-[0.9375rem] text-foreground transition-colors duration-[var(--dur-micro)] select-none hover:border-[#cfd7e1] peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-checked:[&>svg]:block">
+              <Check
+                aria-hidden="true"
+                className="-ml-1 hidden size-3.5 text-[var(--brand-blue-soft)]"
+                strokeWidth={3}
+              />
+              {option}
+            </span>
+          </label>
+        ))}
+      </div>
+      {error && (
+        <p id={`${name}-error`} className="mt-2 text-sm font-medium text-destructive">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+export function RequiredNote({ className }: { className?: string }) {
+  return (
+    <p className={cn("mt-2 text-[0.875rem] text-muted-foreground", className)}>
       Fields marked <span className="text-accent">*</span> are required.
     </p>
   );
@@ -266,9 +348,9 @@ export function SentCard({ title, children }: { title: string; children: ReactNo
       >
         {title}
       </h2>
-      <p className="hero-rise lede mt-4 max-w-[34rem]" style={rise(200)}>
+      <div className="hero-rise lede mt-4 max-w-[34rem] space-y-3" style={rise(200)}>
         {children}
-      </p>
+      </div>
       <div className="hero-rise mt-8 border-t border-border pt-6" style={rise(280)}>
         <TextLink to="/">Back to the homepage</TextLink>
       </div>

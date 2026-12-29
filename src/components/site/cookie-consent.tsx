@@ -168,7 +168,7 @@ export function CookieConsent() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 md:shrink-0 md:flex-nowrap">
           <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
             <button
               type="button"

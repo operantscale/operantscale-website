@@ -8,12 +8,12 @@ import {
   emailField,
   fullNameField,
   line,
-  normaliseProfile,
   paragraph,
   PHONE_PATTERN,
   spamFields,
   type SubmissionResult,
 } from "./form-fields";
+import { TRIAL_SERVICES } from "./free-trial";
 import { TRIAL_TOPIC } from "./site";
 import { receiveSubmission } from "./submissions.server";
 import { trialRecordId } from "./trial.server";
@@ -23,26 +23,29 @@ import { trialRecordId } from "./trial.server";
  * `type: "free_trial"`, and follows the same spam checks and order: save first, then email.
  */
 
-const PHONE_ERROR = "Enter a phone number like +1 555 000 0000";
+const PHONE_ERROR = "Enter a phone number like +1 555 000 0000, or leave this empty";
+const SERVICES_ERROR = "Please choose from the options shown";
 
-export const TRIAL_LIMITS = { services: 500, about: 1000, requirements: 2000 } as const;
+export const TRIAL_LIMITS = { message: 1000 } as const;
 
 export const trialSchema = z.object({
   fullName: fullNameField,
   businessName: businessNameField,
   workEmail: emailField,
+  // A website or a social profile: many detailers only have the latter.
+  website: addressField(
+    "Enter a link like mydetailing.com or a handle like @mydetailing, or leave this empty",
+  ),
   phone: line(30, PHONE_ERROR).pipe(
-    z.string().min(1, "Please enter a phone or WhatsApp number").regex(PHONE_PATTERN, PHONE_ERROR),
+    z.string().refine((value) => !value || PHONE_PATTERN.test(value), PHONE_ERROR),
   ),
-  website: addressField("Enter a website like mydetailing.com, or leave this empty", (value) =>
-    value.startsWith("@") ? null : normaliseProfile(value),
-  ),
-  social: addressField(
-    "Enter a handle like @mydetailing or a link like facebook.com/mydetailing, or leave this empty",
-  ),
-  services: paragraph(TRIAL_LIMITS.services, "Please list the services you offer"),
-  about: paragraph(TRIAL_LIMITS.about, "Please tell us a little about your business"),
-  requirements: paragraph(TRIAL_LIMITS.requirements),
+  // Stored and emailed as one line, always in the same order.
+  services: z
+    .array(z.enum(TRIAL_SERVICES), { error: SERVICES_ERROR })
+    .max(TRIAL_SERVICES.length, SERVICES_ERROR)
+    .default([])
+    .transform((chosen) => TRIAL_SERVICES.filter((service) => chosen.includes(service)).join(", ")),
+  message: paragraph(TRIAL_LIMITS.message),
   ...spamFields,
 });
 
@@ -61,13 +64,11 @@ export const submitTrialApplication = createServerFn({ method: "POST" })
         fullName: application.fullName,
         workEmail: application.workEmail,
         businessName: application.businessName,
-        phone: application.phone,
+        phone: application.phone || null,
         website: application.website || null,
-        social: application.social || null,
         topics: TRIAL_TOPIC,
-        services: application.services,
-        message: application.about,
-        requirements: application.requirements || null,
+        services: application.services || null,
+        message: application.message || null,
       },
       notifyOwner: () => sendTrialNotification(application),
       confirmToVisitor: () => sendTrialConfirmation(application),

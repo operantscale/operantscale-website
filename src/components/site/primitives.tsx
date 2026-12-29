@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { BlurWords } from "@/components/site/reveal";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { trackEvent } from "@/lib/analytics";
@@ -72,6 +72,18 @@ export function ArrowDot({
   );
 }
 
+/**
+ * For a link to a section of the current page. The router keeps the scroll position when the
+ * address doesn't change, so a second click on the same link has to scroll by itself.
+ */
+export function jumpAgain(event: MouseEvent, hash: string | undefined) {
+  if (!hash || window.location.hash !== `#${hash}`) return;
+  const target = document.getElementById(hash);
+  if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  target.scrollIntoView();
+}
+
 type ButtonLinkProps = {
   to: SitePath;
   hash?: string;
@@ -100,7 +112,8 @@ export function ButtonLink({
       to={to}
       {...(hash ? { hash } : {})}
       {...(topic && to === "/contact" ? { search: { topic } } : {})}
-      onClick={() => {
+      onClick={(event) => {
+        jumpAgain(event, hash);
         if (track) trackEvent("cta_click", { cta_name: track.name, location: track.location });
       }}
       className={buttonClass(variant, arrow, className)}
@@ -118,17 +131,23 @@ export function TextLink({
   children,
   className,
   inverse = false,
+  track,
 }: {
   to: SitePath;
   hash?: string;
   children: ReactNode;
   className?: string;
   inverse?: boolean;
+  /** Analytics: name and location, for a link that is a call to action. */
+  track?: { name: string; location: string };
 }) {
   return (
     <Link
       to={to}
       {...(hash ? { hash } : {})}
+      onClick={() => {
+        if (track) trackEvent("cta_click", { cta_name: track.name, location: track.location });
+      }}
       className={cn(
         "arrow-link inline-flex items-center gap-2 text-[0.9375rem] font-medium underline decoration-1 underline-offset-[0.3em] transition-colors",
         inverse
@@ -286,7 +305,12 @@ export function ClosingCta({
                 {cta}
               </ButtonLink>
               {showDemo && (
-                <TextLink to="/demo" inverse className="min-h-11 self-start sm:self-auto">
+                <TextLink
+                  to="/demo"
+                  inverse
+                  className="min-h-11 self-start sm:self-auto"
+                  track={{ name: "start_demo", location }}
+                >
                   Explore the Demo
                 </TextLink>
               )}
