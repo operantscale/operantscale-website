@@ -92,7 +92,12 @@ function FollowUpPage() {
           <>
             Choose a step to see what the customer's record shows and what needs doing next. To
             follow a job from the first request,{" "}
-            <InlineLink to="/demo">try the full demo</InlineLink>.
+            <InlineLink to="/demo">try the full demo</InlineLink>. For timing and example messages,
+            read{" "}
+            <InlineLink to="/guides/follow-up-on-detailing-quotes">
+              how to follow up on detailing quotes
+            </InlineLink>
+            .
           </>
         ),
         visual: <FollowUpExample />,

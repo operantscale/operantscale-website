@@ -21,6 +21,10 @@ Pricing depends on scope and is discussed directly. OperantScale does not publis
 - [Booking and CRM setup for auto detailing businesses](https://operantscale.com/services/booking-and-follow-up-for-detailers): online booking, quote requests, and customer and vehicle records. OperantScale does not sell its own booking or CRM software.
 - [Customer follow-up systems for auto detailing businesses](https://operantscale.com/services/customer-follow-up-for-detailers): quote follow-ups, after-service communication and rebooking reminders.
 - [Local SEO and Google Business Profile for auto detailers](https://operantscale.com/services/google-visibility-for-detailers): how local results work, profiles for mobile detailers and studios, what the service covers and what it does not promise.
+- [Guides](https://operantscale.com/guides): practical guides for detailing business owners.
+- [What an auto detailing website should include](https://operantscale.com/guides/what-an-auto-detailing-website-should-include): pages, package wording, photos, request forms and a ten-point checklist.
+- [How to follow up on detailing quotes](https://operantscale.com/guides/follow-up-on-detailing-quotes): suggested timing, example messages, ceramic coating quotes and what to track.
+- [Google Business Profile for auto detailers](https://operantscale.com/guides/google-business-profile-for-detailers): address or service area, categories, services, photos and reviews, with links to Google's rules.
 - [Demo](https://operantscale.com/demo): a working booking form and the CRM behind it, sharing one set of records, with sample data. No account needed. It shows what such a system can do; it is not a client project or a product for sale.
 - [Booking demo](https://operantscale.com/demo/booking): the customer's side: vehicle, services, add-ons, photos, appointment time and confirmation.
 - [Contact](https://operantscale.com/contact): tell OperantScale about your detailing business and what you want to fix or build.

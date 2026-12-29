@@ -25,6 +25,7 @@ const EXPLORE: readonly FooterLink[] = [
   { label: "Interactive Demo", to: "/demo", hash: "" },
   { label: "Booking Demo", to: "/demo/booking", hash: "" },
   { label: "CRM Demo", to: "/demo/crm", hash: "" },
+  { label: "Guides", to: "/guides", hash: "" },
 ];
 
 function Column({ title, children }: { title: string; children: ReactNode }) {

@@ -16,6 +16,10 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as DemoIndexRouteImport } from './routes/demo/index'
 import { Route as DemoBookingRouteImport } from './routes/demo/booking'
 import { Route as DemoCrmRouteImport } from './routes/demo/crm'
+import { Route as GuidesIndexRouteImport } from './routes/guides/index'
+import { Route as GuidesFollowUpOnDetailingQuotesRouteImport } from './routes/guides/follow-up-on-detailing-quotes'
+import { Route as GuidesGoogleBusinessProfileForDetailersRouteImport } from './routes/guides/google-business-profile-for-detailers'
+import { Route as GuidesWhatAnAutoDetailingWebsiteShouldIncludeRouteImport } from './routes/guides/what-an-auto-detailing-website-should-include'
 import { Route as ServicesBookingAndFollowUpForDetailersRouteImport } from './routes/services/booking-and-follow-up-for-detailers'
 import { Route as ServicesCustomerFollowUpForDetailersRouteImport } from './routes/services/customer-follow-up-for-detailers'
 import { Route as ServicesGoogleVisibilityForDetailersRouteImport } from './routes/services/google-visibility-for-detailers'
@@ -72,6 +76,29 @@ const DemoCrmRoute = DemoCrmRouteImport.update({
   path: '/demo/crm',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesFollowUpOnDetailingQuotesRoute =
+  GuidesFollowUpOnDetailingQuotesRouteImport.update({
+    id: '/guides/follow-up-on-detailing-quotes',
+    path: '/guides/follow-up-on-detailing-quotes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesGoogleBusinessProfileForDetailersRoute =
+  GuidesGoogleBusinessProfileForDetailersRouteImport.update({
+    id: '/guides/google-business-profile-for-detailers',
+    path: '/guides/google-business-profile-for-detailers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesWhatAnAutoDetailingWebsiteShouldIncludeRoute =
+  GuidesWhatAnAutoDetailingWebsiteShouldIncludeRouteImport.update({
+    id: '/guides/what-an-auto-detailing-website-should-include',
+    path: '/guides/what-an-auto-detailing-website-should-include',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ServicesBookingAndFollowUpForDetailersRoute =
   ServicesBookingAndFollowUpForDetailersRouteImport.update({
     id: '/services/booking-and-follow-up-for-detailers',
@@ -186,11 +213,15 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/demo/booking': typeof DemoBookingRoute
   '/demo/crm': typeof DemoCrmRouteWithChildren
+  '/guides/follow-up-on-detailing-quotes': typeof GuidesFollowUpOnDetailingQuotesRoute
+  '/guides/google-business-profile-for-detailers': typeof GuidesGoogleBusinessProfileForDetailersRoute
+  '/guides/what-an-auto-detailing-website-should-include': typeof GuidesWhatAnAutoDetailingWebsiteShouldIncludeRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
   '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
   '/services/google-visibility-for-detailers': typeof ServicesGoogleVisibilityForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
   '/demo/': typeof DemoIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/demo/crm/calendar': typeof DemoCrmCalendarRoute
   '/demo/crm/follow-ups': typeof DemoCrmFollowUpsRoute
   '/demo/crm/general': typeof DemoCrmGeneralRoute
@@ -214,11 +245,15 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/demo/booking': typeof DemoBookingRoute
+  '/guides/follow-up-on-detailing-quotes': typeof GuidesFollowUpOnDetailingQuotesRoute
+  '/guides/google-business-profile-for-detailers': typeof GuidesGoogleBusinessProfileForDetailersRoute
+  '/guides/what-an-auto-detailing-website-should-include': typeof GuidesWhatAnAutoDetailingWebsiteShouldIncludeRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
   '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
   '/services/google-visibility-for-detailers': typeof ServicesGoogleVisibilityForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
   '/demo': typeof DemoIndexRoute
+  '/guides': typeof GuidesIndexRoute
   '/demo/crm/calendar': typeof DemoCrmCalendarRoute
   '/demo/crm/follow-ups': typeof DemoCrmFollowUpsRoute
   '/demo/crm/general': typeof DemoCrmGeneralRoute
@@ -244,11 +279,15 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/demo/booking': typeof DemoBookingRoute
   '/demo/crm': typeof DemoCrmRouteWithChildren
+  '/guides/follow-up-on-detailing-quotes': typeof GuidesFollowUpOnDetailingQuotesRoute
+  '/guides/google-business-profile-for-detailers': typeof GuidesGoogleBusinessProfileForDetailersRoute
+  '/guides/what-an-auto-detailing-website-should-include': typeof GuidesWhatAnAutoDetailingWebsiteShouldIncludeRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
   '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
   '/services/google-visibility-for-detailers': typeof ServicesGoogleVisibilityForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
   '/demo/': typeof DemoIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/demo/crm/calendar': typeof DemoCrmCalendarRoute
   '/demo/crm/follow-ups': typeof DemoCrmFollowUpsRoute
   '/demo/crm/general': typeof DemoCrmGeneralRoute
@@ -275,11 +314,15 @@ export interface FileRouteTypes {
     | '/terms'
     | '/demo/booking'
     | '/demo/crm'
+    | '/guides/follow-up-on-detailing-quotes'
+    | '/guides/google-business-profile-for-detailers'
+    | '/guides/what-an-auto-detailing-website-should-include'
     | '/services/booking-and-follow-up-for-detailers'
     | '/services/customer-follow-up-for-detailers'
     | '/services/google-visibility-for-detailers'
     | '/services/website-design-for-detailers'
     | '/demo/'
+    | '/guides/'
     | '/demo/crm/calendar'
     | '/demo/crm/follow-ups'
     | '/demo/crm/general'
@@ -303,11 +346,15 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms'
     | '/demo/booking'
+    | '/guides/follow-up-on-detailing-quotes'
+    | '/guides/google-business-profile-for-detailers'
+    | '/guides/what-an-auto-detailing-website-should-include'
     | '/services/booking-and-follow-up-for-detailers'
     | '/services/customer-follow-up-for-detailers'
     | '/services/google-visibility-for-detailers'
     | '/services/website-design-for-detailers'
     | '/demo'
+    | '/guides'
     | '/demo/crm/calendar'
     | '/demo/crm/follow-ups'
     | '/demo/crm/general'
@@ -332,11 +379,15 @@ export interface FileRouteTypes {
     | '/terms'
     | '/demo/booking'
     | '/demo/crm'
+    | '/guides/follow-up-on-detailing-quotes'
+    | '/guides/google-business-profile-for-detailers'
+    | '/guides/what-an-auto-detailing-website-should-include'
     | '/services/booking-and-follow-up-for-detailers'
     | '/services/customer-follow-up-for-detailers'
     | '/services/google-visibility-for-detailers'
     | '/services/website-design-for-detailers'
     | '/demo/'
+    | '/guides/'
     | '/demo/crm/calendar'
     | '/demo/crm/follow-ups'
     | '/demo/crm/general'
@@ -362,11 +413,15 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   DemoBookingRoute: typeof DemoBookingRoute
   DemoCrmRoute: typeof DemoCrmRouteWithChildren
+  GuidesFollowUpOnDetailingQuotesRoute: typeof GuidesFollowUpOnDetailingQuotesRoute
+  GuidesGoogleBusinessProfileForDetailersRoute: typeof GuidesGoogleBusinessProfileForDetailersRoute
+  GuidesWhatAnAutoDetailingWebsiteShouldIncludeRoute: typeof GuidesWhatAnAutoDetailingWebsiteShouldIncludeRoute
   ServicesBookingAndFollowUpForDetailersRoute: typeof ServicesBookingAndFollowUpForDetailersRoute
   ServicesCustomerFollowUpForDetailersRoute: typeof ServicesCustomerFollowUpForDetailersRoute
   ServicesGoogleVisibilityForDetailersRoute: typeof ServicesGoogleVisibilityForDetailersRoute
   ServicesWebsiteDesignForDetailersRoute: typeof ServicesWebsiteDesignForDetailersRoute
   DemoIndexRoute: typeof DemoIndexRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
   DemoPhotoIdRoute: typeof DemoPhotoIdRoute
 }
 
@@ -419,6 +474,34 @@ declare module '@tanstack/react-router' {
       path: '/demo/crm'
       fullPath: '/demo/crm'
       preLoaderRoute: typeof DemoCrmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/follow-up-on-detailing-quotes': {
+      id: '/guides/follow-up-on-detailing-quotes'
+      path: '/guides/follow-up-on-detailing-quotes'
+      fullPath: '/guides/follow-up-on-detailing-quotes'
+      preLoaderRoute: typeof GuidesFollowUpOnDetailingQuotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/google-business-profile-for-detailers': {
+      id: '/guides/google-business-profile-for-detailers'
+      path: '/guides/google-business-profile-for-detailers'
+      fullPath: '/guides/google-business-profile-for-detailers'
+      preLoaderRoute: typeof GuidesGoogleBusinessProfileForDetailersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/what-an-auto-detailing-website-should-include': {
+      id: '/guides/what-an-auto-detailing-website-should-include'
+      path: '/guides/what-an-auto-detailing-website-should-include'
+      fullPath: '/guides/what-an-auto-detailing-website-should-include'
+      preLoaderRoute: typeof GuidesWhatAnAutoDetailingWebsiteShouldIncludeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/booking-and-follow-up-for-detailers': {
@@ -610,6 +693,11 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   DemoBookingRoute: DemoBookingRoute,
   DemoCrmRoute: DemoCrmRouteWithChildren,
+  GuidesFollowUpOnDetailingQuotesRoute: GuidesFollowUpOnDetailingQuotesRoute,
+  GuidesGoogleBusinessProfileForDetailersRoute:
+    GuidesGoogleBusinessProfileForDetailersRoute,
+  GuidesWhatAnAutoDetailingWebsiteShouldIncludeRoute:
+    GuidesWhatAnAutoDetailingWebsiteShouldIncludeRoute,
   ServicesBookingAndFollowUpForDetailersRoute:
     ServicesBookingAndFollowUpForDetailersRoute,
   ServicesCustomerFollowUpForDetailersRoute:
@@ -619,6 +707,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesWebsiteDesignForDetailersRoute:
     ServicesWebsiteDesignForDetailersRoute,
   DemoIndexRoute: DemoIndexRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
   DemoPhotoIdRoute: DemoPhotoIdRoute,
 }
 export const routeTree = rootRouteImport
