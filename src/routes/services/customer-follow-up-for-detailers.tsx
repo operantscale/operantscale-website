@@ -55,7 +55,7 @@ function FollowUpPage() {
       crumb={CRUMB}
       eyebrow="Quote Follow-ups & Customer Retention"
       title="Keep quotes and customer follow-ups from slipping through."
-      intro="Keep track of quotes awaiting a response, schedule follow-up reminders and organise post-service check-ins, so you know which customers need your attention next."
+      intro="Once a quote is sent or a job is finished, the next step is easy to miss. Keep track of quotes awaiting a response, schedule follow-up reminders and organise post-service check-ins, so you know which customers need your attention next."
       cta="Discuss Your Follow-Up Setup"
       secondary={{ label: "See How It Works", to: PATH, hash: "example" }}
       topic="Quote Follow-ups"

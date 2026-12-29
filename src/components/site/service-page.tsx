@@ -124,6 +124,61 @@ export function ServiceSection({
   );
 }
 
+/**
+ * Three columns from 640px. On phones each row stacks: its label, then the two answers side by
+ * side. The roles keep it a table for screen readers when CSS changes the display type.
+ */
+export function ComparisonTable({
+  caption,
+  columns,
+  rows,
+}: {
+  /** Read by screen readers only. */
+  caption: string;
+  columns: readonly [string, string];
+  rows: readonly { aspect: string; first: string; second: string }[];
+}) {
+  const row = "border-b border-border max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:py-3";
+  const cell = "align-top sm:py-3.5 sm:pr-5";
+  return (
+    <table role="table" className="w-full border-t border-border text-left text-[0.9375rem]">
+      <caption className="sr-only">{caption}</caption>
+      <thead role="rowgroup" className="max-sm:block">
+        <tr role="row" className={row}>
+          <th role="columnheader" scope="col" className="sm:w-1/5 max-sm:sr-only">
+            <span className="sr-only">What to compare</span>
+          </th>
+          <th role="columnheader" scope="col" className={`${cell} font-medium text-foreground`}>
+            {columns[0]}
+          </th>
+          <th role="columnheader" scope="col" className={`${cell} font-medium text-foreground`}>
+            {columns[1]}
+          </th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup" className="max-sm:block">
+        {rows.map(({ aspect, first, second }) => (
+          <tr key={aspect} role="row" className={row}>
+            <th
+              role="rowheader"
+              scope="row"
+              className={`${cell} font-medium text-foreground max-sm:col-span-2 max-sm:pb-1`}
+            >
+              {aspect}
+            </th>
+            <td role="cell" className={cell}>
+              {first}
+            </td>
+            <td role="cell" className={cell}>
+              {second}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function ServicePage({
   crumb,
   eyebrow,
