@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { ORGANIZATION_ID, getBreadcrumbSchema, getCanonicalUrl, jsonLd } from "@/lib/seo";
 import type { ContactTopic, ServicePath } from "@/lib/site";
 import { useRevealState } from "@/lib/use-reveal-state";
+import { cn } from "@/lib/utils";
 
 /*
  * The one layout behind every /services/* page: hero, what's included, a visual example, a short
@@ -80,6 +81,49 @@ type Included = {
 
 const band = "page-container py-[calc(var(--section-space)*0.8)]";
 
+/** A text section between the fixed bands: heading on the left, content on the right on desktop. */
+export function ServiceSection({
+  id,
+  title,
+  tinted = false,
+  children,
+}: {
+  id: string;
+  title: string;
+  /** White band, to set it apart from plain neighbours. */
+  tinted?: boolean;
+  children: ReactNode;
+}) {
+  const reveal = useRevealState<HTMLDivElement>(0.1);
+  return (
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={cn("scroll-mt-20 border-t border-border", tinted && "bg-card")}
+    >
+      <div
+        ref={reveal.ref}
+        data-reveal={reveal.state}
+        className={cn(band, "grid gap-6 lg:grid-cols-12 lg:gap-12")}
+      >
+        <h2
+          id={`${id}-title`}
+          className="fade-item max-w-[18ch] type-section lg:col-span-5"
+          style={d(0)}
+        >
+          {title}
+        </h2>
+        <div
+          className="fade-item space-y-5 leading-relaxed text-pretty text-muted-foreground lg:col-span-7"
+          style={d(80)}
+        >
+          {children}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function ServicePage({
   crumb,
   eyebrow,
@@ -90,8 +134,12 @@ export function ServicePage({
   topic,
   location,
   visual,
+  includedTitle = "What's included",
+  includedIntro = "The exact scope is agreed in writing before paid work begins.",
   included,
+  beforeExample,
   example,
+  afterExample,
   faqTitle,
   faqs,
   closing,
@@ -107,7 +155,12 @@ export function ServicePage({
   topic: ContactTopic;
   location: string;
   visual: ReactNode;
+  includedTitle?: string;
+  includedIntro?: string;
   included: readonly Included[];
+  /** Extra ServiceSection bands around the example, for pages with more to explain. */
+  beforeExample?: ReactNode;
+  afterExample?: ReactNode;
   example: { title: string; body: ReactNode; visual: ReactNode };
   faqTitle: string;
   faqs: readonly Faq[];
@@ -175,10 +228,10 @@ export function ServicePage({
         >
           <div ref={items.ref} data-reveal={items.state} className={band}>
             <h2 id="included-title" className="fade-item type-section" style={d(0)}>
-              What's included
+              {includedTitle}
             </h2>
             <p className="fade-item mt-3 max-w-[36rem] text-muted-foreground" style={d(60)}>
-              The exact scope is agreed in writing before paid work begins.
+              {includedIntro}
             </p>
             <ul className="mt-8 grid lg:mt-12 lg:grid-cols-3 lg:gap-10">
               {included.map(({ id, Icon, title: name, body }, index) => (
@@ -208,6 +261,8 @@ export function ServicePage({
           </div>
         </section>
 
+        {beforeExample}
+
         <section
           id="example"
           aria-labelledby="example-title"
@@ -226,6 +281,8 @@ export function ServicePage({
             </div>
           </div>
         </section>
+
+        {afterExample}
 
         <section
           id="faq"
