@@ -28,10 +28,10 @@ function closeBar() {
   document.querySelector<HTMLElement>(".site-header a")?.focus({ preventScroll: true });
 }
 
-/** Slim bar above the header. It scrolls away with the page and stays closed once dismissed. */
+/** Slim bar above the header, from tablets up: phones have the button below the header. It scrolls away with the page and stays closed once dismissed. */
 export function TrialBar() {
   return (
-    <div className="trial-bar relative bg-frame text-ink-foreground">
+    <div className="trial-bar relative bg-frame max-md:hidden text-ink-foreground">
       <Link
         to="/free-trial"
         onClick={() =>

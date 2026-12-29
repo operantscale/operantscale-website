@@ -38,7 +38,7 @@ src/
     free-trial.tsx           7-day free trial: hero with the product preview, what's included, steps, application form (#apply), FAQ
     privacy-policy.tsx, terms.tsx
   components/site/
-    site-header.tsx          free trial bar, sticky header, active-section dot, mobile menu, skip link
+    site-header.tsx          sticky header, active-section dot, mobile menu, skip link, trial bar (tablets up) or trial button below the header (phones)
     site-footer.tsx          nav, solutions, email, Instagram, legal links
     logo.tsx                 WebP logo with width/height
     primitives.tsx           SitePath type, buttonClass, ButtonLink, TextLink, ArrowDot,

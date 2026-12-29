@@ -82,7 +82,7 @@ export function SiteHeader() {
     if (!open) return () => {};
     // Everything behind the menu leaves the tab order and the accessibility tree.
     const background = document.querySelectorAll<HTMLElement>(
-      ".trial-bar, main, footer, section[role='region']",
+      ".trial-bar, .trial-under-nav, main, footer, section[role='region']",
     );
     background.forEach((el) => (el.inert = true));
     const toggle = toggleRef.current;
@@ -183,18 +183,6 @@ export function SiteHeader() {
                 onClick={(event) => openTrial(event, "header")}
                 className={buttonClass(
                   "primary",
-                  false,
-                  "min-h-10 px-4 text-[0.875rem] whitespace-nowrap max-[359px]:hidden md:hidden",
-                )}
-              >
-                Free Trial
-              </Link>
-              <Link
-                to="/free-trial"
-                {...trialForm}
-                onClick={(event) => openTrial(event, "header")}
-                className={buttonClass(
-                  "primary",
                   true,
                   "hidden min-h-11 whitespace-nowrap pl-5 text-[0.875rem] md:max-lg:pr-5 shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
                 )}
@@ -264,6 +252,20 @@ export function SiteHeader() {
           </div>
         )}
       </header>
+      {/* Phones: the trial button sits below the bar and scrolls away with the page. The bar takes
+          no height, so this block only adds the room the button needs. */}
+      <div className="trial-under-nav relative z-40 h-13 md:hidden">
+        <div className="page-container absolute inset-x-0 top-20">
+          <Link
+            to="/free-trial"
+            {...trialForm}
+            onClick={(event) => openTrial(event, "header")}
+            className={buttonClass("primary", false, "min-h-11 w-full text-[0.9375rem]")}
+          >
+            Start Free Trial
+          </Link>
+        </div>
+      </div>
     </>
   );
 }
