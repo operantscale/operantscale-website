@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BellRing, CalendarClock, MessageSquareText } from "lucide-react";
+import { InlineLink } from "@/components/site/primitives";
 import { ServicePage, serviceSchemas } from "@/components/site/service-page";
 import { FollowUpExample, FollowUpHeroVisual } from "@/components/site/service-visuals";
 import { pageHead } from "@/lib/seo";
@@ -74,12 +75,26 @@ function FollowUpPage() {
         {
           Icon: CalendarClock,
           title: "Customer rebooking reminders",
-          body: "Keep track of previous services and plan appropriate maintenance or repeat-service reminders.",
+          body: (
+            <>
+              Keep track of previous services in your{" "}
+              <InlineLink to="/services/booking-and-follow-up-for-detailers">
+                booking and customer records
+              </InlineLink>
+              , and plan appropriate maintenance or repeat-service reminders.
+            </>
+          ),
         },
       ]}
       example={{
         title: "Follow one quote from sent to answered.",
-        body: "Choose a step to see what the customer's record shows and what needs doing next.",
+        body: (
+          <>
+            Choose a step to see what the customer's record shows and what needs doing next. To
+            follow a job from the first request,{" "}
+            <InlineLink to="/demo">try the full demo</InlineLink>.
+          </>
+        ),
         visual: <FollowUpExample />,
       }}
       faqTitle="Questions about follow-ups"
