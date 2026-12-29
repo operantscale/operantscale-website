@@ -138,6 +138,18 @@ export function TextLink({
   );
 }
 
+/** Link inside a sentence. It wraps with the text and has no arrow; use TextLink on its own line. */
+export function InlineLink({ to, children }: { to: SitePath; children: ReactNode }) {
+  return (
+    <Link
+      to={to}
+      className="rounded-sm text-foreground underline underline-offset-4 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      {children}
+    </Link>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Page structure                                                      */
 /* ------------------------------------------------------------------ */

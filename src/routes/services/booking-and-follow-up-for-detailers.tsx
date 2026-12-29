@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CalendarCheck, ClipboardList, UsersRound } from "lucide-react";
+import { InlineLink } from "@/components/site/primitives";
 import { ServicePage, serviceSchemas } from "@/components/site/service-page";
 import { BookingExample, BookingHeroVisual } from "@/components/site/service-visuals";
 import { pageHead } from "@/lib/seo";
@@ -66,7 +67,16 @@ function BookingPage() {
           id: "online-booking",
           Icon: CalendarCheck,
           title: "Online booking and quote requests",
-          body: "Let customers select services, provide vehicle information, upload photos and request a preferred appointment time.",
+          body: (
+            <>
+              Let customers select services, provide vehicle information, upload photos and request
+              a preferred appointment time. If you don't have a website for it yet, see our{" "}
+              <InlineLink to="/services/website-design-for-detailers">
+                detailing website design service
+              </InlineLink>
+              .
+            </>
+          ),
         },
         {
           id: "customer-crm",
@@ -77,7 +87,16 @@ function BookingPage() {
         {
           Icon: ClipboardList,
           title: "Booking and enquiry management",
-          body: "Review new requests, manage appointment information and keep track of the next action.",
+          body: (
+            <>
+              Review new requests, manage appointment information and keep track of the next action,
+              including{" "}
+              <InlineLink to="/services/customer-follow-up-for-detailers">
+                quote follow-ups and customer reminders
+              </InlineLink>
+              .
+            </>
+          ),
         },
       ]}
       example={{

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Images, LayoutList, Smartphone } from "lucide-react";
+import { InlineLink } from "@/components/site/primitives";
 import { ServicePage, serviceSchemas } from "@/components/site/service-page";
 import { WebsiteExample, WebsiteHeroVisual } from "@/components/site/service-visuals";
 import { pageHead } from "@/lib/seo";
@@ -64,7 +65,16 @@ function WebsitePage() {
         {
           Icon: LayoutList,
           title: "Service pages and packages",
-          body: "Present your detailing services, packages, inclusions and starting prices clearly.",
+          body: (
+            <>
+              Present your detailing services, packages, inclusions and starting prices clearly,
+              with the option to add{" "}
+              <InlineLink to="/services/booking-and-follow-up-for-detailers">
+                online booking and quote requests
+              </InlineLink>
+              .
+            </>
+          ),
         },
         {
           Icon: Images,

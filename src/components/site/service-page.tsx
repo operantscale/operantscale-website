@@ -74,7 +74,8 @@ type Included = {
   id?: string;
   Icon: LucideIcon;
   title: string;
-  body: string;
+  /** May hold an InlineLink to a related page. */
+  body: ReactNode;
 };
 
 const band = "page-container py-[calc(var(--section-space)*0.8)]";
@@ -107,7 +108,7 @@ export function ServicePage({
   location: string;
   visual: ReactNode;
   included: readonly Included[];
-  example: { title: string; body: string; visual: ReactNode };
+  example: { title: string; body: ReactNode; visual: ReactNode };
   faqTitle: string;
   faqs: readonly Faq[];
   closing: { title: string; body: string };
