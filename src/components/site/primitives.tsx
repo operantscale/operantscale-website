@@ -150,6 +150,21 @@ export function InlineLink({ to, children }: { to: SitePath; children: ReactNode
   );
 }
 
+/** InlineLink's look for a page on another website, such as a source. Opens in a new tab. */
+export function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="rounded-sm text-foreground underline underline-offset-4 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      {children}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Page structure                                                      */
 /* ------------------------------------------------------------------ */

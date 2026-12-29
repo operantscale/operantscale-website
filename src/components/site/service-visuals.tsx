@@ -195,6 +195,42 @@ export function FollowUpHeroVisual() {
   );
 }
 
+/** What a complete listing tells a customer. Drawn in our own style, not as a copy of Google's. */
+const LISTING = [
+  ["Business type", "Studio and mobile detailing"],
+  ["Services", "Ceramic coating, paint correction, interior detailing"],
+  ["Location", "Studio address and the areas served"],
+  ["Hours", "When someone is there to help"],
+  ["Photos", "Recent finished vehicles"],
+  ["Next step", "Link to request a quote"],
+] as const;
+
+export function VisibilityHeroVisual() {
+  return (
+    <BrowserFrame title="Business listing checklist">
+      <div className="p-5 sm:p-7">
+        <p className="text-[1.125rem] font-medium tracking-[-0.01em]">Your Studio</p>
+        <dl className="mt-4 divide-y divide-line border-t border-line">
+          {LISTING.map(([term, value]) => (
+            <div key={term} className="grid grid-cols-[1.25rem_1fr] gap-x-3 py-3 sm:py-3.5">
+              <span
+                aria-hidden="true"
+                className="mt-0.5 grid size-5 place-items-center rounded-full bg-accent text-accent-foreground"
+              >
+                <Check className="size-3" strokeWidth={3} />
+              </span>
+              <div className="grid gap-x-4 sm:grid-cols-[8rem_1fr]">
+                <dt className="text-[0.875rem] text-muted-foreground">{term}</dt>
+                <dd className="text-[0.9375rem] font-medium">{value}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </BrowserFrame>
+  );
+}
+
 /* ---------- Website: three pages of one example site ---------- */
 
 const PAGES = [
@@ -491,5 +527,54 @@ export function FollowUpExample() {
         </p>
       </div>
     </div>
+  );
+}
+
+/* ---------- Google visibility: one business in three places ---------- */
+
+const PLACES = [
+  {
+    title: "Business Profile",
+    services: "Ceramic coating, listed as a service",
+    role: "Helps nearby customers find and contact the studio.",
+  },
+  {
+    title: "Website",
+    services: "Ceramic coating, with its own page",
+    role: "Explains the work, shows photos and takes the request.",
+  },
+  {
+    title: "Directory listing",
+    services: "Ceramic coating, in the description",
+    role: "Confirms the same details somewhere else.",
+  },
+] as const;
+
+export function VisibilityExample() {
+  return (
+    <ul className="grid gap-4 lg:grid-cols-3 lg:gap-6">
+      {PLACES.map(({ title, services, role }) => (
+        <li
+          key={title}
+          className="flex flex-col rounded-2xl border border-border bg-card p-5 sm:p-6"
+        >
+          <h3 className="text-[1.125rem] font-medium tracking-[-0.01em]">{title}</h3>
+          <dl className="mt-4 space-y-3 border-t border-line pt-4 text-[0.9375rem]">
+            {[
+              ["Name", "Your Studio"],
+              ["Area", "Your city and nearby suburbs"],
+              ["Service", services],
+              ["Contact", "The same phone number and website"],
+            ].map(([term, value]) => (
+              <div key={term}>
+                <dt className="text-[0.8125rem] text-muted-foreground">{term}</dt>
+                <dd className="mt-0.5 font-medium">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-auto pt-5 text-[0.9375rem] text-pretty text-muted-foreground">{role}</p>
+        </li>
+      ))}
+    </ul>
   );
 }

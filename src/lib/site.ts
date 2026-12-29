@@ -1,5 +1,5 @@
 /**
- * Shared site content: navigation, the four services and the contact topics.
+ * Shared site content: navigation, the services and the contact topics.
  * Pages read from here so names and links stay identical everywhere.
  */
 
@@ -20,7 +20,8 @@ export type NavLink = (typeof NAV_LINKS)[number];
 export type ServicePath =
   | "/services/website-design-for-detailers"
   | "/services/booking-and-follow-up-for-detailers"
-  | "/services/customer-follow-up-for-detailers";
+  | "/services/customer-follow-up-for-detailers"
+  | "/services/google-visibility-for-detailers";
 
 /** The service pages, as the footer lists them. */
 export const SERVICES: readonly { label: string; to: ServicePath; hash: string }[] = [
@@ -35,6 +36,11 @@ export const SERVICES: readonly { label: string; to: ServicePath; hash: string }
     hash: "",
   },
   { label: "Follow-ups", to: "/services/customer-follow-up-for-detailers", hash: "" },
+  {
+    label: "Google Visibility & Local SEO",
+    to: "/services/google-visibility-for-detailers",
+    hash: "",
+  },
 ];
 
 /** How customers mostly book today; optional on the contact form. */
