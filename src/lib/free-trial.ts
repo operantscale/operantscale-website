@@ -57,17 +57,13 @@ export const TRIAL_FAQS = [
       "No. Your landing page is part of the trial. If you already have a website or a social profile, share it so we can see how you present your business today.",
   },
   {
-    question: "What do you need from my business?",
+    question: "What information do you need from my business?",
     answer:
       "To apply, just your name, business name and email. If we go ahead, we'll ask for your services, contact details and how you take bookings. A logo, photos of your work and genuine customer reviews help too, if you have them.",
   },
   {
-    question: "What happens after the seven-day trial?",
+    question: "What happens after the trial? Am I required to continue?",
     answer:
-      "Before it ends, we'll go through your options with you, including what continuing would involve and any cost. Nothing is charged automatically, because we don't take payment details.",
-  },
-  {
-    question: "Am I required to continue?",
-    answer: "No. Applying for the trial or using it doesn't commit you to anything afterwards.",
+      "You're not required to continue. Before the trial ends, we'll go through your options with you, including what continuing would involve and any cost. Nothing is charged automatically, because we don't take payment details.",
   },
 ] as const;

@@ -66,7 +66,7 @@ Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-
 
 - One primary action per view (navy pill with blue arrow dot). Secondary actions use outline buttons or `TextLink`.
 - Inner pages show `Breadcrumbs` and pair them with `BreadcrumbList` schema.
-- Every page ends with a clear next step to `/free-trial` or `/contact` (the homepage uses `ClosingCta`; reuse it on new marketing pages).
+- Every page ends with a clear next step to `/free-trial` or `/contact` (the homepage uses `ClosingCta`; reuse it on new marketing pages). Exception: `/free-trial` has its form on the page, so it ends with the FAQ.
 - Visible labels on form fields, inline errors plus an error summary, focus states on all interactive elements.
 - Mobile-first; test at small widths before calling a layout done.
 

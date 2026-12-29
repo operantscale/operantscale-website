@@ -256,7 +256,6 @@ export function ClosingCta({
   body = "Show us your website, Instagram page or current booking process. We'll review your setup and discuss what could work better for your detailing business.",
   location,
   trial = false,
-  hash,
   cta = trial ? TRIAL_CTA : "Request a Booking Audit",
   topic,
   showDemo = true,
@@ -266,8 +265,6 @@ export function ClosingCta({
   location: string;
   /** Links to /free-trial instead of the contact form. */
   trial?: boolean;
-  /** Section to jump to, such as the form when the prompt is on the page it links to. */
-  hash?: string;
   /** Button label; the default depends on `trial`. */
   cta?: string;
   /** Preselects this topic on the contact form. */
@@ -304,7 +301,6 @@ export function ClosingCta({
                 className="justify-between sm:justify-center"
                 track={{ name: trial ? "free_trial" : "lets_talk", location }}
                 {...(topic ? { topic } : {})}
-                {...(hash ? { hash } : {})}
               >
                 {cta}
               </ButtonLink>
