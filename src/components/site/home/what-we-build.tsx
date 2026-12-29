@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   BellRing,
   CalendarCheck,
+  MapPin,
   MonitorSmartphone,
   UsersRound,
   type LucideIcon,
@@ -14,6 +15,7 @@ import {
   BookingPreview,
   CrmPreview,
   FollowUpPreview,
+  LocalSeoPreview,
   WebsitePreview,
 } from "@/components/site/home/service-previews";
 import type { ServicePath } from "@/lib/site";
@@ -31,7 +33,7 @@ const CARDS: readonly {
   hash: string;
 }[] = [
   {
-    label: "Website",
+    label: "Website & Online Presence",
     title: "A website that puts your detailing business in its best light.",
     body: "Showcase your services, packages, past work and business information through a professional website designed around your brand. Give customers a clear reason to choose your business and an easy way to get in touch.",
     feature: "Your business. Your website.",
@@ -61,7 +63,7 @@ const CARDS: readonly {
     hash: "customer-crm",
   },
   {
-    label: "Follow-ups",
+    label: "Follow-ups & Customer Retention",
     title: "Know which quotes need your attention.",
     body: "Keep track of quotes you've sent, customers waiting to respond and follow-ups that are due. Give every enquiry a clear next step instead of letting conversations go quiet.",
     feature: "Stay on top of every enquiry.",
@@ -70,13 +72,24 @@ const CARDS: readonly {
     to: "/services/customer-follow-up-for-detailers",
     hash: "",
   },
+  {
+    label: "Google Business Profile & Local SEO",
+    title: "Help nearby customers find and understand your business.",
+    body: "Keep your Google Business Profile, service pages and directory listings accurate, so people searching in your area can see what you do, where you work and how to ask for a quote.",
+    feature: "Clear, matching details.",
+    Icon: MapPin,
+    Preview: LocalSeoPreview,
+    to: "/services/google-visibility-for-detailers",
+    hash: "",
+  },
 ];
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /**
- * Homepage services: four cards, each with a small working screen of what we build. One row on
- * wide screens; below that a native scroll-snap carousel, so swiping needs no script.
+ * Homepage services: five equal cards, each with a small working screen of what we build. From
+ * 84rem all five stand in one row, a little wider than the page column (heading included) so the
+ * screens stay readable. Below that they are a native scroll-snap carousel, so swiping needs no script.
  */
 export function WhatWeBuild() {
   const header = useRevealState<HTMLDivElement>();
@@ -107,7 +120,7 @@ export function WhatWeBuild() {
         <div
           ref={header.ref}
           data-reveal={header.state}
-          className="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end"
+          className="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end min-[84rem]:mx-[calc((100%-min(100vw-4rem,90rem))/2)]"
         >
           <div className="lg:col-span-7">
             <p
@@ -133,16 +146,16 @@ export function WhatWeBuild() {
           ref={list.ref}
           data-reveal={list.state}
           onScroll={onScroll}
-          className="-mx-[var(--page-gutter)] mt-5 flex snap-x snap-mandatory scroll-px-[var(--page-gutter)] gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-[var(--page-gutter)] py-2 text-foreground [scrollbar-width:none] motion-reduce:scroll-auto lg:mt-12 xl:mx-0 xl:grid xl:grid-cols-4 xl:overflow-visible xl:px-0"
+          className="-mx-[var(--page-gutter)] mt-5 flex snap-x snap-mandatory scroll-px-[var(--page-gutter)] gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-[var(--page-gutter)] py-2 text-foreground [scrollbar-width:none] motion-reduce:scroll-auto lg:mt-12 min-[84rem]:mx-[calc((100%-min(100vw-4rem,90rem))/2)] min-[84rem]:grid min-[84rem]:grid-cols-5 min-[84rem]:gap-3 min-[84rem]:overflow-visible min-[84rem]:px-0"
         >
           {CARDS.map(({ label, title, body, feature, Icon, Preview, to, hash }, index) => (
             <li
               key={label}
-              className="fade-item w-[min(86vw,20.5rem)] min-w-0 shrink-0 snap-start xl:w-auto"
+              className="fade-item w-[min(86vw,20.5rem)] min-w-0 shrink-0 snap-start min-[84rem]:w-auto"
               style={d(index * 110)}
             >
-              <article className="service-card group/card relative flex h-full flex-col overflow-clip rounded-[1.5rem] bg-linear-to-br from-card via-background to-surface px-4 pt-3.5 transition-[translate,box-shadow] duration-500 ease-[var(--ease-out)] xl:hover:-translate-y-1.5 xl:hover:shadow-[0_28px_56px_-24px_rgb(0_102_255/0.5)]">
-                <p className="flex min-h-9 items-center pr-12 text-[0.8125rem] font-medium text-accent">
+              <article className="service-card group/card relative flex h-full flex-col overflow-clip rounded-[1.5rem] bg-linear-to-br from-card via-background to-surface px-4 pt-3.5 min-[84rem]:px-3 transition-[translate,box-shadow] duration-500 ease-[var(--ease-out)] xl:hover:-translate-y-1.5 xl:hover:shadow-[0_28px_56px_-24px_rgb(0_102_255/0.5)]">
+                <p className="flex min-h-9 items-center pr-12 text-[0.8125rem] leading-[1.35] font-medium text-accent">
                   {`0${index + 1}`}&ensp;{label}
                 </p>
                 <h3 className="mt-1.5 text-[1.125rem] leading-[1.25] font-medium tracking-[-0.015em] text-balance">
@@ -178,15 +191,15 @@ export function WhatWeBuild() {
           ))}
         </ol>
 
-        <div className="mt-5 flex items-center gap-3 xl:hidden">
+        <div className="mt-5 flex items-center gap-3 min-[84rem]:hidden">
           <span
             aria-hidden="true"
             className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/20"
           >
             <span
               ref={bar}
-              className="block h-full w-1/4 rounded-full bg-white"
-              style={{ translate: "calc(var(--p, 0) * 300%) 0" }}
+              className="block h-full w-1/5 rounded-full bg-white"
+              style={{ translate: "calc(var(--p, 0) * 400%) 0" }}
             />
           </span>
           {([-1, 1] as const).map((direction) => {

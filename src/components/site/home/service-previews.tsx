@@ -1,5 +1,5 @@
 /*
- * The four small working screens on the homepage service cards. Sample data only: nothing is
+ * The five small working screens on the homepage service cards. Sample data only: nothing is
  * saved or sent, and a request is never shown as a confirmed appointment.
  */
 import { ArrowLeft, Check } from "lucide-react";
@@ -302,7 +302,7 @@ const CUSTOMERS = [
       ["Vehicle", "2022 Tesla Model Y"],
       ["Service", "Ceramic coating"],
       ["Quote", "Not sent yet"],
-      ["Appointment", "Requested Sat, 10 AM"],
+      ["Requested", "Sat, 10 AM"],
     ],
   },
   {
@@ -444,5 +444,82 @@ export function FollowUpPreview() {
         })}
       </ul>
     </Phone>
+  );
+}
+
+/* ---------- 05 Google Business Profile & Local SEO ---------- */
+
+const LISTINGS = [
+  {
+    place: "Profile",
+    status: "Accurate",
+    service: "Listed",
+    contact: "Quote link",
+  },
+  {
+    place: "Website",
+    status: "Complete",
+    service: "Own page",
+    contact: "Quote form",
+  },
+  {
+    place: "Directory",
+    status: "Matching",
+    service: "Described",
+    contact: "Website link",
+  },
+] as const;
+
+export function LocalSeoPreview() {
+  const [selected, setSelected] = useState(0);
+  const listing = LISTINGS[selected] ?? LISTINGS[0];
+  return (
+    <Window title="Business details" label="Example business details in three places, demo data">
+      <div>
+        <div
+          role="group"
+          aria-label="Where customers find the business"
+          className="grid grid-cols-3 gap-1 border-b border-line p-1.5"
+        >
+          {LISTINGS.map(({ place }, index) => (
+            <button
+              key={place}
+              type="button"
+              aria-pressed={index === selected}
+              onClick={() => setSelected(index)}
+              className={cn(
+                "min-h-9 rounded-md px-1 text-[0.8125rem] font-medium whitespace-nowrap transition-colors duration-200",
+                focusRing,
+                index === selected ? "bg-frame text-white" : "hover:bg-secondary",
+              )}
+            >
+              {place}
+            </button>
+          ))}
+        </div>
+        <div key={selected} className="hero-rise px-3.5 py-2.5" aria-live="polite">
+          <p className="flex items-center justify-between gap-3">
+            <span className="text-[0.9375rem] font-medium tracking-[-0.01em]">Your Studio</span>
+            <span className="flex items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-[0.75rem] font-medium">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+              {listing.status}
+            </span>
+          </p>
+          <dl className="mt-1 divide-y divide-line text-[0.8125rem]">
+            {[
+              ["Area", "Your city and suburbs"],
+              ["Ceramic coating", listing.service],
+              ["Phone", "Same number"],
+              ["Next step", listing.contact],
+            ].map(([term, value]) => (
+              <div key={term} className="flex min-h-8 items-center justify-between gap-3">
+                <dt className="text-muted-foreground">{term}</dt>
+                <dd className="text-right font-medium">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </Window>
   );
 }

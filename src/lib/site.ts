@@ -35,9 +35,13 @@ export const SERVICES: readonly { label: string; to: ServicePath; hash: string }
     to: "/services/booking-and-follow-up-for-detailers",
     hash: "",
   },
-  { label: "Follow-ups", to: "/services/customer-follow-up-for-detailers", hash: "" },
   {
-    label: "Google Visibility & Local SEO",
+    label: "Follow-ups & Customer Retention",
+    to: "/services/customer-follow-up-for-detailers",
+    hash: "",
+  },
+  {
+    label: "Google Business Profile & Local SEO",
     to: "/services/google-visibility-for-detailers",
     hash: "",
   },
