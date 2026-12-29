@@ -172,7 +172,16 @@ function WebsitePage() {
         {
           Icon: Smartphone,
           title: "Mobile-friendly design and local visibility",
-          body: "Make your website easy to use on phones and give search engines clear information about your services and service areas.",
+          body: (
+            <>
+              Make your website easy to use on phones and give search engines clear information
+              about your services and service areas. For your Business Profile and listings, see{" "}
+              <InlineLink to="/services/google-visibility-for-detailers">
+                local SEO for detailers
+              </InlineLink>
+              .
+            </>
+          ),
         },
       ]}
       beforeExample={

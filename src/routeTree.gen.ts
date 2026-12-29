@@ -18,6 +18,7 @@ import { Route as DemoBookingRouteImport } from './routes/demo/booking'
 import { Route as DemoCrmRouteImport } from './routes/demo/crm'
 import { Route as ServicesBookingAndFollowUpForDetailersRouteImport } from './routes/services/booking-and-follow-up-for-detailers'
 import { Route as ServicesCustomerFollowUpForDetailersRouteImport } from './routes/services/customer-follow-up-for-detailers'
+import { Route as ServicesGoogleVisibilityForDetailersRouteImport } from './routes/services/google-visibility-for-detailers'
 import { Route as ServicesWebsiteDesignForDetailersRouteImport } from './routes/services/website-design-for-detailers'
 import { Route as DemoCrmIndexRouteImport } from './routes/demo/crm/index'
 import { Route as DemoCrmCalendarRouteImport } from './routes/demo/crm/calendar'
@@ -81,6 +82,12 @@ const ServicesCustomerFollowUpForDetailersRoute =
   ServicesCustomerFollowUpForDetailersRouteImport.update({
     id: '/services/customer-follow-up-for-detailers',
     path: '/services/customer-follow-up-for-detailers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ServicesGoogleVisibilityForDetailersRoute =
+  ServicesGoogleVisibilityForDetailersRouteImport.update({
+    id: '/services/google-visibility-for-detailers',
+    path: '/services/google-visibility-for-detailers',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ServicesWebsiteDesignForDetailersRoute =
@@ -181,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/demo/crm': typeof DemoCrmRouteWithChildren
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
   '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
+  '/services/google-visibility-for-detailers': typeof ServicesGoogleVisibilityForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
   '/demo/': typeof DemoIndexRoute
   '/demo/crm/calendar': typeof DemoCrmCalendarRoute
@@ -208,6 +216,7 @@ export interface FileRoutesByTo {
   '/demo/booking': typeof DemoBookingRoute
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
   '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
+  '/services/google-visibility-for-detailers': typeof ServicesGoogleVisibilityForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
   '/demo': typeof DemoIndexRoute
   '/demo/crm/calendar': typeof DemoCrmCalendarRoute
@@ -237,6 +246,7 @@ export interface FileRoutesById {
   '/demo/crm': typeof DemoCrmRouteWithChildren
   '/services/booking-and-follow-up-for-detailers': typeof ServicesBookingAndFollowUpForDetailersRoute
   '/services/customer-follow-up-for-detailers': typeof ServicesCustomerFollowUpForDetailersRoute
+  '/services/google-visibility-for-detailers': typeof ServicesGoogleVisibilityForDetailersRoute
   '/services/website-design-for-detailers': typeof ServicesWebsiteDesignForDetailersRoute
   '/demo/': typeof DemoIndexRoute
   '/demo/crm/calendar': typeof DemoCrmCalendarRoute
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/demo/crm'
     | '/services/booking-and-follow-up-for-detailers'
     | '/services/customer-follow-up-for-detailers'
+    | '/services/google-visibility-for-detailers'
     | '/services/website-design-for-detailers'
     | '/demo/'
     | '/demo/crm/calendar'
@@ -294,6 +305,7 @@ export interface FileRouteTypes {
     | '/demo/booking'
     | '/services/booking-and-follow-up-for-detailers'
     | '/services/customer-follow-up-for-detailers'
+    | '/services/google-visibility-for-detailers'
     | '/services/website-design-for-detailers'
     | '/demo'
     | '/demo/crm/calendar'
@@ -322,6 +334,7 @@ export interface FileRouteTypes {
     | '/demo/crm'
     | '/services/booking-and-follow-up-for-detailers'
     | '/services/customer-follow-up-for-detailers'
+    | '/services/google-visibility-for-detailers'
     | '/services/website-design-for-detailers'
     | '/demo/'
     | '/demo/crm/calendar'
@@ -351,6 +364,7 @@ export interface RootRouteChildren {
   DemoCrmRoute: typeof DemoCrmRouteWithChildren
   ServicesBookingAndFollowUpForDetailersRoute: typeof ServicesBookingAndFollowUpForDetailersRoute
   ServicesCustomerFollowUpForDetailersRoute: typeof ServicesCustomerFollowUpForDetailersRoute
+  ServicesGoogleVisibilityForDetailersRoute: typeof ServicesGoogleVisibilityForDetailersRoute
   ServicesWebsiteDesignForDetailersRoute: typeof ServicesWebsiteDesignForDetailersRoute
   DemoIndexRoute: typeof DemoIndexRoute
   DemoPhotoIdRoute: typeof DemoPhotoIdRoute
@@ -419,6 +433,13 @@ declare module '@tanstack/react-router' {
       path: '/services/customer-follow-up-for-detailers'
       fullPath: '/services/customer-follow-up-for-detailers'
       preLoaderRoute: typeof ServicesCustomerFollowUpForDetailersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/google-visibility-for-detailers': {
+      id: '/services/google-visibility-for-detailers'
+      path: '/services/google-visibility-for-detailers'
+      fullPath: '/services/google-visibility-for-detailers'
+      preLoaderRoute: typeof ServicesGoogleVisibilityForDetailersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/website-design-for-detailers': {
@@ -593,6 +614,8 @@ const rootRouteChildren: RootRouteChildren = {
     ServicesBookingAndFollowUpForDetailersRoute,
   ServicesCustomerFollowUpForDetailersRoute:
     ServicesCustomerFollowUpForDetailersRoute,
+  ServicesGoogleVisibilityForDetailersRoute:
+    ServicesGoogleVisibilityForDetailersRoute,
   ServicesWebsiteDesignForDetailersRoute:
     ServicesWebsiteDesignForDetailersRoute,
   DemoIndexRoute: DemoIndexRoute,
