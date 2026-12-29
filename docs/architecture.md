@@ -35,7 +35,7 @@ src/
                              analytics tracker, 404 and error recovery pages
     index.tsx                homepage + WebSite JSON-LD
     contact.tsx              enquiry form page + BreadcrumbList JSON-LD
-    free-trial.tsx           7-day free trial: offer, preview, FAQ and application form (#apply)
+    free-trial.tsx           7-day free trial: offer, demo, steps, application form (#apply), FAQ
     privacy-policy.tsx, terms.tsx
   components/site/
     site-header.tsx          free trial bar, sticky header, active-section dot, mobile menu, skip link
@@ -46,6 +46,7 @@ src/
     reveal.tsx               BlurWords
     form.tsx                 parts of an enquiry form, shared by contact and free trial
     trial.tsx                TrialBar, HomeTrial, TrialBand (service pages)
+    trial-visuals.tsx        product screens on /free-trial, including the two-sided demo switch
     service-page.tsx         ServicePage: the one layout behind every /services page, plus its JSON-LD
     service-visuals.tsx      hero visuals and examples for the service pages (captures in public/demo-shots/services)
     faq-list.tsx             FaqList accordion, shared by the homepage and service pages
@@ -119,7 +120,7 @@ Steps 2 to 7 live in `receiveSubmission()` (`src/lib/submissions.server.ts`) and
 
 ## Server function: free trial application
 
-`submitTrialApplication` (POST) in `src/lib/trial.functions.ts`, used by `/free-trial#apply`. Same steps as above with its own schema: name, business name, email, phone, services and business description are required; website, Instagram or Facebook and other requirements are optional.
+`submitTrialApplication` (POST) in `src/lib/trial.functions.ts`, used by `/free-trial#apply`. Same steps as above with its own schema: name, business name and email are required; one website or social profile, phone, services (fixed choices) and a message are optional.
 
 It saves to `enquiries` with `type: "free_trial"`. The `_id` is a hash of the answers and the UTC date, so the same application sent twice in a day is stored, emailed and counted once: the second call returns `duplicate: true` and the page skips `generate_lead`.
 
@@ -129,7 +130,7 @@ In development it calls `process.loadEnvFile()` to load `.env` inside the Nitro 
 
 - Free cluster `operantscale` (M0, AWS us-east-1, next to the Vercel functions), 512 MB, 500 connections. No automatic backups on this tier.
 - One connection per server instance, in `src/lib/mongo.server.ts`. Database `operantscale`.
-- `enquiries`: `fullName`, `workEmail`, `businessName`, `phone`, `website`, `topics`, `bookingMethod`, `message`, `createdAt`. Free trial applications also have `type`, `social`, `services` and `requirements`. Kept until deleted by hand.
+- `enquiries`: `fullName`, `workEmail`, `businessName`, `phone`, `website`, `topics`, `bookingMethod`, `message`, `createdAt`. Free trial applications also have `type` and `services`; the first ones, from 2026-12-29, also have `social` and `requirements`. Kept until deleted by hand.
 - `demo_workspaces` and `demo_photos`: demo data only, deleted by TTL indexes. Photos are stored as binary.
 - Nothing to set up by hand: MongoDB creates collections on first use, and the store creates its indexes before it saves the first workspace. The database user needs `readWrite` on `operantscale`.
 - Until 2026-12-29 enquiries were stored in Supabase (`discovery_requests`). Existing enquiries were copied over on 2026-12-29.

@@ -1,8 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Logo } from "./logo";
-import { ArrowDot, buttonClass } from "./primitives";
+import { ArrowDot, buttonClass, jumpAgain } from "./primitives";
 import { TrialBar } from "./trial";
 import { trackEvent } from "@/lib/analytics";
 import { NAV_LINKS, type NavLink } from "@/lib/site";
@@ -109,6 +109,14 @@ export function SiteHeader() {
     setHover({ left: el.offsetLeft, width: el.offsetWidth });
   };
 
+  // On the trial page itself the button goes on to the application form.
+  const onTrialPage = pathname === "/free-trial";
+  const trialForm: { hash?: string } = onTrialPage ? { hash: "apply" } : {};
+  const openTrial = (event: MouseEvent, location: "header" | "mobile_menu") => {
+    trackTrial(location);
+    jumpAgain(event, trialForm.hash);
+  };
+
   const raised = scrolled || open;
 
   return (
@@ -119,7 +127,7 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
-      {pathname !== "/free-trial" && <TrialBar />}
+      {!onTrialPage && <TrialBar />}
       {/* No height of its own: it floats over the page, starting below the bar and then sticking. */}
       <header className="site-header sticky top-0 z-50 h-0">
         <div className="page-container flex justify-center pt-3">
@@ -171,7 +179,8 @@ export function SiteHeader() {
             <div className="flex items-center gap-2">
               <Link
                 to="/free-trial"
-                onClick={() => trackTrial("header")}
+                {...trialForm}
+                onClick={(event) => openTrial(event, "header")}
                 className={buttonClass(
                   "primary",
                   false,
@@ -182,7 +191,8 @@ export function SiteHeader() {
               </Link>
               <Link
                 to="/free-trial"
-                onClick={() => trackTrial("header")}
+                {...trialForm}
+                onClick={(event) => openTrial(event, "header")}
                 className={buttonClass(
                   "primary",
                   true,
@@ -240,9 +250,10 @@ export function SiteHeader() {
               ))}
               <Link
                 to="/free-trial"
-                onClick={() => {
+                {...trialForm}
+                onClick={(event) => {
                   setOpen(false);
-                  trackTrial("mobile_menu");
+                  openTrial(event, "mobile_menu");
                 }}
                 className={buttonClass("primary", true, "mt-3 min-h-13 justify-between text-base")}
               >

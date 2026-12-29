@@ -23,7 +23,7 @@ type Shot = {
  * the same picture in a lighter file (`${name}-small`). An eager capture also loads at high
  * priority; pass `priority={false}` for all but the main one.
  */
-function Capture({
+export function Capture({
   shot,
   phone,
   small,
@@ -70,7 +70,7 @@ function Capture({
   );
 }
 
-function BrowserFrame({
+export function BrowserFrame({
   title,
   children,
   className,
@@ -100,7 +100,7 @@ function BrowserFrame({
   );
 }
 
-function PhoneFrame({ children, className }: { children: ReactNode; className?: string }) {
+export function PhoneFrame({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
@@ -166,54 +166,6 @@ export function WebsiteHeroVisual() {
           shot={{ name: "website-home-phone", alt: "The same website on a phone", ...PHONE }}
         />
       </PhoneFrame>
-    </div>
-  );
-}
-
-/** The three parts of the free trial: website, booking form on a phone, and the CRM. */
-export function TrialHeroVisual() {
-  return (
-    <div>
-      <div className="relative pb-[21%]">
-        <BrowserFrame title="yourstudio.com" className="mr-[7%]">
-          <Capture
-            eager
-            small={{ width: 960, height: 600 }}
-            shot={{
-              name: "website-home",
-              alt: "Example detailing website: a black coupe under studio lights, with buttons to explore services or request a quote",
-              width: 1568,
-              height: 980,
-            }}
-          />
-        </BrowserFrame>
-        <BrowserFrame title="Dashboard" className="absolute right-0 bottom-0 w-[60%]">
-          <Capture
-            eager
-            priority={false}
-            shot={{
-              name: "app-enquiry",
-              alt: "Example dashboard with one booking request: the customer, the vehicle and its status",
-              width: 1600,
-              height: 1000,
-            }}
-          />
-        </BrowserFrame>
-        <PhoneFrame className="absolute bottom-0 left-[5%] w-[22%] max-sm:rounded-[1rem] max-sm:border-[3px]">
-          <Capture
-            eager
-            priority={false}
-            shot={{
-              name: "app-time-phone",
-              alt: "Example booking form on a phone, asking for a preferred day and time",
-              ...PHONE,
-            }}
-          />
-        </PhoneFrame>
-      </div>
-      <p className="mt-4 text-[0.8125rem] text-muted-foreground">
-        Example screens with sample data.
-      </p>
     </div>
   );
 }
@@ -370,19 +322,17 @@ function WebsiteShot({ name, alt }: { name: string; alt: string }) {
   );
 }
 
-const PACKAGES_SHOT = (
-  <WebsiteShot
-    name="website-packages"
-    alt="Three service packages with a photo, what is included, a starting price and a button to get a quote"
-  />
-);
-
 const WEBSITE_TABS: readonly Tab[] = [
   {
     tab: "Packages and prices",
     frame: "yourstudio.com",
     note: "Each service shows what's included, a starting price and how to ask for a quote.",
-    visual: PACKAGES_SHOT,
+    visual: (
+      <WebsiteShot
+        name="website-packages"
+        alt="Three service packages with a photo, what is included, a starting price and a button to get a quote"
+      />
+    ),
   },
   {
     tab: "Service page",
@@ -410,64 +360,6 @@ const WEBSITE_TABS: readonly Tab[] = [
 
 export function WebsiteExample() {
   return <VisualTabs label="Pages of the example website" tabs={WEBSITE_TABS} />;
-}
-
-const BOOKING_STEPS = [
-  {
-    name: "app-vehicle-phone",
-    alt: "Booking form asking for the vehicle, filled in for a 2022 Porsche 911 Carrera",
-  },
-  { name: "app-time-phone", alt: "Booking form asking for a preferred day and time" },
-  { name: "app-review-phone", alt: "Summary of the booking request, ready to send" },
-] as const;
-
-const TRIAL_TABS: readonly Tab[] = [
-  {
-    tab: "Landing page",
-    frame: "yourstudio.com",
-    note: "Your services explained clearly, with one obvious way to book.",
-    visual: PACKAGES_SHOT,
-  },
-  {
-    tab: "Booking",
-    frame: "Booking request",
-    note: "Customers add their vehicle, pick a preferred time and check the details before sending.",
-    visual: (
-      // The phones run off the bottom. Phones-size screens have room for the last two.
-      <div className="flex h-full gap-4 overflow-hidden bg-surface px-5 pt-7 [contain:size] sm:gap-8 sm:px-[8%] sm:pt-10">
-        {BOOKING_STEPS.map((step, index) => (
-          <PhoneFrame
-            key={step.name}
-            className={cn("h-max min-w-0 flex-1", index === 0 && "max-sm:hidden")}
-          >
-            <Capture shot={{ ...step, ...PHONE }} />
-          </PhoneFrame>
-        ))}
-      </div>
-    ),
-  },
-  {
-    tab: "Basic CRM",
-    frame: "Dashboard",
-    note: "Each request arrives in your dashboard with the customer, the vehicle and its status.",
-    visual: (
-      <Capture
-        phone={PHONE}
-        className="max-sm:aspect-[3/4] max-sm:object-cover max-sm:object-top"
-        shot={{
-          name: "app-enquiry",
-          alt: "The same request in the dashboard: status New, the customer, the vehicle and the next step",
-          width: 1600,
-          height: 1000,
-        }}
-      />
-    ),
-  },
-];
-
-/** The three parts of the free trial, as they look in the demo. */
-export function TrialExample() {
-  return <VisualTabs label="Parts of the free trial" tabs={TRIAL_TABS} />;
 }
 
 /* ---------- Booking: one request, seen from both sides ---------- */

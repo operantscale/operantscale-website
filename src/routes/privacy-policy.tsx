@@ -73,9 +73,9 @@ function PrivacyPage() {
                   <Link to="/free-trial" className={linkClass}>
                     7-day free trial
                   </Link>
-                  , we collect your name, business name, business email, phone or WhatsApp number,
-                  the services you offer and a description of your business and, if you add them,
-                  your website, Instagram or Facebook page and any other requirements.
+                  , we collect your name, business name and email address and, if you add them, your
+                  website or social profile, your phone or WhatsApp number, the services you offer
+                  and a short message.
                 </p>
                 <p className="mt-3">
                   To stop automated spam, both forms also use a hidden field, a timing check and a

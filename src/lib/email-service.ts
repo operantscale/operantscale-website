@@ -21,13 +21,12 @@ export interface TrialApplicationData {
   fullName: string;
   workEmail: string;
   businessName: string;
+  /** Empty when not given, like the answers below. */
   phone: string;
-  /** Normalised URLs; empty when not given. */
+  /** Normalised URL of a website or a social profile. */
   website: string;
-  social: string;
   services: string;
-  about: string;
-  requirements: string;
+  message: string;
 }
 
 export interface EmailResult {
@@ -234,12 +233,10 @@ export async function sendTrialNotification(data: TrialApplicationData): Promise
     field("Name", escapeHtml(data.fullName)),
     field("Business", escapeHtml(data.businessName)),
     field("Email", emailLink(data.workEmail)),
-    field("Phone / WhatsApp", escapeHtml(data.phone)),
-    field("Website", webLink(data.website)),
-    field("Instagram or Facebook", webLink(data.social)),
-    field("Services offered", escapeMultiline(data.services)),
-    field("About the business", escapeMultiline(data.about)),
-    field("Anything else", data.requirements ? escapeMultiline(data.requirements) : "Not provided"),
+    field("Phone / WhatsApp", escapeHtml(data.phone || "Not provided")),
+    field("Website or profile", webLink(data.website)),
+    field("Services offered", escapeHtml(data.services || "Not provided")),
+    field("Message", data.message ? escapeMultiline(data.message) : "Not provided"),
     field("Received", escapeHtml(new Date().toISOString())),
   ].join("");
 
@@ -273,7 +270,7 @@ export async function sendTrialConfirmation(data: TrialApplicationData): Promise
       html: layout(
         "We've received your free trial application",
         `<h1 style="margin:0 0 20px;font-size:22px;font-weight:500;line-height:1.3;">Thanks, ${escapeHtml(firstName)}. Your free trial application has been received.</h1>
-    <p style="margin:0 0 16px;font-size:15px;">We'll review your details and reply by email about the next steps.</p>
+    <p style="margin:0 0 16px;font-size:15px;">We'll review your business details and contact you with the next steps.</p>
     <p style="margin:0 0 16px;font-size:15px;">The trial covers a professional landing page, an online booking system and a basic CRM. Your seven days start when your setup is ready, not today.</p>
     <p style="margin:0 0 16px;font-size:15px;">If you have a logo or photos of your work, you can send them by replying to this email.</p>
     <p style="margin:24px 0 0;font-size:15px;">Sabeeh<br><span style="color:#53657a;">OperantScale</span></p>`,

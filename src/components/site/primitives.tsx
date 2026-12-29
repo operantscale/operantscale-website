@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { BlurWords } from "@/components/site/reveal";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { trackEvent } from "@/lib/analytics";
@@ -72,6 +72,18 @@ export function ArrowDot({
   );
 }
 
+/**
+ * For a link to a section of the current page. The router keeps the scroll position when the
+ * address doesn't change, so a second click on the same link has to scroll by itself.
+ */
+export function jumpAgain(event: MouseEvent, hash: string | undefined) {
+  if (!hash || window.location.hash !== `#${hash}`) return;
+  const target = document.getElementById(hash);
+  if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  target.scrollIntoView();
+}
+
 type ButtonLinkProps = {
   to: SitePath;
   hash?: string;
@@ -100,7 +112,8 @@ export function ButtonLink({
       to={to}
       {...(hash ? { hash } : {})}
       {...(topic && to === "/contact" ? { search: { topic } } : {})}
-      onClick={() => {
+      onClick={(event) => {
+        jumpAgain(event, hash);
         if (track) trackEvent("cta_click", { cta_name: track.name, location: track.location });
       }}
       className={buttonClass(variant, arrow, className)}
@@ -118,17 +131,23 @@ export function TextLink({
   children,
   className,
   inverse = false,
+  track,
 }: {
   to: SitePath;
   hash?: string;
   children: ReactNode;
   className?: string;
   inverse?: boolean;
+  /** Analytics: name and location, for a link that is a call to action. */
+  track?: { name: string; location: string };
 }) {
   return (
     <Link
       to={to}
       {...(hash ? { hash } : {})}
+      onClick={() => {
+        if (track) trackEvent("cta_click", { cta_name: track.name, location: track.location });
+      }}
       className={cn(
         "arrow-link inline-flex items-center gap-2 text-[0.9375rem] font-medium underline decoration-1 underline-offset-[0.3em] transition-colors",
         inverse
@@ -237,6 +256,7 @@ export function ClosingCta({
   body = "Show us your website, Instagram page or current booking process. We'll review your setup and discuss what could work better for your detailing business.",
   location,
   trial = false,
+  hash,
   cta = trial ? TRIAL_CTA : "Request a Booking Audit",
   topic,
   showDemo = true,
@@ -246,6 +266,8 @@ export function ClosingCta({
   location: string;
   /** Links to /free-trial instead of the contact form. */
   trial?: boolean;
+  /** Section to jump to, such as the form when the prompt is on the page it links to. */
+  hash?: string;
   /** Button label; the default depends on `trial`. */
   cta?: string;
   /** Preselects this topic on the contact form. */
@@ -282,11 +304,17 @@ export function ClosingCta({
                 className="justify-between sm:justify-center"
                 track={{ name: trial ? "free_trial" : "lets_talk", location }}
                 {...(topic ? { topic } : {})}
+                {...(hash ? { hash } : {})}
               >
                 {cta}
               </ButtonLink>
               {showDemo && (
-                <TextLink to="/demo" inverse className="min-h-11 self-start sm:self-auto">
+                <TextLink
+                  to="/demo"
+                  inverse
+                  className="min-h-11 self-start sm:self-auto"
+                  track={{ name: "start_demo", location }}
+                >
                   Explore the Demo
                 </TextLink>
               )}
