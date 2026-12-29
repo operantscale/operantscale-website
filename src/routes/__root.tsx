@@ -33,6 +33,7 @@ import { ButtonLink, buttonClass, type SitePath } from "@/components/site/primit
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { CookieConsent } from "@/components/site/cookie-consent";
+import { TRIAL_BAR_SCRIPT } from "@/components/site/trial";
 
 const RECOVERY_LINKS: { to: SitePath; hash?: string; label: string; note: string }[] = [
   { to: "/", label: "Home", note: "Start from the top." },
@@ -43,6 +44,7 @@ const RECOVERY_LINKS: { to: SitePath; hash?: string; label: string; note: string
     note: "Websites, booking, CRM and follow-ups for detailers.",
   },
   { to: "/", hash: "how-it-works", label: "How it works", note: "How a project runs." },
+  { to: "/free-trial", label: "7-day free trial", note: "Landing page, booking and basic CRM." },
   { to: "/contact", label: "Contact", note: "Tell us about your business." },
 ];
 
@@ -105,11 +107,11 @@ function NotFoundComponent() {
             Back to home
           </ButtonLink>
           <ButtonLink
-            to="/contact"
+            to="/free-trial"
             variant="secondary"
-            track={{ name: "lets_talk", location: "not_found" }}
+            track={{ name: "free_trial", location: "not_found" }}
           >
-            Request a Booking Audit
+            Start Free Trial
           </ButtonLink>
         </>
       }
@@ -210,6 +212,7 @@ export const Route = createRootRoute({
         { rel: "manifest", href: "/favicon/site.webmanifest" },
       ],
       scripts: [
+        { children: TRIAL_BAR_SCRIPT },
         // Google Analytics is not loaded here. It loads only after the visitor
         // accepts analytics cookies (see CookieConsent and lib/analytics.ts).
         {
@@ -227,8 +230,9 @@ export const Route = createRootRoute({
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  // TRIAL_BAR_SCRIPT may add an attribute here before React starts.
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

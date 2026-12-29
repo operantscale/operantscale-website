@@ -3,12 +3,13 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Logo } from "./logo";
 import { ArrowDot, buttonClass } from "./primitives";
+import { TrialBar } from "./trial";
 import { trackEvent } from "@/lib/analytics";
 import { NAV_LINKS, type NavLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-function trackTalk(location: string) {
-  trackEvent("cta_click", { cta_name: "lets_talk", location });
+function trackTrial(location: string) {
+  trackEvent("cta_click", { cta_name: "free_trial", location });
 }
 
 /** Homepage sections the nav points at. */
@@ -62,6 +63,7 @@ export function SiteHeader() {
     pathname === "/"
       ? section !== "" && item.hash === section
       : (item.to === "/demo" && pathname.startsWith("/demo")) ||
+        (item.to === "/contact" && pathname === "/contact") ||
         // Service pages sit under the Services entry, which points at the homepage section.
         (item.hash === "what-we-do" && pathname.startsWith("/services/"));
 
@@ -80,7 +82,7 @@ export function SiteHeader() {
     if (!open) return () => {};
     // Everything behind the menu leaves the tab order and the accessibility tree.
     const background = document.querySelectorAll<HTMLElement>(
-      "main, footer, section[role='region']",
+      ".trial-bar, main, footer, section[role='region']",
     );
     background.forEach((el) => (el.inert = true));
     const toggle = toggleRef.current;
@@ -110,129 +112,147 @@ export function SiteHeader() {
   const raised = scrolled || open;
 
   return (
-    <header className="site-header fixed inset-x-0 top-0 z-50">
+    <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:text-background"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:text-background"
       >
         Skip to content
       </a>
-      <div className="page-container flex justify-center pt-3">
-        {/* One floating glass bar, centred; it tightens a little once the page scrolls. */}
-        <div
-          className={cn(
-            "relative flex h-[3.75rem] w-full items-center justify-between gap-3 rounded-full border pr-2 pl-3 backdrop-blur-xl backdrop-saturate-150 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none",
-            raised
-              ? "max-w-[62rem] border-border bg-background shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_16px_40px_-20px_rgb(11_37_69/0.35),0_2px_6px_-2px_rgb(11_37_69/0.08)]"
-              : "max-w-[70rem] border-border/60 bg-background/95 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset]",
-          )}
-        >
-          <Link
-            to="/"
-            aria-label="OperantScale home"
-            className="flex h-full shrink-0 items-center overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      {pathname !== "/free-trial" && <TrialBar />}
+      {/* No height of its own: it floats over the page, starting below the bar and then sticking. */}
+      <header className="site-header sticky top-0 z-50 h-0">
+        <div className="page-container flex justify-center pt-3">
+          {/* One floating glass bar, centred; it tightens a little once the page scrolls. */}
+          <div
+            className={cn(
+              "relative flex h-[3.75rem] w-full items-center justify-between gap-3 rounded-full border pr-2 pl-3 backdrop-blur-xl backdrop-saturate-150 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none",
+              raised
+                ? "max-w-[62rem] border-border bg-background shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_16px_40px_-20px_rgb(11_37_69/0.35),0_2px_6px_-2px_rgb(11_37_69/0.08)]"
+                : "max-w-[70rem] border-border/60 bg-background/95 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset]",
+            )}
           >
-            <Logo className="h-[3.3rem]" />
-          </Link>
-
-          <nav
-            aria-label="Primary"
-            onPointerLeave={() => setHover(null)}
-            className="relative hidden items-center md:flex"
-          >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "absolute top-1/2 h-9 -translate-y-1/2 rounded-full bg-muted transition-[left,width,opacity] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none",
-                hover ? "opacity-100" : "opacity-0",
-              )}
-              style={hover ?? undefined}
-            />
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.label}
-                to={item.to}
-                hash={item.hash}
-                onPointerEnter={trackHover}
-                data-current={isCurrent(item) || undefined}
-                className={cn(linkBase, "group/link text-muted-foreground")}
-              >
-                {item.label}
-                <ActiveDot />
-              </Link>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
             <Link
-              to="/contact"
-              onClick={() => trackTalk("header")}
-              className={buttonClass(
-                "primary",
-                true,
-                "hidden min-h-11 whitespace-nowrap pl-5 text-[0.875rem] md:max-lg:pr-5 shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
-              )}
+              to="/"
+              aria-label="OperantScale home"
+              className="flex h-full shrink-0 items-center overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              Request a Booking Audit
-              <span className="hidden lg:block">
-                <ArrowDot small />
-              </span>
+              <Logo className="h-[3.3rem]" />
             </Link>
-            <button
-              ref={toggleRef}
-              type="button"
-              className="inline-flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted md:hidden"
-              aria-expanded={open}
-              aria-controls="mobile-navigation"
-              aria-label={open ? "Close menu" : "Open menu"}
-              onClick={() => setOpen((value) => !value)}
+
+            <nav
+              aria-label="Primary"
+              onPointerLeave={() => setHover(null)}
+              className="relative hidden items-center md:flex"
             >
-              {open ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute top-1/2 h-9 -translate-y-1/2 rounded-full bg-muted transition-[left,width,opacity] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none",
+                  hover ? "opacity-100" : "opacity-0",
+                )}
+                style={hover ?? undefined}
+              />
+              {NAV_LINKS.map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  hash={item.hash}
+                  onPointerEnter={trackHover}
+                  data-current={isCurrent(item) || undefined}
+                  className={cn(linkBase, "group/link text-muted-foreground")}
+                >
+                  {item.label}
+                  <ActiveDot />
+                </Link>
+              ))}
+            </nav>
+
+            <div className="flex items-center gap-2">
+              <Link
+                to="/free-trial"
+                onClick={() => trackTrial("header")}
+                className={buttonClass(
+                  "primary",
+                  false,
+                  "min-h-10 px-4 text-[0.875rem] whitespace-nowrap max-[359px]:hidden md:hidden",
+                )}
+              >
+                Free Trial
+              </Link>
+              <Link
+                to="/free-trial"
+                onClick={() => trackTrial("header")}
+                className={buttonClass(
+                  "primary",
+                  true,
+                  "hidden min-h-11 whitespace-nowrap pl-5 text-[0.875rem] md:max-lg:pr-5 shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
+                )}
+              >
+                Start Free Trial
+                <span className="hidden lg:block">
+                  <ArrowDot small />
+                </span>
+              </Link>
+              <button
+                ref={toggleRef}
+                type="button"
+                className="inline-flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted md:hidden"
+                aria-expanded={open}
+                aria-controls="mobile-navigation"
+                aria-label={open ? "Close menu" : "Open menu"}
+                onClick={() => setOpen((value) => !value)}
+              >
+                {open ? <X className="size-5" /> : <Menu className="size-5" />}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {open && (
-        <div id="mobile-navigation" className="fixed inset-x-0 top-[5rem] bottom-0 md:hidden">
-          <button
-            type="button"
-            aria-label="Close menu"
-            tabIndex={-1}
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-foreground/20 backdrop-blur-sm"
-          />
-          <nav
-            aria-label="Mobile"
-            className="page-container relative mt-2 flex max-h-[calc(100%-1.5rem)] flex-col overflow-y-auto rounded-3xl border border-border bg-background p-3 shadow-[0_30px_60px_-30px_rgb(11_37_69/0.5)]"
-          >
-            {NAV_LINKS.map((item, index) => (
-              <Link
-                key={item.label}
-                to={item.to}
-                hash={item.hash}
-                // Section links keep the same path, so close the menu by hand.
-                // data-current, not aria-current: Link sets aria-current="page" itself for every "/" link.
-                onClick={() => setOpen(false)}
-                data-current={isCurrent(item) || undefined}
-                style={{ animationDelay: `${index * 40}ms` }}
-                className="hero-rise flex min-h-14 items-center justify-between rounded-2xl px-4 text-[1.25rem] font-medium tracking-[-0.01em] transition-colors hover:bg-muted data-[current=true]:bg-muted data-[current=true]:text-accent"
-              >
-                {item.label}
-                <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
-              </Link>
-            ))}
-            <Link
-              to="/contact"
-              onClick={() => trackTalk("mobile_menu")}
-              className={buttonClass("primary", true, "mt-3 min-h-13 justify-between text-base")}
+        {open && (
+          <div id="mobile-navigation" className="absolute inset-x-0 top-[5rem] md:hidden">
+            <button
+              type="button"
+              aria-label="Close menu"
+              tabIndex={-1}
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 -z-10 bg-foreground/20 backdrop-blur-sm"
+            />
+            <nav
+              aria-label="Mobile"
+              className="page-container relative mt-2 flex max-h-[calc(100dvh-9rem)] flex-col overflow-y-auto rounded-3xl border border-border bg-background p-3 shadow-[0_30px_60px_-30px_rgb(11_37_69/0.5)]"
             >
-              Request a Booking Audit
-              <ArrowDot />
-            </Link>
-          </nav>
-        </div>
-      )}
-    </header>
+              {NAV_LINKS.map((item, index) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  hash={item.hash}
+                  // Section links keep the same path, so close the menu by hand.
+                  // data-current, not aria-current: Link sets aria-current="page" itself for every "/" link.
+                  onClick={() => setOpen(false)}
+                  data-current={isCurrent(item) || undefined}
+                  style={{ animationDelay: `${index * 40}ms` }}
+                  className="hero-rise flex min-h-14 items-center justify-between rounded-2xl px-4 text-[1.25rem] font-medium tracking-[-0.01em] transition-colors hover:bg-muted data-[current=true]:bg-muted data-[current=true]:text-accent"
+                >
+                  {item.label}
+                  <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
+                </Link>
+              ))}
+              <Link
+                to="/free-trial"
+                onClick={() => {
+                  setOpen(false);
+                  trackTrial("mobile_menu");
+                }}
+                className={buttonClass("primary", true, "mt-3 min-h-13 justify-between text-base")}
+              >
+                Start Free Trial
+                <ArrowDot />
+              </Link>
+            </nav>
+          </div>
+        )}
+      </header>
+    </>
   );
 }

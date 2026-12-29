@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
+import { HomeTrial } from "@/components/site/trial";
 import { ClosingCta } from "@/components/site/primitives";
 import { HomeHero } from "@/components/site/home/home-hero";
 import { WhatWeBuild } from "@/components/site/home/what-we-build";
@@ -62,9 +63,15 @@ function HomePage() {
         <HomeMarquee />
         <HomeProblem />
         <WhatWeBuild />
+        <HomeTrial />
         <HomeProcess />
         <HomeFaq />
-        <ClosingCta location="home_final" />
+        <ClosingCta
+          trial
+          title="See how it works for your own detailing business."
+          body="Apply with a few details about your business. We set up your landing page, booking system and basic CRM, and you use them free for seven days."
+          location="home_final"
+        />
       </main>
       <SiteFooter />
     </>

@@ -2,9 +2,16 @@ import type { LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { DemoBadge } from "@/components/site/demos";
 import { FaqList, type Faq } from "@/components/site/faq-list";
-import { Breadcrumbs, ButtonLink, ClosingCta, type SitePath } from "@/components/site/primitives";
+import {
+  Breadcrumbs,
+  ButtonLink,
+  ClosingCta,
+  Eyebrow,
+  type SitePath,
+} from "@/components/site/primitives";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { TrialBand, type TrialNote } from "@/components/site/trial";
 import { ORGANIZATION_ID, getBreadcrumbSchema, getCanonicalUrl, jsonLd } from "@/lib/seo";
 import type { ContactTopic, ServicePath } from "@/lib/site";
 import { useRevealState } from "@/lib/use-reveal-state";
@@ -59,15 +66,6 @@ export function serviceSchemas({
       })),
     }),
   ];
-}
-
-export function Eyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="flex items-center gap-2.5 text-[0.6875rem] font-medium tracking-[0.07em] text-frame uppercase sm:text-[0.75rem] sm:tracking-[0.14em]">
-      <span aria-hidden="true" className="h-px w-6 shrink-0 bg-accent" />
-      {children}
-    </p>
-  );
 }
 
 type Included = {
@@ -195,6 +193,7 @@ export function ServicePage({
   beforeExample,
   example,
   afterExample,
+  trial,
   faqTitle,
   faqs,
   closing,
@@ -217,6 +216,8 @@ export function ServicePage({
   beforeExample?: ReactNode;
   afterExample?: ReactNode;
   example: { title: string; body: ReactNode; visual: ReactNode };
+  /** How the free trial relates to this service. Say so plainly when it is not included. */
+  trial: TrialNote;
   faqTitle: string;
   faqs: readonly Faq[];
   closing: { title: string; body: string };
@@ -338,6 +339,8 @@ export function ServicePage({
         </section>
 
         {afterExample}
+
+        <TrialBand {...trial} location={`${location}_trial`} />
 
         <section
           id="faq"

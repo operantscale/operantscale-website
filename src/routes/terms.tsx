@@ -9,7 +9,7 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     ...pageHead({
       title: "Terms of Use | OperantScale",
-      description: "The terms that apply when you use the OperantScale website and contact form.",
+      description: "The terms that apply when you use the OperantScale website and its forms.",
       path: "/terms",
     }),
     scripts: [jsonLd(getBreadcrumbSchema([{ name: "Terms", path: "/terms" }]))],
@@ -27,7 +27,7 @@ function TermsPage() {
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <header className="lg:col-span-4">
               <h1 className="display-lg">Terms of Use</h1>
-              <p className="tech-label mt-4">Last updated 23 December 2026</p>
+              <p className="tech-label mt-4">Last updated 29 December 2026</p>
             </header>
 
             <div className="space-y-10 text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 lg:col-start-6">
@@ -58,8 +58,10 @@ function TermsPage() {
               <section>
                 <h2 className="text-lg font-medium text-foreground">Engagements</h2>
                 <p className="mt-3">
-                  Sending a message through the contact form does not create an agreement. Any work
-                  is covered by a separate written agreement between OperantScale and the client.
+                  Sending a message or applying for the free trial through this website does not
+                  create an agreement, and we review each trial application before setting anything
+                  up. Any work is covered by a separate written agreement between OperantScale and
+                  the client.
                 </p>
               </section>
               <section>

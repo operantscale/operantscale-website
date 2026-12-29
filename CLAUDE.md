@@ -23,10 +23,11 @@ TanStack Start (React 19, SSR, file-based routing) · Vite 8 · Tailwind CSS v4 
 ## Repository map
 
 ```
-src/routes/            pages (__root.tsx, index, contact, privacy-policy, terms); routeTree.gen.ts is generated
+src/routes/            pages (__root.tsx, index, free-trial, contact, privacy-policy, terms); routeTree.gen.ts is generated
 src/components/site/   header, footer, logo, primitives.tsx, reveal.tsx, cookie-consent.tsx, home/ sections
 src/components/ui/     magic-text.tsx
 src/lib/               seo.ts, site.ts (shared content), analytics.ts, consent.ts, discovery.functions.ts (server fn),
+                       free-trial.ts (the offer), trial.functions.ts (application),
                        email-service.ts, mongo.server.ts, spam.ts, motion.ts, use-reveal-state.ts, utils.ts
 src/styles.css         brand tokens, @font-face, type utilities, animations
 public/                fonts, favicons, og-image.png, logo, robots.txt, sitemap.xml, llms.txt

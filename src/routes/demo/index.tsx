@@ -175,7 +175,13 @@ function DemoPage() {
             </ol>
           </section>
         </div>
-        <ClosingCta location="demo_final" showDemo={false} />
+        <ClosingCta
+          trial
+          title="Want a setup like this for your own business?"
+          body="The free trial gives you a landing page, an online booking system and a basic CRM built around your services. It is simpler than this demo, and it's yours to try for seven days."
+          location="demo_final"
+          showDemo={false}
+        />
       </main>
       <SiteFooter />
     </>

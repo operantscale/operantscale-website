@@ -653,6 +653,10 @@
 ::view-transition-new(root) {
   animation: page-in 520ms var(--ease-out) 80ms both;
 }
+/* Closed by the visitor; the attribute is set before the first paint (see trial.tsx). */
+html[data-trial-bar="closed"] .trial-bar {
+  display: none;
+}
 /* The floating header stays put while the page underneath changes. */
 .site-header {
   view-transition-name: site-header;

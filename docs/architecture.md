@@ -35,14 +35,17 @@ src/
                              analytics tracker, 404 and error recovery pages
     index.tsx                homepage + WebSite JSON-LD
     contact.tsx              enquiry form page + BreadcrumbList JSON-LD
+    free-trial.tsx           7-day free trial: offer, preview, FAQ and application form (#apply)
     privacy-policy.tsx, terms.tsx
   components/site/
-    site-header.tsx          fixed header, active-section dot, mobile menu, skip link
+    site-header.tsx          free trial bar, sticky header, active-section dot, mobile menu, skip link
     site-footer.tsx          nav, solutions, email, Instagram, legal links
     logo.tsx                 WebP logo with width/height
     primitives.tsx           SitePath type, buttonClass, ButtonLink, TextLink, ArrowDot,
                              Breadcrumbs, ClosingCta
     reveal.tsx               BlurWords
+    form.tsx                 parts of an enquiry form, shared by contact and free trial
+    trial.tsx                TrialBar, HomeTrial, TrialBand (service pages)
     service-page.tsx         ServicePage: the one layout behind every /services page, plus its JSON-LD
     service-visuals.tsx      hero visuals and examples for the service pages (captures in public/demo-shots/services)
     faq-list.tsx             FaqList accordion, shared by the homepage and service pages
@@ -53,7 +56,13 @@ src/
     site.ts                  NAV_LINKS, SERVICES, CONTACT_TOPICS
     analytics.ts             GA4 wrapper: enable/disable on consent, trackPageView, trackEvent
     consent.ts               analytics consent storage and events
-    discovery.functions.ts   zod schema + submitDiscoveryRequest server function
+    free-trial.ts            free trial scope, FAQ and CTA label: the one source for the offer
+    form-fields.ts           field rules and visitor messages shared by both forms
+    use-site-form.ts         form state, validation, sending and analytics, shared by both forms
+    discovery.functions.ts   contact form: schema + submitDiscoveryRequest
+    trial.functions.ts       free trial: schema + submitTrialApplication
+    submissions.server.ts    spam checks, save, then email; shared by both server functions
+    trial.server.ts          id that makes a resent application count once
     email-service.ts         Resend admin notification + visitor confirmation
     spam.ts                  in-memory rate limit, minimum fill time
     motion.ts                useReducedMotionSafe
@@ -106,13 +115,21 @@ One application inside this site. `/demo` is the entry page, `/demo/booking` the
 6. Inserts into MongoDB first (source of truth); only then sends emails.
 7. Returns `{ ok, emailDeliverySucceeded }`. Only predefined visitor-safe messages leave the server.
 
+Steps 2 to 7 live in `receiveSubmission()` (`src/lib/submissions.server.ts`) and are shared with the free trial application.
+
+## Server function: free trial application
+
+`submitTrialApplication` (POST) in `src/lib/trial.functions.ts`, used by `/free-trial#apply`. Same steps as above with its own schema: name, business name, email, phone, services and business description are required; website, Instagram or Facebook and other requirements are optional.
+
+It saves to `enquiries` with `type: "free_trial"`. The `_id` is a hash of the answers and the UTC date, so the same application sent twice in a day is stored, emailed and counted once: the second call returns `duplicate: true` and the page skips `generate_lead`.
+
 In development it calls `process.loadEnvFile()` to load `.env` inside the Nitro worker.
 
 ## MongoDB Atlas
 
 - Free cluster `operantscale` (M0, AWS us-east-1, next to the Vercel functions), 512 MB, 500 connections. No automatic backups on this tier.
 - One connection per server instance, in `src/lib/mongo.server.ts`. Database `operantscale`.
-- `enquiries`: `fullName`, `workEmail`, `businessName`, `phone`, `website`, `topics`, `bookingMethod`, `message`, `createdAt`. Kept until deleted by hand.
+- `enquiries`: `fullName`, `workEmail`, `businessName`, `phone`, `website`, `topics`, `bookingMethod`, `message`, `createdAt`. Free trial applications also have `type`, `social`, `services` and `requirements`. Kept until deleted by hand.
 - `demo_workspaces` and `demo_photos`: demo data only, deleted by TTL indexes. Photos are stored as binary.
 - Nothing to set up by hand: MongoDB creates collections on first use, and the store creates its indexes before it saves the first workspace. The database user needs `readWrite` on `operantscale`.
 - Until 2026-12-29 enquiries were stored in Supabase (`discovery_requests`). Existing enquiries were copied over on 2026-12-29.
@@ -130,7 +147,7 @@ The sender comes from `RESEND_FROM_EMAIL` (fallback `OperantScale <noreply@opera
 
 - **GA4** (measurement id in `src/lib/analytics.ts`) is **consent-gated** (since 2026-12-19). Nothing Google-related is in the server HTML. `enableGoogleAnalytics()` injects `gtag/js` only after the visitor accepts analytics in `CookieConsent`; it first sets Consent Mode defaults (all four signals `denied`), then grants `analytics_storage` only, and configures `send_page_view: false`, `allow_google_signals: false`, `allow_ad_personalization_signals: false`. Page views are sent manually on route change, only while consent is `granted`; accepting sends the current page. `trackEvent()` is a no-op without consent.
 - **Consent** (`src/lib/consent.ts`, `src/components/site/cookie-consent.tsx`): choice stored in `localStorage` key `os_consent` (`{version:1, analytics, updatedAt}`), never sent to a server. Banner shows on first visit (client-only, after hydration); Accept and Reject are the same `secondary` button side by side; "Manage preferences" expands details. "Cookie settings" in the footer and on the privacy page reopens the panel. Reject or withdraw sets `ga-disable-<id>`, sends `consent update denied`, and deletes `_ga`, `_ga_*` and `_gid` cookies on every level of the hostname. A page reload is not needed.
-- Events: `cta_click` (with `cta_name`, `location`), `contact_page_view`, `form_start`, `form_submit`, `form_success` (form name `operational_discovery`, used by GA4 key events), `email_click`, `generate_lead` (enquiry saved by the server, skipped when the honeypot is filled), `demo_started`, `crm_view_opened`, `customer_flow_completed` (with `flow`: `booking` or `quote`). The demo sends `demo_opened`, `demo_booking_started`, `demo_booking_submitted`, `demo_crm_opened`, `demo_quote_created`, `demo_follow_up_completed` and `demo_reset`, without any record contents or ids. `demo_started`, `crm_view_opened` and `customer_flow_completed` belonged to the earlier sandbox and are no longer sent. Lead data and anything typed in the demo are never sent to GA.
+- Events: `cta_click` (with `cta_name`, `location`), `contact_page_view`, `form_start`, `form_submit`, `form_success` (`form_name` is `operational_discovery` for the contact form, used by GA4 key events, and `free_trial_application` for the free trial), `email_click`, `generate_lead` (enquiry saved by the server, skipped when the honeypot is filled or the application was already received); every link to the free trial sends `cta_click` with `cta_name: free_trial` and its `location`, `demo_started`, `crm_view_opened`, `customer_flow_completed` (with `flow`: `booking` or `quote`). The demo sends `demo_opened`, `demo_booking_started`, `demo_booking_submitted`, `demo_crm_opened`, `demo_quote_created`, `demo_follow_up_completed` and `demo_reset`, without any record contents or ids. `demo_started`, `crm_view_opened` and `customer_flow_completed` belonged to the earlier sandbox and are no longer sent. Lead data and anything typed in the demo are never sent to GA.
 - Legacy: `linkedin_click` listener in `__root.tsx` and `demo_interaction` event type remain, but the site has no LinkedIn links and nothing sends `demo_interaction`.
 - **Vercel Web Analytics** and **Speed Insights** components render in `RootComponent` for every visitor, independent of the GA consent. Vercel documents both as cookieless (Web Analytics identifies visits by a request hash discarded after 24 hours; Speed Insights records anonymous Web Vitals). Whether they need consent in every jurisdiction is a legal question, not settled here (see `docs/security.md`, Privacy).
 

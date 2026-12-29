@@ -1,100 +1,38 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 
-import { cleanLine, cleanText } from "./clean";
 import { sendAdminNotification, sendUserConfirmation } from "./email-service";
-import { getDb } from "./mongo.server";
+import {
+  addressField,
+  businessNameField,
+  emailField,
+  fullNameField,
+  line,
+  paragraph,
+  PHONE_PATTERN,
+  spamFields,
+  SUBMISSION_MESSAGES,
+  type SubmissionResult,
+} from "./form-fields";
 import { BOOKING_METHODS, CONTACT_TOPICS } from "./site";
-import { isRateLimited, MIN_FILL_TIME_MS } from "./spam";
+import { receiveSubmission } from "./submissions.server";
 
 const PROFILE_ERROR =
   "Enter a website like mydetailing.com or an Instagram handle like @mydetailing";
-
-/**
- * Accepts a full URL, a bare domain ("mydetailing.com"), an Instagram handle
- * ("@mydetailing") or "instagram.com/mydetailing" and returns an https URL.
- * Returns null for anything that does not look like a real address.
- */
-export function normaliseProfile(input: string): string | null {
-  const value = input.trim();
-  if (!value) return null;
-
-  const handle = /^@([A-Za-z0-9._]{1,30})$/.exec(value);
-  if (handle) return `https://www.instagram.com/${handle[1]}/`;
-
-  if (/\s/.test(value)) return null;
-  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
-
-  let url: URL;
-  try {
-    url = new URL(withScheme);
-  } catch {
-    return null;
-  }
-
-  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-  if (url.username || url.password) return null;
-  // A real public host: labels of letters, digits and hyphens, ending in a 2+ letter TLD.
-  if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(url.hostname)) return null;
-  return url.toString();
-}
-
 const PHONE_ERROR = "Enter a phone number like +1 555 000 0000, or leave this empty";
 
 /* ------------------------------------------------------------------ */
 /* Schema (shared by the browser and the server)                       */
 /* ------------------------------------------------------------------ */
 
-const line = (max: number, tooLong: string) =>
-  z.string().default("").transform(cleanLine).pipe(z.string().max(max, tooLong));
-
 export const discoverySchema = z.object({
-  fullName: z
-    .string()
-    .default("")
-    .transform(cleanLine)
-    .pipe(
-      z
-        .string()
-        .min(1, "Please enter your name")
-        .min(2, "Please enter your full name")
-        .max(100, "Please keep your name under 100 characters"),
-    ),
-  workEmail: z
-    .string()
-    .default("")
-    .transform(cleanLine)
-    .pipe(
-      z
-        .string()
-        .min(1, "Please enter your email address")
-        .max(254, "That email address is too long")
-        // Checked only once the address is present and short enough, so the first message stays the most useful one.
-        .pipe(z.email("Enter an email address like name@example.com")),
-    ),
-  businessName: z
-    .string()
-    .default("")
-    .transform(cleanLine)
-    .pipe(
-      z
-        .string()
-        .min(1, "Please enter your business name")
-        .max(150, "Please keep the business name under 150 characters"),
-    ),
+  fullName: fullNameField,
+  workEmail: emailField,
+  businessName: businessNameField,
   phone: line(30, PHONE_ERROR).pipe(
-    z.string().refine((value) => !value || /^\+?[\d\s().-]{6,}$/.test(value), PHONE_ERROR),
+    z.string().refine((value) => !value || PHONE_PATTERN.test(value), PHONE_ERROR),
   ),
-  profile: line(200, "Please keep the address under 200 characters").transform((value, ctx) => {
-    if (!value) return "";
-    const url = normaliseProfile(value);
-    if (!url) {
-      ctx.addIssue({ code: "custom", message: PROFILE_ERROR });
-      return z.NEVER;
-    }
-    return url;
-  }),
+  profile: addressField(PROFILE_ERROR),
   // Several topics may be picked; stored and emailed as one comma-separated line.
   helpTopic: z
     .array(z.enum(CONTACT_TOPICS), { error: "Please choose from the options shown" })
@@ -104,78 +42,12 @@ export const discoverySchema = z.object({
   bookingMethod: z
     .enum(["", ...BOOKING_METHODS], { error: "Please choose from the options shown" })
     .default(""),
-  additionalContext: z
-    .string()
-    .default("")
-    .transform(cleanText)
-    .pipe(z.string().max(2000, "Please keep this under 2,000 characters")),
-  /** Honeypot: hidden from people, so anything typed here came from a bot. */
-  company_url_confirm: z.string().max(500).default(""),
-  /** Milliseconds between the form appearing and being sent. */
-  elapsedMs: z.number().int().nonnegative().max(1e10),
+  additionalContext: paragraph(2000),
+  ...spamFields,
 });
 
 export type DiscoveryFormInput = z.input<typeof discoverySchema>;
 export type DiscoveryInput = z.output<typeof discoverySchema>;
-export type DiscoverySubmissionResult = { ok: true; emailDeliverySucceeded: boolean };
-
-/**
- * The only messages the server ever sends to visitors. The page shows one of
- * these, or its own generic message for anything else.
- */
-export const SUBMISSION_MESSAGES = {
-  generic: "We couldn't send your message just now. Please try again.",
-  tooFast: "That was quicker than we expected. Please wait a few seconds and send it again.",
-  rateLimited: "We've received several messages from you in a short time. Please try again later.",
-} as const;
-
-class VisitorError extends Error {}
-
-/* ------------------------------------------------------------------ */
-/* Storage                                                             */
-/* ------------------------------------------------------------------ */
-
-function getRequiredEnv(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) throw new Error(`Missing required environment variable: ${name}`);
-  return value;
-}
-
-function loadLocalEnvironment(): void {
-  // Nitro can execute a server function in a worker whose process environment
-  // was created before Vite loaded `.env`. Load it again for local development;
-  // deployed environments continue to use their platform-provided variables.
-  if (process.env["NODE_ENV"] === "production") return;
-
-  try {
-    process.loadEnvFile();
-  } catch {
-    // A local `.env` file is optional for source control and CI. The required
-    // variable check below provides the actionable error when it is absent.
-  }
-}
-
-async function insertDiscoveryRequest(data: DiscoveryInput): Promise<void> {
-  try {
-    await getDb(getRequiredEnv("MONGODB_URI"))
-      .collection("enquiries")
-      .insertOne({
-        fullName: data.fullName,
-        workEmail: data.workEmail,
-        businessName: data.businessName,
-        phone: data.phone || null,
-        website: data.profile || null,
-        topics: data.helpTopic,
-        bookingMethod: data.bookingMethod || null,
-        message: data.additionalContext || null,
-        createdAt: new Date(),
-      });
-  } catch (error) {
-    // Only the kind of error: a driver error can hold the enquiry or the server's address.
-    console.error("Saving the enquiry failed:", error instanceof Error ? error.name : "unknown");
-    throw new VisitorError(SUBMISSION_MESSAGES.generic);
-  }
-}
 
 /* ------------------------------------------------------------------ */
 /* Server function                                                     */
@@ -205,54 +77,33 @@ export const submitDiscoveryRequest = createServerFn({ method: "POST" })
     assertBoundedDiscoveryInput(input);
     return discoverySchema.parse(input);
   })
-  .handler(async ({ data }): Promise<DiscoverySubmissionResult> => {
-    try {
-      // Bots fill every field. Pretend it worked so they do not adapt, but store and send nothing.
-      if (data.company_url_confirm) return { ok: true, emailDeliverySucceeded: false };
+  .handler(({ data }): Promise<SubmissionResult> => {
+    const emailData = {
+      fullName: data.fullName,
+      workEmail: data.workEmail,
+      businessName: data.businessName,
+      phone: data.phone || undefined,
+      profileUrl: data.profile || undefined,
+      helpTopic: data.helpTopic,
+      bookingMethod: data.bookingMethod || undefined,
+      additionalContext: data.additionalContext || undefined,
+      submittedAt: new Date(),
+    };
 
-      if (data.elapsedMs < MIN_FILL_TIME_MS) throw new VisitorError(SUBMISSION_MESSAGES.tooFast);
-
-      // Vercel sets X-Forwarded-For itself, so it is safe to read here.
-      if (isRateLimited(getRequestIP({ xForwardedFor: true }) ?? "unknown"))
-        throw new VisitorError(SUBMISSION_MESSAGES.rateLimited);
-
-      loadLocalEnvironment();
-      getRequiredEnv("MONGODB_URI");
-      getRequiredEnv("RESEND_API_KEY");
-
-      // Storage is the source of truth: no email is attempted until it succeeds.
-      await insertDiscoveryRequest(data);
-
-      const emailData = {
+    return receiveSubmission({
+      company_url_confirm: data.company_url_confirm,
+      elapsedMs: data.elapsedMs,
+      record: {
         fullName: data.fullName,
         workEmail: data.workEmail,
         businessName: data.businessName,
-        phone: data.phone || undefined,
-        profileUrl: data.profile || undefined,
-        helpTopic: data.helpTopic,
-        bookingMethod: data.bookingMethod || undefined,
-        additionalContext: data.additionalContext || undefined,
-        submittedAt: new Date(),
-      };
-
-      const adminEmailResult = await sendAdminNotification(emailData);
-      if (!adminEmailResult.success)
-        console.error("Admin email failed after saving request:", adminEmailResult.error);
-
-      const userEmailResult = await sendUserConfirmation(emailData);
-      if (!userEmailResult.success)
-        console.error("Confirmation email failed after saving request:", userEmailResult.error);
-
-      return {
-        ok: true,
-        // This anonymous status lets the client count a completed conversion
-        // without ever sending lead data to Google Analytics.
-        emailDeliverySucceeded: adminEmailResult.success && userEmailResult.success,
-      };
-    } catch (error) {
-      // Only our own visitor-safe messages leave the server; never config or database details.
-      if (error instanceof VisitorError) throw new Error(error.message);
-      console.error("Enquiry submission failed:", error);
-      throw new Error(SUBMISSION_MESSAGES.generic);
-    }
+        phone: data.phone || null,
+        website: data.profile || null,
+        topics: data.helpTopic,
+        bookingMethod: data.bookingMethod || null,
+        message: data.additionalContext || null,
+      },
+      notifyOwner: () => sendAdminNotification(emailData),
+      confirmToVisitor: () => sendUserConfirmation(emailData),
+    });
   });

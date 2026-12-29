@@ -1,38 +1,39 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUpRight, Check, LoaderCircle } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
+import { useEffect, type CSSProperties } from "react";
 import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-  type ReactNode,
-} from "react";
-import { Eyebrow } from "@/components/site/service-page";
+  ErrorSummary,
+  Field,
+  FormFailure,
+  Honeypot,
+  RequiredNote,
+  SentCard,
+  SubmitRow,
+  cardClass,
+  controlClass,
+} from "@/components/site/form";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import {
-  ArrowDot,
   Breadcrumbs,
+  Eyebrow,
+  InlineLink,
   StepNumber,
   TextLink,
-  buttonClass,
 } from "@/components/site/primitives";
-import {
-  discoverySchema,
-  submitDiscoveryRequest,
-  SUBMISSION_MESSAGES,
-} from "@/lib/discovery.functions";
+import { discoverySchema, submitDiscoveryRequest } from "@/lib/discovery.functions";
 import { trackEvent } from "@/lib/analytics";
 import { getBreadcrumbSchema, jsonLd, pageHead, siteConfig } from "@/lib/seo";
 import {
   BOOKING_METHODS,
   CALENDAR_URL,
   CONTACT_TOPICS,
+  TRIAL_TOPIC,
   isContactTopic,
   type ContactTopic,
 } from "@/lib/site";
+import { useSiteForm } from "@/lib/use-site-form";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/contact")({
@@ -56,33 +57,7 @@ export const Route = createFileRoute("/contact")({
 
 const FORM_NAME = "operational_discovery"; // GA4 key events depend on this name.
 
-type FieldName =
-  | "fullName"
-  | "businessName"
-  | "workEmail"
-  | "phone"
-  | "profile"
-  | "helpTopic"
-  | "bookingMethod"
-  | "additionalContext";
-type TextField = Exclude<FieldName, "helpTopic">;
-type Values = Record<TextField, string> & {
-  helpTopic: ContactTopic[];
-};
-type Errors = Partial<Record<FieldName, string>>;
-
-const FIELD_ORDER: FieldName[] = [
-  "fullName",
-  "businessName",
-  "workEmail",
-  "phone",
-  "profile",
-  "helpTopic",
-  "bookingMethod",
-  "additionalContext",
-];
-
-const FIELD_LABELS: Record<FieldName, string> = {
+const FIELD_LABELS = {
   fullName: "Full name",
   businessName: "Business name",
   workEmail: "Email address",
@@ -92,20 +67,6 @@ const FIELD_LABELS: Record<FieldName, string> = {
   bookingMethod: "How do most customers book with you today?",
   additionalContext: "What's happening with your enquiries and bookings today?",
 };
-
-function validate(values: Values) {
-  const result = discoverySchema.safeParse({ ...values, elapsedMs: 0 });
-  const errors: Errors = {};
-  if (!result.success) {
-    for (const issue of result.error.issues) {
-      const key = issue.path[0] as FieldName;
-      if (FIELD_LABELS[key] && !errors[key]) errors[key] = issue.message;
-    }
-  }
-  return { result, errors };
-}
-
-const KNOWN_MESSAGES = new Set<string>(Object.values(SUBMISSION_MESSAGES));
 
 const NEXT_STEPS = [
   "We review your enquiry.",
@@ -176,6 +137,10 @@ function ContactIntro() {
         website, enquiry process and booking experience, then discuss practical improvements for
         your detailing business.
       </p>
+      <p className="hero-rise mt-4 text-[0.9375rem]" style={rise(190)}>
+        Want to try a setup first?{" "}
+        <InlineLink to="/free-trial">See the 7-day free trial</InlineLink>.
+      </p>
     </>
   );
 }
@@ -245,42 +210,36 @@ function NextSteps() {
 /* Form                                                                */
 /* ------------------------------------------------------------------ */
 
-const controlClass =
-  "block w-full scroll-mt-32 rounded-[0.625rem] border border-[#e3e8ee] bg-[#f5f7fa] px-4 text-base text-foreground transition-[border-color,box-shadow,background-color] duration-[var(--dur-micro)] ease-[var(--ease-standard)] placeholder:text-muted-foreground hover:border-[#cfd7e1] focus:border-accent focus:bg-white focus:shadow-[0_0_0_4px_rgb(0_102_255/0.12)] focus:outline-none aria-[invalid=true]:border-destructive aria-[invalid=true]:bg-white aria-[invalid=true]:focus:shadow-[0_0_0_4px_rgb(180_35_24/0.12)]";
-
-/** Shared card around the form and its sent state. */
-const cardClass =
-  "rounded-[1.25rem] border border-border bg-card p-6 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_24px_48px_-32px_rgb(11_37_69/0.25)] sm:p-10";
-
-const MESSAGE_MAX = 2000;
+type Values = Record<Exclude<keyof typeof FIELD_LABELS, "helpTopic">, string> & {
+  helpTopic: ContactTopic[];
+};
 
 function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
   const submit = useServerFn(submitDiscoveryRequest);
-  const [values, setValues] = useState<Values>({
-    fullName: "",
-    businessName: "",
-    workEmail: "",
-    phone: "",
-    profile: "",
-    helpTopic: initialTopic ? [initialTopic] : [],
-    bookingMethod: "",
-    additionalContext: "",
+  const form = useSiteForm<Values>({
+    formName: FORM_NAME,
+    initial: {
+      fullName: "",
+      businessName: "",
+      workEmail: "",
+      phone: "",
+      profile: "",
+      helpTopic: initialTopic ? [initialTopic] : [],
+      bookingMethod: "",
+      additionalContext: "",
+    },
+    labels: FIELD_LABELS,
+    schema: discoverySchema,
+    send: (values, spam) =>
+      submit({
+        data: {
+          ...values,
+          ...spam,
+          bookingMethod: BOOKING_METHODS.find((m) => m === values.bookingMethod) ?? "",
+        },
+      }),
   });
-  const [errors, setErrors] = useState<Errors>({});
-  const [showSummary, setShowSummary] = useState(false);
-  const [status, setStatus] = useState<"idle" | "sending" | "failed" | "sent">("idle");
-  const [failure, setFailure] = useState("");
-  const [confirmationSent, setConfirmationSent] = useState(false);
-
-  const honeypot = useRef<HTMLInputElement>(null);
-  const shownAt = useRef(0);
-  const started = useRef(false);
-  const summaryRef = useRef<HTMLDivElement>(null);
-  const successRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    shownAt.current = Date.now();
-  }, []);
+  const { values, setValues, status } = form;
 
   // Arriving from a service link (?topic=...) after the form has mounted.
   useEffect(() => {
@@ -290,189 +249,65 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
           ? current
           : { ...current, helpTopic: [...current.helpTopic, initialTopic] },
       );
-  }, [initialTopic]);
-
-  useEffect(() => {
-    if (status === "sent") successRef.current?.focus();
-  }, [status]);
-
-  const onFocus = () => {
-    if (started.current) return;
-    started.current = true;
-    trackEvent("form_start", { form_name: FORM_NAME });
-  };
-
-  const update = (name: FieldName, value: Values[FieldName]) => {
-    const next = { ...values, [name]: value };
-    setValues(next);
-    // Once a field shows an error, re-check it as the visitor types so it clears when fixed.
-    if (errors[name]) setErrors((current) => ({ ...current, [name]: validate(next).errors[name] }));
-  };
-
-  const onBlur = (name: TextField) => {
-    // Empty required fields are flagged on submit, not while tabbing through.
-    if (!values[name].trim() && !errors[name]) return;
-    setErrors((current) => ({ ...current, [name]: validate(values).errors[name] }));
-  };
-
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (status === "sending") return;
-
-    const { result, errors: found } = validate(values);
-    setErrors(found);
-    if (!result.success) {
-      setShowSummary(true);
-      // Wait for the summary to render, then move focus to it.
-      requestAnimationFrame(() => summaryRef.current?.focus());
-      return;
-    }
-
-    setShowSummary(false);
-    setFailure("");
-    setStatus("sending");
-    trackEvent("form_submit", { form_name: FORM_NAME });
-
-    try {
-      const response = await submit({
-        data: {
-          ...values,
-          bookingMethod: BOOKING_METHODS.find((m) => m === values.bookingMethod) ?? "",
-          company_url_confirm: honeypot.current?.value ?? "",
-          elapsedMs: Math.max(0, Date.now() - shownAt.current),
-        },
-      });
-      if (!response?.ok) throw new Error(SUBMISSION_MESSAGES.generic);
-      // The server saved the enquiry. It also answers ok to a filled honeypot, which is no lead.
-      if (!honeypot.current?.value) trackEvent("generate_lead", { form_name: FORM_NAME });
-      if (response.emailDeliverySucceeded) {
-        // Primary GA4 key event. No personal data is sent.
-        trackEvent("form_success", { form_name: FORM_NAME });
-      }
-      setConfirmationSent(response.emailDeliverySucceeded);
-      setStatus("sent");
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "";
-      setFailure(KNOWN_MESSAGES.has(message) ? message : SUBMISSION_MESSAGES.generic);
-      setStatus("failed");
-    }
-  };
+  }, [initialTopic, setValues]);
 
   if (status === "sent") {
     const firstName = values.fullName.trim().split(/\s+/)[0];
     return (
-      <div role="status" className={cardClass}>
-        <span
-          aria-hidden="true"
-          className="sent-pop flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-[0_0_0_8px_rgb(0_102_255/0.12)]"
-        >
-          <Check className="size-5" strokeWidth={2.5} />
-        </span>
-        <h2
-          ref={successRef}
-          tabIndex={-1}
-          className="hero-rise mt-7 max-w-[22ch] type-title focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-          style={rise(120)}
-        >
-          Thanks for reaching out{firstName ? `, ${firstName}` : ""}.
-        </h2>
-        <p className="hero-rise lede mt-4 max-w-[34rem]" style={rise(200)}>
-          Your enquiry has been received. We'll review the details and get back to you at{" "}
-          <span className="font-medium text-foreground">{values.workEmail.trim()}</span>.
-          {confirmationSent && " A short confirmation is on its way to your inbox now."}
-        </p>
-        <div className="hero-rise mt-8 border-t border-border pt-6" style={rise(280)}>
-          <TextLink to="/">Back to the homepage</TextLink>
-        </div>
-      </div>
+      <SentCard title={`Thanks for reaching out${firstName ? `, ${firstName}` : ""}.`}>
+        Your enquiry has been received. We'll review the details and get back to you at{" "}
+        <span className="font-medium text-foreground">{values.workEmail.trim()}</span>.
+        {form.confirmationSent && " A short confirmation is on its way to your inbox now."}
+      </SentCard>
     );
   }
 
-  const errorList = FIELD_ORDER.filter((name) => errors[name]);
-  const sending = status === "sending";
-
   return (
-    <form
-      onSubmit={onSubmit}
-      onFocusCapture={onFocus}
-      noValidate
-      aria-labelledby="enquiry-form-title"
-      className={cardClass}
-    >
+    <form {...form.formProps} aria-labelledby="enquiry-form-title" className={cardClass}>
       <h2
         id="enquiry-form-title"
         className="text-[1.5rem] leading-tight font-medium tracking-[-0.018em]"
       >
         Tell us how we can help
       </h2>
-      <p className="mt-2 text-[0.875rem] text-muted-foreground">
-        Fields marked <span className="text-accent">*</span> are required.
-      </p>
+      <RequiredNote />
+      <ErrorSummary form={form} />
 
-      {showSummary && errorList.length > 0 && (
-        <div
-          ref={summaryRef}
-          tabIndex={-1}
-          role="alert"
-          aria-labelledby="error-summary-title"
-          className="hero-rise mt-6 scroll-mt-32 rounded-xl border border-destructive/40 bg-[#fdf3f2] p-4 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-5"
-        >
-          <p id="error-summary-title" className="font-medium text-destructive">
-            {errorList.length === 1
-              ? "Please check one field before sending."
-              : `Please check ${errorList.length} fields before sending.`}
-          </p>
-          <ul className="mt-2 space-y-1 text-[0.9375rem]">
-            {errorList.map((name) => (
-              <li key={name}>
-                <a
-                  href={`#${name}`}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    document.getElementById(name)?.focus();
-                  }}
-                  className="underline underline-offset-[0.25em] hover:text-destructive"
-                >
-                  {FIELD_LABELS[name]}: {errors[name]}
-                </a>
-              </li>
-            ))}
-          </ul>
+      {values.helpTopic.includes(TRIAL_TOPIC) && (
+        <div className="mt-6 rounded-xl border border-border bg-muted p-4 text-[0.9375rem] sm:p-5">
+          <p>Ready to apply for the trial? The application asks for what we need to set it up.</p>
+          <TextLink to="/free-trial" hash="apply" className="mt-1 min-h-11">
+            Go to the free trial application
+          </TextLink>
         </div>
       )}
 
       <div className="mt-6 grid gap-x-4 gap-y-5 sm:grid-cols-2">
-        <Field name="fullName" required error={errors.fullName}>
+        <Field form={form} name="fullName" required>
           {(props) => (
             <input
               {...props}
               type="text"
               autoComplete="name"
               placeholder="Your full name"
-              value={values.fullName}
-              onChange={(e) => update("fullName", e.target.value)}
-              onBlur={() => onBlur("fullName")}
               className={cn(controlClass, "h-12")}
             />
           )}
         </Field>
 
-        <Field name="businessName" required error={errors.businessName}>
+        <Field form={form} name="businessName" required>
           {(props) => (
             <input
               {...props}
               type="text"
               autoComplete="organization"
               placeholder="Your detailing business"
-              value={values.businessName}
-              onChange={(e) => update("businessName", e.target.value)}
-              onBlur={() => onBlur("businessName")}
               className={cn(controlClass, "h-12")}
             />
           )}
         </Field>
 
-        <Field name="workEmail" required error={errors.workEmail}>
+        <Field form={form} name="workEmail" required>
           {(props) => (
             <input
               {...props}
@@ -482,15 +317,12 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
               autoCapitalize="off"
               spellCheck={false}
               placeholder="you@yourbusiness.com"
-              value={values.workEmail}
-              onChange={(e) => update("workEmail", e.target.value)}
-              onBlur={() => onBlur("workEmail")}
               className={cn(controlClass, "h-12")}
             />
           )}
         </Field>
 
-        <Field name="phone" error={errors.phone}>
+        <Field form={form} name="phone">
           {(props) => (
             <input
               {...props}
@@ -498,16 +330,13 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
               inputMode="tel"
               autoComplete="tel"
               placeholder="+1 555 000 0000"
-              value={values.phone}
-              onChange={(e) => update("phone", e.target.value)}
-              onBlur={() => onBlur("phone")}
               className={cn(controlClass, "h-12")}
             />
           )}
         </Field>
 
         <div className="sm:col-span-2">
-          <Field name="profile" error={errors.profile}>
+          <Field form={form} name="profile">
             {(props) => (
               <input
                 {...props}
@@ -517,9 +346,6 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
                 autoCapitalize="off"
                 spellCheck={false}
                 placeholder="yourwebsite.com or @yourbusiness"
-                value={values.profile}
-                onChange={(e) => update("profile", e.target.value)}
-                onBlur={() => onBlur("profile")}
                 className={cn(controlClass, "h-12")}
               />
             )}
@@ -530,9 +356,9 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
       <div className="mt-8 grid gap-y-6 border-t border-border/70 pt-8">
         <TopicPicker
           value={values.helpTopic}
-          error={errors.helpTopic}
+
           onToggle={(topic) =>
-            update(
+            form.update(
               "helpTopic",
               values.helpTopic.includes(topic)
                 ? values.helpTopic.filter((t) => t !== topic)
@@ -541,14 +367,9 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
           }
         />
 
-        <Field name="bookingMethod" error={errors.bookingMethod} className="sm:max-w-[20rem]">
+        <Field form={form} name="bookingMethod" className="sm:max-w-[20rem]">
           {(props) => (
-            <select
-              {...props}
-              value={values.bookingMethod}
-              onChange={(e) => update("bookingMethod", e.target.value)}
-              className={cn(controlClass, "h-12")}
-            >
+            <select {...props} className={cn(controlClass, "h-12")}>
               <option value="">Choose one (optional)</option>
               {BOOKING_METHODS.map((method) => (
                 <option key={method}>{method}</option>
@@ -558,105 +379,29 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
         </Field>
 
         <Field
+          form={form}
           name="additionalContext"
-          error={errors.additionalContext}
-          aside={
-            values.additionalContext.length > 0 && (
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "text-xs text-muted-foreground tabular-nums",
-                  values.additionalContext.length > MESSAGE_MAX && "font-medium text-destructive",
-                )}
-              >
-                {values.additionalContext.length.toLocaleString("en")} /{" "}
-                {MESSAGE_MAX.toLocaleString("en")}
-              </span>
-            )
-          }
+
+          max={2000}
         >
           {(props) => (
             <textarea
               {...props}
               rows={5}
               placeholder="Tell us how customers currently find you, how you handle enquiries and what you'd like to improve."
-              value={values.additionalContext}
-              onChange={(e) => update("additionalContext", e.target.value)}
-              onBlur={() => onBlur("additionalContext")}
               className={cn(controlClass, "min-h-36 resize-y py-3 leading-relaxed")}
             />
           )}
         </Field>
       </div>
 
-      {/* Honeypot: invisible to people and skipped by keyboard and screen readers. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor="company_url_confirm">Leave this field empty</label>
-        <input
-          ref={honeypot}
-          id="company_url_confirm"
-          name="company_url_confirm"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          defaultValue=""
-        />
-      </div>
-
-      {status === "failed" && (
-        <div
-          role="alert"
-          className="hero-rise mt-8 rounded-xl border border-destructive/40 bg-[#fdf3f2] p-4 sm:p-5"
-        >
-          <p className="font-medium text-destructive">{failure}</p>
-          <p className="mt-1 text-[0.9375rem] text-muted-foreground">
-            Your details are still here, so you can send again. Or email us at{" "}
-            <a
-              href={`mailto:${siteConfig.email}`}
-              onClick={() => trackEvent("email_click", { location: "contact_form_error" })}
-              className="font-medium text-foreground underline underline-offset-[0.25em]"
-            >
-              {siteConfig.email}
-            </a>
-            .
-          </p>
-        </div>
-      )}
-
-      <div className="mt-8 border-t border-border pt-7">
-        <button
-          type="submit"
-          disabled={sending}
-          aria-busy={sending}
-          className={buttonClass(
-            "primary",
-            true,
-            "w-full justify-between disabled:cursor-wait disabled:opacity-80 sm:w-auto sm:justify-center",
-          )}
-        >
-          {sending ? "Sending…" : status === "failed" ? "Try again" : "Send Your Enquiry"}
-          {sending ? (
-            <span
-              aria-hidden="true"
-              className="inline-flex size-9 items-center justify-center rounded-full bg-accent text-accent-foreground"
-            >
-              <LoaderCircle className="size-4 animate-spin" />
-            </span>
-          ) : (
-            <ArrowDot />
-          )}
-        </button>
-        <p className="mt-4 text-[0.875rem] text-pretty text-muted-foreground">
-          Your details will only be used to respond to your enquiry. See our{" "}
-          <Link
-            to="/privacy-policy"
-            className="text-foreground underline underline-offset-[0.25em] hover:text-accent"
-          >
-            Privacy Policy
-          </Link>
-          .
-        </p>
-      </div>
+      <Honeypot inputRef={form.honeypotRef} />
+      {status === "failed" && <FormFailure message={form.failure} location="contact_form_error" />}
+      <SubmitRow
+        status={status}
+        label="Send Your Enquiry"
+        privacy="Your details will only be used to respond to your enquiry."
+      />
     </form>
   );
 }
@@ -717,66 +462,5 @@ function TopicPicker({
         </p>
       )}
     </fieldset>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Field                                                               */
-/* ------------------------------------------------------------------ */
-
-type ControlProps = {
-  id: string;
-  name: string;
-  required?: boolean;
-  "aria-required"?: boolean;
-  "aria-invalid": boolean;
-  "aria-describedby"?: string;
-};
-
-function Field({
-  name,
-  required = false,
-  error,
-  className,
-  aside,
-  children,
-}: {
-  name: FieldName;
-  required?: boolean;
-  error?: string | undefined;
-  className?: string;
-  /** Shown under the control on the right, e.g. a character count. */
-  aside?: ReactNode;
-  children: (props: ControlProps) => ReactNode;
-}) {
-  const describedBy = error ? `${name}-error` : undefined;
-  return (
-    <div className={cn("min-w-0", className)}>
-      <label htmlFor={name} className="mb-2 block text-[0.9375rem] font-medium text-foreground">
-        {FIELD_LABELS[name]}
-        {required && (
-          <span aria-hidden="true" className="ml-0.5 text-accent">
-            *
-          </span>
-        )}
-      </label>
-      {children({
-        id: name,
-        name,
-        ...(required ? { "aria-required": true } : {}),
-        "aria-invalid": Boolean(error),
-        ...(describedBy ? { "aria-describedby": describedBy } : {}),
-      })}
-      {(error || aside) && (
-        <div className="mt-2 flex items-start justify-between gap-3">
-          {error && (
-            <p id={`${name}-error`} className="text-sm font-medium text-destructive">
-              {error}
-            </p>
-          )}
-          {aside && <div className="ml-auto shrink-0">{aside}</div>}
-        </div>
-      )}
-    </div>
   );
 }

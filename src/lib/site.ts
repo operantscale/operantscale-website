@@ -3,12 +3,13 @@
  * Pages read from here so names and links stay identical everywhere.
  */
 
-/** Header and footer links: the demo page, then bands of the homepage. The logo goes home. */
+/** Header links: the demo page, bands of the homepage, then contact. The logo goes home. */
 export const NAV_LINKS = [
   { label: "Demos", to: "/demo", hash: "" },
   { label: "Services", to: "/", hash: "what-we-do" },
   { label: "How It Works", to: "/", hash: "how-it-works" },
   { label: "FAQ", to: "/", hash: "faq" },
+  { label: "Contact", to: "/contact", hash: "" },
 ] as const;
 
 /** Set to a scheduling page to show a "pick a time" link on the contact page. */
@@ -57,7 +58,11 @@ export const BOOKING_METHODS = [
   "Other",
 ] as const;
 
+/** The free trial, as a contact topic and in stored applications. */
+export const TRIAL_TOPIC = "7-Day Free Trial";
+
 export const CONTACT_TOPICS = [
+  TRIAL_TOPIC,
   "Website & Online Presence",
   "Online Booking",
   "Customer CRM",

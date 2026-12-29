@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import {
   Breadcrumbs,
   ClosingCta,
+  Eyebrow,
   ExternalLink,
   TextLink,
   type SitePath,
 } from "@/components/site/primitives";
-import { Eyebrow } from "@/components/site/service-page";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { GUIDES, formatGuideDate, type Guide } from "@/lib/guides";

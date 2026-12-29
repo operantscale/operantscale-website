@@ -327,7 +327,8 @@ const CUSTOMERS = [
   },
 ] as const;
 
-export function CrmPreview() {
+/** `quotes={false}` leaves quotes out, for the free trial's basic CRM. */
+export function CrmPreview({ quotes = true }: { quotes?: boolean }) {
   const [selected, setSelected] = useState(0);
   const customer = CUSTOMERS[selected] ?? CUSTOMERS[0];
   return (
@@ -359,16 +360,18 @@ export function CrmPreview() {
             <span className="text-[0.9375rem] font-medium tracking-[-0.01em]">{customer.name}</span>
             <span className="flex items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-[0.75rem] font-medium">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-              {customer.status}
+              {!quotes && customer.status === "Quote sent" ? "Contacted" : customer.status}
             </span>
           </p>
           <dl className="mt-1 divide-y divide-line text-[0.8125rem]">
-            {customer.fields.map(([term, value]) => (
-              <div key={term} className="flex min-h-8 items-center justify-between gap-3">
-                <dt className="text-muted-foreground">{term}</dt>
-                <dd className="text-right font-medium">{value}</dd>
-              </div>
-            ))}
+            {customer.fields
+              .filter(([term]) => quotes || term !== "Quote")
+              .map(([term, value]) => (
+                <div key={term} className="flex min-h-8 items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">{term}</dt>
+                  <dd className="text-right font-medium">{value}</dd>
+                </div>
+              ))}
           </dl>
         </div>
       </div>

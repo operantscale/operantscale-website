@@ -19,7 +19,7 @@ Detailing business owners and operators at different stages: setting up a new bu
 - Plain, direct, practical. Speak about outcomes for the business and its customers (found, chosen, booked, coming back).
 - Confident but modest: no exaggerated promises, no fake statistics, testimonials or case-study results.
 - Specific to detailing (packages, ceramic coating, quotes, reminders, vehicles), not generic agency language.
-- Headings are sentence case. The one site-wide contact CTA is "Get a Booking Audit" (the header uses the same label); only /services/* pages use service-specific labels.
+- Headings are sentence case. The main site-wide CTA is the free trial: "Start Free Trial" in the header, "Apply for Your Free Trial" elsewhere, both to `/free-trial`. The contact CTA is "Request a Booking Audit"; only /services/* pages use service-specific labels. Describe the trial only as in `src/lib/free-trial.ts`.
 - Honest process language, e.g. the contact page: "If it's a fit, a written scope follows. If it isn't, we'll say so."
 
 ## Color
@@ -66,7 +66,7 @@ Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-
 
 - One primary action per view (navy pill with blue arrow dot). Secondary actions use outline buttons or `TextLink`.
 - Inner pages show `Breadcrumbs` and pair them with `BreadcrumbList` schema.
-- Every page ends with a clear next step to `/contact` (the homepage uses `ClosingCta`; reuse it on new marketing pages).
+- Every page ends with a clear next step to `/free-trial` or `/contact` (the homepage uses `ClosingCta`; reuse it on new marketing pages).
 - Visible labels on form fields, inline errors plus an error summary, focus states on all interactive elements.
 - Mobile-first; test at small widths before calling a layout done.
 

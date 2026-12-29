@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { BlurWords } from "@/components/site/reveal";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { trackEvent } from "@/lib/analytics";
+import { TRIAL_CTA } from "@/lib/free-trial";
 import { cn } from "@/lib/utils";
 import type { GuidePath } from "@/lib/guides";
 import type { ContactTopic, ServicePath } from "@/lib/site";
@@ -19,6 +20,7 @@ export type SitePath =
   | "/demo/booking"
   | "/demo/crm"
   | "/demo/crm/follow-ups"
+  | "/free-trial"
   | "/contact"
   | "/privacy-policy"
   | "/terms"
@@ -208,6 +210,16 @@ export function Breadcrumbs({
   );
 }
 
+/** Small label with a blue line, above a heading. */
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return (
+    <p className="flex items-center gap-2.5 text-[0.6875rem] font-medium tracking-[0.07em] text-frame uppercase sm:text-[0.75rem] sm:tracking-[0.14em]">
+      <span aria-hidden="true" className="h-px w-6 shrink-0 bg-accent" />
+      {children}
+    </p>
+  );
+}
+
 /**
  * The visible number of a step in an ordered list. Drawn by CSS: the list already carries the
  * number, so as text it would be read, copied and indexed twice.
@@ -217,21 +229,24 @@ export function StepNumber({ value }: { value: number | string }) {
 }
 
 /**
- * The closing prompt used at the end of every page. Words change with the page; the design and
- * the way to the contact form stay the same.
+ * The closing prompt used at the end of every page. Words change with the page; the design stays
+ * the same. It leads to the contact form, or with `trial` to the free trial.
  */
 export function ClosingCta({
   title = "Let's make it easier for customers to enquire and book.",
   body = "Show us your website, Instagram page or current booking process. We'll review your setup and discuss what could work better for your detailing business.",
   location,
-  cta = "Request a Booking Audit",
+  trial = false,
+  cta = trial ? TRIAL_CTA : "Request a Booking Audit",
   topic,
   showDemo = true,
 }: {
   title?: string;
   body?: string;
   location: string;
-  /** Button label; defaults to "Request a Booking Audit". */
+  /** Links to /free-trial instead of the contact form. */
+  trial?: boolean;
+  /** Button label; the default depends on `trial`. */
   cta?: string;
   /** Preselects this topic on the contact form. */
   topic?: ContactTopic;
@@ -251,7 +266,7 @@ export function ClosingCta({
       >
         <p className="fade-item flex items-center gap-2.5 text-[0.6875rem] font-medium tracking-[0.07em] text-ink-muted uppercase sm:text-[0.75rem] sm:tracking-[0.14em]">
           <span aria-hidden="true" className="h-px w-6 shrink-0 bg-accent" />
-          Let's talk about your setup
+          {trial ? "7 days free" : "Let's talk about your setup"}
         </p>
         <div className="mt-4 grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
           <h2 id="closing-cta-title" className="max-w-[20ch] type-section lg:col-span-6">
@@ -261,11 +276,11 @@ export function ClosingCta({
             <p className="max-w-[32rem] leading-relaxed text-pretty text-ink-muted">{body}</p>
             <div className="mt-6 flex flex-col gap-x-7 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center">
               <ButtonLink
-                to="/contact"
+                to={trial ? "/free-trial" : "/contact"}
                 variant="accent"
                 arrow
                 className="justify-between sm:justify-center"
-                track={{ name: "lets_talk", location }}
+                track={{ name: trial ? "free_trial" : "lets_talk", location }}
                 {...(topic ? { topic } : {})}
               >
                 {cta}
