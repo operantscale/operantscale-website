@@ -19,7 +19,7 @@ Detailing business owners and operators at different stages: setting up a new bu
 - Plain, direct, practical. Speak about outcomes for the business and its customers (found, chosen, booked, coming back).
 - Confident but modest: no exaggerated promises, no fake statistics, testimonials or case-study results.
 - Specific to detailing (packages, ceramic coating, quotes, reminders, vehicles), not generic agency language.
-- Headings are sentence case. The main site-wide CTA is the free trial: "Start Free Trial" in the header, "Apply for Your Free Trial" elsewhere, both to `/free-trial`. The contact CTA is "Request a Booking Audit"; only /services/* pages use service-specific labels. Describe the trial only as in `src/lib/free-trial.ts`.
+- Headings are sentence case. The main site-wide CTA is the free trial: "Start Free Trial" below the phone header and in the phone menu (the header itself has no button), "Apply for Your Free Trial" elsewhere, both to `/free-trial`. The contact CTA is "Request a Booking Audit"; only /services/* pages use service-specific labels. Describe the trial only as in `src/lib/free-trial.ts`.
 - Honest process language, e.g. the contact page: "If it's a fit, a written scope follows. If it isn't, we'll say so."
 
 ## Color

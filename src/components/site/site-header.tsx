@@ -134,7 +134,7 @@ export function SiteHeader() {
           {/* One floating glass bar, centred; it tightens a little once the page scrolls. */}
           <div
             className={cn(
-              "relative flex h-[3.75rem] w-full items-center justify-between gap-3 rounded-full border pr-2 pl-3 backdrop-blur-xl backdrop-saturate-150 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none",
+              "relative flex h-[3.75rem] w-full items-center justify-between gap-3 rounded-full border pr-2 pl-3 md:pr-3 backdrop-blur-xl backdrop-saturate-150 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none",
               raised
                 ? "max-w-[62rem] border-border bg-background shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_16px_40px_-20px_rgb(11_37_69/0.35),0_2px_6px_-2px_rgb(11_37_69/0.08)]"
                 : "max-w-[70rem] border-border/60 bg-background/95 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset]",
@@ -176,34 +176,17 @@ export function SiteHeader() {
               ))}
             </nav>
 
-            <div className="flex items-center gap-2">
-              <Link
-                to="/free-trial"
-                {...trialForm}
-                onClick={(event) => openTrial(event, "header")}
-                className={buttonClass(
-                  "primary",
-                  true,
-                  "hidden min-h-11 whitespace-nowrap pl-5 text-[0.875rem] md:max-lg:pr-5 shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
-                )}
-              >
-                Start Free Trial
-                <span className="hidden lg:block">
-                  <ArrowDot small />
-                </span>
-              </Link>
-              <button
-                ref={toggleRef}
-                type="button"
-                className="inline-flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted md:hidden"
-                aria-expanded={open}
-                aria-controls="mobile-navigation"
-                aria-label={open ? "Close menu" : "Open menu"}
-                onClick={() => setOpen((value) => !value)}
-              >
-                {open ? <X className="size-5" /> : <Menu className="size-5" />}
-              </button>
-            </div>
+            <button
+              ref={toggleRef}
+              type="button"
+              className="inline-flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted md:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
           </div>
         </div>
 
