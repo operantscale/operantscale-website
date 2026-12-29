@@ -1,7 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { Breadcrumbs, ClosingCta } from "@/components/site/primitives";
-import { Eyebrow } from "@/components/site/service-page";
+import { Breadcrumbs, ClosingCta, Eyebrow } from "@/components/site/primitives";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { GUIDES } from "@/lib/guides";

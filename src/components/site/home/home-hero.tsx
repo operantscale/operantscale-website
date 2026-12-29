@@ -17,6 +17,7 @@ import {
 import { PaintPhotos } from "@/components/site/demos";
 import { ButtonLink } from "@/components/site/primitives";
 import { BlurWords } from "@/components/site/reveal";
+import { TRIAL_CTA } from "@/lib/free-trial";
 import { cn } from "@/lib/utils";
 
 /**
@@ -426,22 +427,26 @@ export function HomeHero() {
           </p>
           <div className="hero-rise mt-7 flex flex-col gap-3 sm:mt-8 [animation-delay:420ms] sm:flex-row sm:flex-wrap">
             <ButtonLink
-              to="/demo"
+              to="/free-trial"
               arrow
               className="w-full justify-between hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgb(5_22_42/0.7)] active:translate-y-0 sm:w-auto sm:justify-center"
+              track={{ name: "free_trial", location: "hero" }}
+            >
+              {TRIAL_CTA}
+            </ButtonLink>
+            <ButtonLink
+              to="/demo"
+              variant="secondary"
+              className="w-full hover:bg-card sm:w-auto"
               track={{ name: "start_demo", location: "hero" }}
             >
               Explore the Demo
             </ButtonLink>
-            <ButtonLink
-              to="/contact"
-              variant="secondary"
-              className="w-full hover:bg-card sm:w-auto"
-              track={{ name: "lets_talk", location: "hero" }}
-            >
-              Request a Booking Audit
-            </ButtonLink>
           </div>
+          <p className="hero-rise mt-4 text-[0.875rem] text-pretty text-muted-foreground [animation-delay:460ms]">
+            <span className="font-medium text-foreground">7 days free:</span> landing page, online
+            booking and basic CRM.
+          </p>
 
           <ul className="hero-rise mt-8 flex max-w-[34rem] flex-wrap border-t border-border pt-3 text-[0.8125rem] max-sm:justify-between sm:text-[0.875rem] font-medium [animation-delay:500ms] sm:gap-x-0 sm:divide-x sm:divide-border lg:mt-10 lg:pt-5">
             {CAPABILITIES.map(({ icon: Icon, label, to }) => (

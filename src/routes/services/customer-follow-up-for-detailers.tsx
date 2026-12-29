@@ -102,6 +102,10 @@ function FollowUpPage() {
         ),
         visual: <FollowUpExample />,
       }}
+      trial={{
+        title: "Start with the basics: free for seven days.",
+        body: "Follow-up systems are a separate service and aren't part of the trial. The trial covers a landing page, an online booking system and a basic CRM, a useful base to add follow-ups to later.",
+      }}
       faqTitle="Questions about follow-ups"
       faqs={FAQS}
       closing={{

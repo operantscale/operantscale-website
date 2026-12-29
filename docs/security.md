@@ -43,6 +43,10 @@ Everything below marked "Proposed" or "Recommended" is a recommendation, not an 
 - Emails HTML-escape all values, link only http(s) URLs, and strip line breaks from subjects (header injection guard).
 - Lead data is never sent to Google Analytics; only an anonymous success flag drives the `form_success` and `generate_lead` events.
 
+## Free trial application
+
+`submitTrialApplication` in `src/lib/trial.functions.ts` uses the same honeypot, timing check, rate limit, save-before-email order, escaping and visitor-safe errors (`receiveSubmission()` in `src/lib/submissions.server.ts`; one shared limit per IP). Every field is a string with a length limit. The confirmation email repeats only the first name, never the free text. A resent application gets the same `_id` and is dropped.
+
 ## Contact form input guard
 
 Added 2026-12-18 (Phase 4A) as a mitigation for GHSA-mrhx-c7xc-m3w5. Status: **merged and deployed to production** 2026-12-18 (PR #4, commit `3166e25`).

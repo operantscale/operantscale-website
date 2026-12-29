@@ -20,6 +20,11 @@ export const HOME_FAQS = [
       "Yes. Customers can choose a service, add their vehicle details, upload photos and pick a preferred time. You can review each request before confirming a quote or appointment.",
   },
   {
+    question: "Can I try it before I commit?",
+    answer:
+      "Yes. We offer a 7-day free trial of a landing page, an online booking system and a basic CRM set up for your business. The seven days start when your setup is ready, and you don't have to continue afterwards.",
+  },
+  {
     question: "Can you work with the booking or CRM tools I already use?",
     answer:
       "Often, yes. We review your current setup first, keep what works, and check what your tools can connect to before adding it to the project scope.",

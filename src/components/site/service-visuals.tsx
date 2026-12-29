@@ -170,6 +170,54 @@ export function WebsiteHeroVisual() {
   );
 }
 
+/** The three parts of the free trial: website, booking form on a phone, and the CRM. */
+export function TrialHeroVisual() {
+  return (
+    <div>
+      <div className="relative pb-[21%]">
+        <BrowserFrame title="yourstudio.com" className="mr-[7%]">
+          <Capture
+            eager
+            small={{ width: 960, height: 600 }}
+            shot={{
+              name: "website-home",
+              alt: "Example detailing website: a black coupe under studio lights, with buttons to explore services or request a quote",
+              width: 1568,
+              height: 980,
+            }}
+          />
+        </BrowserFrame>
+        <BrowserFrame title="Dashboard" className="absolute right-0 bottom-0 w-[60%]">
+          <Capture
+            eager
+            priority={false}
+            shot={{
+              name: "app-enquiry",
+              alt: "Example dashboard with one booking request: the customer, the vehicle and its status",
+              width: 1600,
+              height: 1000,
+            }}
+          />
+        </BrowserFrame>
+        <PhoneFrame className="absolute bottom-0 left-[5%] w-[22%] max-sm:rounded-[1rem] max-sm:border-[3px]">
+          <Capture
+            eager
+            priority={false}
+            shot={{
+              name: "app-time-phone",
+              alt: "Example booking form on a phone, asking for a preferred day and time",
+              ...PHONE,
+            }}
+          />
+        </PhoneFrame>
+      </div>
+      <p className="mt-4 text-[0.8125rem] text-muted-foreground">
+        Example screens with sample data.
+      </p>
+    </div>
+  );
+}
+
 export function BookingHeroVisual() {
   return (
     <div className="relative overflow-clip rounded-[1.5rem] bg-surface px-5 pt-7 sm:px-10 sm:pt-10">
@@ -257,39 +305,26 @@ export function VisibilityHeroVisual() {
   );
 }
 
-/* ---------- Website: three pages of one example site ---------- */
+/* ---------- Tabs: one screen of an example at a time ---------- */
 
-const PAGES = [
-  {
-    tab: "Packages and prices",
-    name: "website-packages",
-    alt: "Three service packages with a photo, what is included, a starting price and a button to get a quote",
-    note: "Each service shows what's included, a starting price and how to ask for a quote.",
-  },
-  {
-    tab: "Service page",
-    name: "website-service",
-    alt: "Ceramic coating page with a photo, a short explanation, the starting price, the usual time and a quote button",
-    note: "Bigger services get their own page, so customers understand them before they enquire.",
-  },
-  {
-    tab: "Past work",
-    name: "website-work",
-    alt: "Gallery of finished vehicles that can be filtered by service",
-    note: "Finished vehicles, grouped by service, so customers can find work like theirs.",
-  },
-] as const;
+type Tab = {
+  tab: string;
+  /** Title in the browser frame. */
+  frame: string;
+  note: string;
+  visual: ReactNode;
+};
 
-export function WebsiteExample() {
+function VisualTabs({ label, tabs }: { label: string; tabs: readonly Tab[] }) {
   const [shown, setShown] = useState(0);
   return (
     <div>
       <div
         role="group"
-        aria-label="Pages of the example website"
+        aria-label={label}
         className="flex rounded-full border border-border bg-card p-1 sm:inline-flex"
       >
-        {PAGES.map(({ tab }, index) => (
+        {tabs.map(({ tab }, index) => (
           <button
             key={tab}
             type="button"
@@ -306,30 +341,133 @@ export function WebsiteExample() {
           </button>
         ))}
       </div>
-      <BrowserFrame title="yourstudio.com" className="mt-5">
-        {/* All three share one cell, so changing page fades in place. */}
+      <BrowserFrame title={tabs[shown]?.frame ?? ""} className="mt-5">
+        {/* All share one cell, so changing tab fades in place. */}
         <div className="grid">
-          {PAGES.map(({ name, alt }, index) => (
+          {tabs.map(({ tab, visual }, index) => (
             <div
-              key={name}
+              key={tab}
               className={cn(
                 "[grid-area:1/1] transition-[opacity,visibility] duration-500 ease-[var(--ease-out)]",
                 index !== shown && "invisible opacity-0",
               )}
             >
-              <Capture
-                shot={{ name, alt, width: 1568, height: 980 }}
-                phone={{ width: 780, height: 1040 }}
-              />
+              {visual}
             </div>
           ))}
         </div>
       </BrowserFrame>
       <p aria-live="polite" className="mt-4 text-[0.9375rem] text-pretty text-muted-foreground">
-        {PAGES[shown]?.note}
+        {tabs[shown]?.note}
       </p>
     </div>
   );
+}
+
+function WebsiteShot({ name, alt }: { name: string; alt: string }) {
+  return (
+    <Capture shot={{ name, alt, width: 1568, height: 980 }} phone={{ width: 780, height: 1040 }} />
+  );
+}
+
+const PACKAGES_SHOT = (
+  <WebsiteShot
+    name="website-packages"
+    alt="Three service packages with a photo, what is included, a starting price and a button to get a quote"
+  />
+);
+
+const WEBSITE_TABS: readonly Tab[] = [
+  {
+    tab: "Packages and prices",
+    frame: "yourstudio.com",
+    note: "Each service shows what's included, a starting price and how to ask for a quote.",
+    visual: PACKAGES_SHOT,
+  },
+  {
+    tab: "Service page",
+    frame: "yourstudio.com",
+    note: "Bigger services get their own page, so customers understand them before they enquire.",
+    visual: (
+      <WebsiteShot
+        name="website-service"
+        alt="Ceramic coating page with a photo, a short explanation, the starting price, the usual time and a quote button"
+      />
+    ),
+  },
+  {
+    tab: "Past work",
+    frame: "yourstudio.com",
+    note: "Finished vehicles, grouped by service, so customers can find work like theirs.",
+    visual: (
+      <WebsiteShot
+        name="website-work"
+        alt="Gallery of finished vehicles that can be filtered by service"
+      />
+    ),
+  },
+];
+
+export function WebsiteExample() {
+  return <VisualTabs label="Pages of the example website" tabs={WEBSITE_TABS} />;
+}
+
+const BOOKING_STEPS = [
+  {
+    name: "app-vehicle-phone",
+    alt: "Booking form asking for the vehicle, filled in for a 2022 Porsche 911 Carrera",
+  },
+  { name: "app-time-phone", alt: "Booking form asking for a preferred day and time" },
+  { name: "app-review-phone", alt: "Summary of the booking request, ready to send" },
+] as const;
+
+const TRIAL_TABS: readonly Tab[] = [
+  {
+    tab: "Landing page",
+    frame: "yourstudio.com",
+    note: "Your services explained clearly, with one obvious way to book.",
+    visual: PACKAGES_SHOT,
+  },
+  {
+    tab: "Booking",
+    frame: "Booking request",
+    note: "Customers add their vehicle, pick a preferred time and check the details before sending.",
+    visual: (
+      // The phones run off the bottom. Phones-size screens have room for the last two.
+      <div className="flex h-full gap-4 overflow-hidden bg-surface px-5 pt-7 [contain:size] sm:gap-8 sm:px-[8%] sm:pt-10">
+        {BOOKING_STEPS.map((step, index) => (
+          <PhoneFrame
+            key={step.name}
+            className={cn("h-max min-w-0 flex-1", index === 0 && "max-sm:hidden")}
+          >
+            <Capture shot={{ ...step, ...PHONE }} />
+          </PhoneFrame>
+        ))}
+      </div>
+    ),
+  },
+  {
+    tab: "Basic CRM",
+    frame: "Dashboard",
+    note: "Each request arrives in your dashboard with the customer, the vehicle and its status.",
+    visual: (
+      <Capture
+        phone={PHONE}
+        className="max-sm:aspect-[3/4] max-sm:object-cover max-sm:object-top"
+        shot={{
+          name: "app-enquiry",
+          alt: "The same request in the dashboard: status New, the customer, the vehicle and the next step",
+          width: 1600,
+          height: 1000,
+        }}
+      />
+    ),
+  },
+];
+
+/** The three parts of the free trial, as they look in the demo. */
+export function TrialExample() {
+  return <VisualTabs label="Parts of the free trial" tabs={TRIAL_TABS} />;
 }
 
 /* ---------- Booking: one request, seen from both sides ---------- */

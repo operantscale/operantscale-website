@@ -280,6 +280,10 @@ function WebsitePage() {
           </ServiceSection>
         </>
       }
+      trial={{
+        title: "Try a landing page first.",
+        body: "The free trial includes one professional multi-section landing page, with online booking and a basic CRM behind it. Larger websites with several pages are planned and agreed separately.",
+      }}
       faqTitle="Questions about your website"
       faqs={FAQS}
       closing={{

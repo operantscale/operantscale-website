@@ -22,6 +22,7 @@ const COMPANY: readonly FooterLink[] = [
 ];
 
 const EXPLORE: readonly FooterLink[] = [
+  { label: "7-Day Free Trial", to: "/free-trial", hash: "" },
   { label: "Interactive Demo", to: "/demo", hash: "" },
   { label: "Booking Demo", to: "/demo/booking", hash: "" },
   { label: "CRM Demo", to: "/demo/crm", hash: "" },

@@ -11,7 +11,7 @@ export const Route = createFileRoute("/privacy-policy")({
     ...pageHead({
       title: "Privacy Policy | OperantScale",
       description:
-        "How OperantScale handles contact form enquiries, which providers process them, and how optional analytics cookies work.",
+        "How OperantScale handles enquiries and free trial applications, which providers process them, and how optional analytics cookies work.",
       path: "/privacy-policy",
     }),
     scripts: [jsonLd(getBreadcrumbSchema([{ name: "Privacy Policy", path: "/privacy-policy" }]))],
@@ -69,7 +69,16 @@ function PrivacyPage() {
                   details you write.
                 </p>
                 <p className="mt-3">
-                  To stop automated spam, the form also uses a hidden field, a timing check and a
+                  When you apply for the{" "}
+                  <Link to="/free-trial" className={linkClass}>
+                    7-day free trial
+                  </Link>
+                  , we collect your name, business name, business email, phone or WhatsApp number,
+                  the services you offer and a description of your business and, if you add them,
+                  your website, Instagram or Facebook page and any other requirements.
+                </p>
+                <p className="mt-3">
+                  To stop automated spam, both forms also use a hidden field, a timing check and a
                   short-lived check of your IP address against recent submissions. The IP check is
                   held briefly in the server's memory and is not stored with your message. Our
                   hosting provider also keeps standard technical logs of requests.
@@ -111,6 +120,10 @@ function PrivacyPage() {
                     To read and reply to your enquiry and give you the information you asked for.
                   </li>
                   <li>To send you an email confirming we received your message.</li>
+                  <li>
+                    To review your free trial application and, if it goes ahead, to set up your
+                    trial.
+                  </li>
                   <li>To prepare a proposal, and to plan and deliver work we agree with you.</li>
                   <li>To keep a record of our conversation.</li>
                   <li>To prevent spam and abuse of the form.</li>
@@ -125,9 +138,9 @@ function PrivacyPage() {
               <section>
                 <h2 className="text-lg font-medium text-foreground">Emails we send</h2>
                 <p className="mt-3">
-                  When you send the form, two emails go out: a notification to us with your enquiry,
-                  and a short confirmation to the address you entered, telling you we received it.
-                  We then reply to you personally. We do not add you to a mailing list.
+                  When you send either form, two emails go out: a notification to us with what you
+                  sent, and a short confirmation to the address you entered, telling you we received
+                  it. We then reply to you personally. We do not add you to a mailing list.
                 </p>
               </section>
 
@@ -137,18 +150,18 @@ function PrivacyPage() {
                 <ul className="mt-3 list-disc space-y-2 pl-5">
                   <li>
                     <span className="text-foreground">Vercel</span> hosts the website and runs the
-                    server code that handles the form. It also provides Vercel Web Analytics and
+                    server code that handles the forms. It also provides Vercel Web Analytics and
                     Speed Insights (see below).
                   </li>
                   <li>
                     <span className="text-foreground">MongoDB</span> (MongoDB Atlas) stores the
-                    enquiries sent through the contact form, and the interactive demo's workspaces,
-                    in a database in the United States that needs a sign-in only our server and we
+                    enquiries and free trial applications, and the interactive demo's workspaces, in
+                    a database in the United States that needs a sign-in only our server and we
                     have.
                   </li>
                   <li>
                     <span className="text-foreground">Resend</span> sends the notification and
-                    confirmation emails for each enquiry.
+                    confirmation emails for each enquiry and application.
                   </li>
                   <li>
                     <span className="text-foreground">Google</span> provides Google Analytics, which
@@ -172,9 +185,8 @@ function PrivacyPage() {
                   Google documents as lasting up to two years. It records the pages you visit and
                   actions such as clicking a button or sending the form, along with device, browser
                   and approximate location information that Google derives. Advertising features are
-                  not enabled. What you type in the contact form or the demo is never sent to
-                  analytics. If you reject, or have not chosen, Google Analytics is not loaded at
-                  all.
+                  not enabled. What you type in a form or the demo is never sent to analytics. If
+                  you reject, or have not chosen, Google Analytics is not loaded at all.
                 </p>
                 <p className="mt-3">
                   <span className="text-foreground">Vercel Web Analytics and Speed Insights.</span>{" "}
@@ -185,7 +197,9 @@ function PrivacyPage() {
                 </p>
                 <p className="mt-3">
                   We also store your analytics choice in your browser's local storage so we don't
-                  ask on every page. It holds only the choice and when you made it.
+                  ask on every page. It holds only the choice and when you made it. If you close the
+                  free trial message at the top of the page, your browser remembers that too, so it
+                  stays closed.
                 </p>
                 <p className="mt-3">
                   You can change or withdraw your choice at any time with{" "}
@@ -198,10 +212,10 @@ function PrivacyPage() {
               <section>
                 <h2 className="text-lg font-medium text-foreground">How long we keep it</h2>
                 <p className="mt-3">
-                  We keep enquiries only as long as we need them for the purposes above, such as
-                  replying, preparing a proposal or working together. You can ask us to delete your
-                  enquiry at any time. Our providers keep their own records, such as email delivery
-                  logs, for the periods set out in their terms.
+                  We keep enquiries and applications only as long as we need them for the purposes
+                  above, such as replying, preparing a proposal or working together. You can ask us
+                  to delete yours at any time. Our providers keep their own records, such as email
+                  delivery logs, for the periods set out in their terms.
                 </p>
               </section>
 

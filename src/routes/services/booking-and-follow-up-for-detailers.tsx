@@ -236,6 +236,10 @@ function BookingPage() {
           </ServiceSection>
         </>
       }
+      trial={{
+        title: "Try online booking and a basic CRM free.",
+        body: "The free trial sets up a booking system and a basic CRM for your business, together with a landing page. Quotes, integrations and advanced CRM automation are separate from the trial.",
+      }}
       faqTitle="Questions about booking and CRM"
       faqs={FAQS}
       closing={{

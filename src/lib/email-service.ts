@@ -17,6 +17,19 @@ export interface DiscoveryRequestData {
   submittedAt?: Date;
 }
 
+export interface TrialApplicationData {
+  fullName: string;
+  workEmail: string;
+  businessName: string;
+  phone: string;
+  /** Normalised URLs; empty when not given. */
+  website: string;
+  social: string;
+  services: string;
+  about: string;
+  requirements: string;
+}
+
 export interface EmailResult {
   success: boolean;
   messageId?: string;
@@ -86,6 +99,18 @@ function field(label: string, valueHtml: string): string {
       </tr>`;
 }
 
+function emailLink(address: string): string {
+  return `<a href="mailto:${escapeHtml(address)}" style="color:#0066ff;">${escapeHtml(address)}</a>`;
+}
+
+/** A link for a plain http(s) address, "Not provided" for anything else. */
+function webLink(value: string | undefined): string {
+  const url = safeHttpUrl(value);
+  return url
+    ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="color:#0066ff;">${escapeHtml(url)}</a>`
+    : "Not provided";
+}
+
 function layout(title: string, body: string): string {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -132,24 +157,15 @@ async function send(
 /* -------------------------------------------------------------------------- */
 
 export async function sendAdminNotification(data: DiscoveryRequestData): Promise<EmailResult> {
-  const profileUrl = safeHttpUrl(data.profileUrl);
   const submittedAt = (data.submittedAt ?? new Date()).toISOString();
   const title = `New enquiry from ${data.fullName}`;
 
   const rows = [
     field("Name", escapeHtml(data.fullName)),
-    field(
-      "Email",
-      `<a href="mailto:${escapeHtml(data.workEmail)}" style="color:#0066ff;">${escapeHtml(data.workEmail)}</a>`,
-    ),
+    field("Email", emailLink(data.workEmail)),
     field("Business", escapeHtml(data.businessName)),
     field("Phone / WhatsApp", data.phone ? escapeHtml(data.phone) : "Not provided"),
-    field(
-      "Website or Instagram",
-      profileUrl
-        ? `<a href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener noreferrer" style="color:#0066ff;">${escapeHtml(profileUrl)}</a>`
-        : "Not provided",
-    ),
+    field("Website or Instagram", webLink(data.profileUrl)),
     field("Wants help with", escapeHtml(data.helpTopic)),
     field("Mostly books through", escapeHtml(data.bookingMethod ?? "Not provided")),
     field(
@@ -205,5 +221,64 @@ export async function sendUserConfirmation(data: DiscoveryRequestData): Promise<
       html,
     },
     "confirmation",
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Free trial application                                                     */
+/* -------------------------------------------------------------------------- */
+
+export async function sendTrialNotification(data: TrialApplicationData): Promise<EmailResult> {
+  const title = `Free trial application from ${data.fullName}`;
+  const rows = [
+    field("Name", escapeHtml(data.fullName)),
+    field("Business", escapeHtml(data.businessName)),
+    field("Email", emailLink(data.workEmail)),
+    field("Phone / WhatsApp", escapeHtml(data.phone)),
+    field("Website", webLink(data.website)),
+    field("Instagram or Facebook", webLink(data.social)),
+    field("Services offered", escapeMultiline(data.services)),
+    field("About the business", escapeMultiline(data.about)),
+    field("Anything else", data.requirements ? escapeMultiline(data.requirements) : "Not provided"),
+    field("Received", escapeHtml(new Date().toISOString())),
+  ].join("");
+
+  return send(
+    {
+      from: getFromEmail(),
+      to: ADMIN_EMAIL,
+      replyTo: data.workEmail,
+      subject: subjectText(`${title} (${data.businessName})`),
+      html: layout(
+        title,
+        `<h1 style="margin:0 0 8px;font-size:22px;font-weight:500;line-height:1.3;">${escapeHtml(title)}</h1>
+    <p style="margin:0 0 24px;color:#53657a;font-size:14px;">Sent from the free trial page on operantscale.com. Reply to this email to answer them directly.</p>
+    <table role="presentation" style="width:100%;border-collapse:collapse;">${rows}</table>`,
+      ),
+    },
+    "trial notification",
+  );
+}
+
+export async function sendTrialConfirmation(data: TrialApplicationData): Promise<EmailResult> {
+  const firstName = data.fullName.split(/\s+/)[0] || data.fullName;
+
+  // As above, no free text from the form is repeated here.
+  return send(
+    {
+      from: getFromEmail(),
+      to: data.workEmail,
+      replyTo: ADMIN_EMAIL,
+      subject: "We've received your free trial application | OperantScale",
+      html: layout(
+        "We've received your free trial application",
+        `<h1 style="margin:0 0 20px;font-size:22px;font-weight:500;line-height:1.3;">Thanks, ${escapeHtml(firstName)}. Your free trial application has been received.</h1>
+    <p style="margin:0 0 16px;font-size:15px;">We'll review your details and reply by email about the next steps.</p>
+    <p style="margin:0 0 16px;font-size:15px;">The trial covers a professional landing page, an online booking system and a basic CRM. Your seven days start when your setup is ready, not today.</p>
+    <p style="margin:0 0 16px;font-size:15px;">If you have a logo or photos of your work, you can send them by replying to this email.</p>
+    <p style="margin:24px 0 0;font-size:15px;">Sabeeh<br><span style="color:#53657a;">OperantScale</span></p>`,
+      ),
+    },
+    "trial confirmation",
   );
 }

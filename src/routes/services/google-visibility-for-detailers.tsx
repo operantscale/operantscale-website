@@ -312,6 +312,10 @@ function VisibilityPage() {
           </ServiceSection>
         </>
       }
+      trial={{
+        title: "Need somewhere to send those visitors?",
+        body: "Local SEO and Google Business Profile work aren't part of the free trial. The trial gives you a landing page, an online booking system and a basic CRM, so people who find you have a clear way to book.",
+      }}
       faqTitle="Questions about local SEO"
       faqs={FAQS}
       closing={{
