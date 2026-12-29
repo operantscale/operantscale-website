@@ -7,8 +7,9 @@ import { pageHead } from "@/lib/seo";
 
 /*
  * Service page: local SEO and Google Business Profile. No promise of positions, leads, timelines or
- * reporting. Ongoing monthly work is left out until the owner confirms what it includes. Statements
- * about Google come from its Business Profile Help pages, checked 2026-12-29.
+ * traffic. The monthly section follows the scope sheet the owner reviews; do not add quantities,
+ * response times or prices to it. Statements about Google come from its Business Profile Help pages,
+ * checked 2026-12-29.
  */
 
 const PATH = "/services/google-visibility-for-detailers";
@@ -72,6 +73,61 @@ const STEPS = [
   {
     title: "Compare with the starting point.",
     body: "We record the starting position first, so later changes can be checked against it.",
+  },
+] as const;
+
+/** What monthly management covers. Each item is one line of the scope sheet. */
+const MONTHLY = [
+  {
+    title: "Performance review",
+    body: "We compare Google Search Console with earlier periods, plus Google Analytics and Business Profile performance where we have access.",
+  },
+  {
+    title: "Keyword tracking",
+    body: "We follow the agreed services and areas, and note changes in visibility and new opportunities.",
+  },
+  {
+    title: "Website checks",
+    body: "We check that important pages open and can be indexed, and look for broken links, sitemap or canonical errors and slow pages.",
+  },
+  {
+    title: "Business Profile",
+    body: "We keep categories, services, hours, service areas and links accurate, and add the photos and updates you approve.",
+  },
+  {
+    title: "Directory listings",
+    body: "We look for wrong or duplicate business details and correct the listings agreed as priorities.",
+  },
+  {
+    title: "Page improvement",
+    body: "We work on one priority page or issue: its title, headings, content or internal links.",
+  },
+  {
+    title: "Content planning",
+    body: "We suggest the topics and page changes that look most useful next.",
+  },
+  {
+    title: "Monthly report",
+    body: "You get a short summary of the work done, search visibility, technical findings and next month's priorities.",
+  },
+] as const;
+
+const MONTHLY_NOTES = [
+  {
+    title: "What we need from you",
+    items: [
+      "Manager access to your Business Profile, and access to Search Console and your website",
+      "News of any change to your services, hours or areas",
+      "Your approval before photos, updates or page changes go live",
+    ],
+  },
+  {
+    title: "What is agreed separately",
+    items: [
+      "Writing new articles or building new pages",
+      "Website redesigns and larger development work",
+      "Fees for third-party tools or paid directories",
+    ],
   },
 ] as const;
 
@@ -207,7 +263,40 @@ function VisibilityPage() {
               and remove them later, so you do not need to share your password.
             </p>
           </ServiceSection>
-          <ServiceSection id="no-promises" title="What do we not promise?">
+          <ServiceSection id="monthly-management" title="Ongoing Local SEO Management">
+            <p>
+              Your services, hours and competitors change, so local SEO needs regular attention.
+              After the first round of work, we can look after it every month:
+            </p>
+            <dl className="border-t border-border">
+              {MONTHLY.map(({ title, body }) => (
+                <div
+                  key={title}
+                  className="border-b border-border py-3.5 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-5"
+                >
+                  <dt className="font-medium text-foreground">{title}</dt>
+                  <dd>{body}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="grid gap-x-10 gap-y-6 pt-2 sm:grid-cols-2">
+              {MONTHLY_NOTES.map(({ title, items }) => (
+                <div key={title}>
+                  <h3 className="font-medium text-foreground">{title}</h3>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-accent">
+                    {items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <p>
+              Paid advertising and social media management are not part of this service. The exact
+              monthly scope is agreed in writing before the work begins.
+            </p>
+          </ServiceSection>
+          <ServiceSection id="no-promises" title="What do we not promise?" tinted>
             <p>
               We do not promise a position, a number of calls or a date. We also do not buy links,
               write reviews or offer rewards for them, or publish near-identical pages for every
