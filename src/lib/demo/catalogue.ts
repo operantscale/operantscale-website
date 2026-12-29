@@ -111,7 +111,7 @@ export const SAMPLE_ADDONS: Addon[] = [
   { id: "headlights", name: "Headlight restoration", price: 60, minutes: 45, active: true },
   { id: "engine-bay", name: "Engine bay clean", price: 45, minutes: 30, active: true },
   { id: "pet-hair", name: "Pet hair removal", price: 40, minutes: 45, active: true },
-  { id: "odour", name: "Odour treatment", price: 55, minutes: 45, active: true },
+  { id: "odour", name: "Odor treatment", price: 55, minutes: 45, active: true },
   { id: "wheel-coating", name: "Wheel coating", price: 120, minutes: 90, active: true },
   { id: "glass-coating", name: "Glass coating", price: 80, minutes: 60, active: true },
 ];

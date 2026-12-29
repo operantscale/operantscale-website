@@ -19,7 +19,7 @@ export const Route = createFileRoute("/demo/crm")({
 });
 
 function CrmLayout() {
-  useOpenWorkspace("crm");
+  useOpenWorkspace();
   return (
     <CrmShell>
       <Outlet />

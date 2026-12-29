@@ -1,6 +1,7 @@
 import { type CSSProperties } from "react";
 import { FaqList } from "@/components/site/faq-list";
 import { TextLink } from "@/components/site/primitives";
+import { trackEvent } from "@/lib/analytics";
 import { useRevealState } from "@/lib/use-reveal-state";
 
 /**
@@ -84,7 +85,12 @@ export function HomeFaq() {
               </p>
             </div>
             <div className="relative shrink-0 [&_a]:after:absolute [&_a]:after:-inset-x-1 [&_a]:after:-inset-y-3">
-              <TextLink to="/contact">Request a Booking Audit</TextLink>
+              <TextLink
+                to="/contact"
+                onClick={() => trackEvent("booking_audit_clicked", { location: "faq" })}
+              >
+                Request a Booking Audit
+              </TextLink>
             </div>
           </div>
         </div>

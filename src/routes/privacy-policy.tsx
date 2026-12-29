@@ -171,10 +171,12 @@ function PrivacyPage() {
                   <code className="font-mono text-[0.9375rem]">_ga_&lt;id&gt;</code> cookies, which
                   Google documents as lasting up to two years. It records the pages you visit and
                   actions such as clicking a button or sending the form, along with device, browser
-                  and approximate location information that Google derives. Advertising features are
-                  not enabled. What you type in the contact form or the demo is never sent to
-                  analytics. If you reject, or have not chosen, Google Analytics is not loaded at
-                  all.
+                  and approximate location information that Google derives. If you arrived through a
+                  link we tagged, such as the one on our Instagram profile, it also records that
+                  tag. So that a refresh is not counted twice, your browser tab keeps a list of the
+                  events already sent until you close it. Advertising features are not enabled. What
+                  you type in the contact form or the demo is never sent to analytics. If you
+                  reject, or have not chosen, Google Analytics is not loaded at all.
                 </p>
                 <p className="mt-3">
                   <span className="text-foreground">Vercel Web Analytics and Speed Insights.</span>{" "}
@@ -190,8 +192,8 @@ function PrivacyPage() {
                 <p className="mt-3">
                   You can change or withdraw your choice at any time with{" "}
                   <CookieSettingsButton className={linkClass} />, also linked in the footer. If you
-                  withdraw, Google Analytics stops sending data and we remove its cookies from this
-                  site where your browser allows.
+                  withdraw, Google Analytics stops sending data and we remove its cookies and that
+                  list from this site where your browser allows.
                 </p>
               </section>
 

@@ -3,7 +3,7 @@
  * sent there, and its answer replaces this copy, so all screens always show the same records.
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { trackEvent, trackEventOnce } from "@/lib/analytics";
+import { trackEvent } from "@/lib/analytics";
 import type { DemoActionInput } from "./actions";
 import type { DemoResult, Workspace } from "./model";
 import {
@@ -121,11 +121,9 @@ export const uploadPhoto = async (name: string, base64: string) =>
 export const removePhoto = (id: string) => send(() => removeDemoPhoto({ data: { id } }));
 
 /** Opens the workspace for a demo screen and refreshes it when the visitor comes back to the tab. */
-export function useOpenWorkspace(area: "booking" | "crm") {
+export function useOpenWorkspace() {
   useEffect(() => {
     void openWorkspace();
-    trackEventOnce("demo_opened", { area });
-    if (area === "crm") trackEventOnce("demo_crm_opened");
     let last = Date.now();
     const onFocus = () => {
       if (document.visibilityState !== "visible" || Date.now() - last < 5_000) return;
@@ -134,5 +132,5 @@ export function useOpenWorkspace(area: "booking" | "crm") {
     };
     document.addEventListener("visibilitychange", onFocus);
     return () => document.removeEventListener("visibilitychange", onFocus);
-  }, [area]);
+  }, []);
 }

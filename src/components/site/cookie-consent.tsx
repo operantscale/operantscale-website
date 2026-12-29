@@ -57,7 +57,7 @@ export function CookieConsent() {
     if (panel === "settings") headingRef.current?.focus();
   }, [panel]);
 
-  // Lets bars pinned to the bottom of a page (the demo booking form) sit above this panel.
+  // Lets pages with a bar of their own at the bottom (the demo) make room for this panel.
   const open = mounted && panel !== "hidden";
   useEffect(() => {
     const element = panelRef.current;
@@ -67,9 +67,11 @@ export function CookieConsent() {
       root.setProperty("--consent-height", `${element.offsetHeight}px`),
     );
     observer.observe(element);
+    document.documentElement.toggleAttribute("data-consent-open", true);
     return () => {
       observer.disconnect();
       root.removeProperty("--consent-height");
+      document.documentElement.removeAttribute("data-consent-open");
     };
   }, [open]);
 

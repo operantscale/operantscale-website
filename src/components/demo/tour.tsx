@@ -41,7 +41,7 @@ export function Welcome({ onStart, onTour }: { onStart: () => void; onTour: () =
       <div>
         <p className="text-[1.0625rem] font-semibold">Welcome to the OperantScale CRM demo.</p>
         <p className="mt-1 max-w-[60ch] text-[#c3d0e0]">
-          Explore how a detailing business can organise booking requests, customers, quotes and
+          Explore how a detailing business can organize booking requests, customers, quotes and
           appointments in one place.
         </p>
       </div>

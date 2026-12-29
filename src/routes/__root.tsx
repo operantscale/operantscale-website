@@ -15,9 +15,11 @@ import { ArrowRight } from "lucide-react";
 import appCss from "../styles.css?url";
 import {
   analyticsUrl,
+  cameFromInstagram,
   disableGoogleAnalytics,
   enableGoogleAnalytics,
   trackEvent,
+  trackEventOnce,
   trackPageView,
 } from "@/lib/analytics";
 import { onConsentChange, readConsent, type AnalyticsConsent } from "@/lib/consent";
@@ -278,6 +280,13 @@ function AnalyticsTracker() {
     if (consent !== "granted") return;
     const trackedPageView = trackPageView(pathname);
     if (trackedPageView && pathname === "/contact") trackEvent("contact_page_view");
+    if (!/^\/demo(\/|$)/.test(pathname)) return;
+    if (cameFromInstagram()) trackEventOnce("instagram_demo_open");
+    if (pathname.startsWith("/demo/booking")) trackEventOnce("demo_opened", { area: "booking" });
+    if (pathname.startsWith("/demo/crm")) {
+      trackEventOnce("demo_opened", { area: "crm" });
+      trackEventOnce("demo_crm_opened");
+    }
   }, [pathname, consent]);
 
   useEffect(() => {

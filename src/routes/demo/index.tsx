@@ -76,7 +76,7 @@ function DemoPage() {
             Explore the systems behind better detailing operations.
           </h1>
           <p className="lede mt-5 max-w-[42rem] text-pretty">
-            Experience how a detailing business can capture booking requests, organise customers and
+            Experience how a detailing business can capture booking requests, organize customers and
             manage its daily workflow in one connected system.
           </p>
 
@@ -107,7 +107,8 @@ function DemoPage() {
                         {side}
                       </span>
                       <h2 className="mt-1 type-title">{title}</h2>
-                      <span className="mt-5 grid w-full grid-cols-2 gap-x-4 gap-y-2.5 text-[0.9375rem] leading-snug">
+                      {/* Phones: the button comes first, so it is on the first screen. */}
+                      <span className="mt-5 grid w-full grid-cols-2 gap-x-4 gap-y-2.5 text-[0.9375rem] leading-snug max-sm:order-1">
                         {points.map((point) => (
                           <span key={point} className="flex gap-2">
                             <Check
@@ -124,7 +125,7 @@ function DemoPage() {
                       <span
                         className={cn(
                           buttonClass(dark ? "accent" : "primary", true),
-                          "mt-8 max-sm:flex max-sm:w-full max-sm:justify-between",
+                          "mt-8 max-sm:mt-5 max-sm:flex max-sm:w-full max-sm:justify-between",
                         )}
                       >
                         {cta}

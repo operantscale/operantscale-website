@@ -273,6 +273,8 @@ function Form({
     if (result.ok) {
       writeDraft(null);
       setSentId(result.id);
+      // For a visitor who accepted analytics on the last step: a sent request was also started.
+      trackEventOnce("demo_booking_started");
       trackEvent("demo_booking_submitted");
       window.scrollTo({ top: 0, behavior: "instant" });
       return;
@@ -327,7 +329,7 @@ function Form({
     );
 
   return (
-    <div className="mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 sm:px-6 sm:pt-9">
+    <div className="mx-auto w-full max-w-[72rem] px-4 pt-6 pb-[calc(2.5rem+var(--consent-height,0px))] sm:px-6 sm:pt-9">
       <h1 className="text-[1.5rem] leading-tight font-semibold sm:text-[1.75rem]">
         Request a detailing appointment
       </h1>
@@ -412,8 +414,9 @@ function Form({
         </aside>
       </div>
 
-      {/* Phones and tablets: the price and the next step stay in reach. */}
-      <div className="sticky bottom-[var(--consent-height,0px)] z-20 -mx-4 mt-5 border-t border-border bg-card/95 px-4 py-3 shadow-[0_-10px_24px_-18px_rgb(5_22_42/0.4)] backdrop-blur-sm sm:-mx-6 sm:px-6 lg:hidden">
+      {/* Phones and tablets: the price and the next step stay in reach. While the cookie notice is
+          open they end the form instead: two pinned bars leave too little of it in view. */}
+      <div className="sticky bottom-0 z-20 [[data-consent-open]_&]:static -mx-4 mt-5 border-t border-border bg-card/95 px-4 py-3 shadow-[0_-10px_24px_-18px_rgb(5_22_42/0.4)] backdrop-blur-sm sm:-mx-6 sm:px-6 lg:hidden">
         <div className="flex items-center gap-2">
           {step > 0 && (
             <Button

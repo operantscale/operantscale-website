@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 function trackTalk(location: string) {
   trackEvent("cta_click", { cta_name: "lets_talk", location });
+  trackEvent("booking_audit_clicked", { location });
 }
 
 /** Homepage sections the nav points at. */

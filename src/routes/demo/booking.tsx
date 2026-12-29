@@ -27,7 +27,7 @@ export const Route = createFileRoute("/demo/booking")({
 });
 
 function BookingDemoPage() {
-  useOpenWorkspace("booking");
+  useOpenWorkspace();
   return (
     <BookingShell>
       <BookingApp />

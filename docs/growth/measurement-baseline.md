@@ -35,7 +35,7 @@ Interpretation (inference, not measured): Pakistan traffic with many pageviews p
 
 ## Event implementation (verified in code)
 
-`trackEvent()` sends GA4 events only after analytics consent: `cta_click`, `contact_page_view`, `form_start`, `form_submit`, `form_success`, `email_click`, `linkedin_click`, `demo_interaction`, `demo_opened`, `demo_booking_started`, `demo_booking_submitted`, `demo_crm_opened`, `demo_quote_created`, `demo_follow_up_completed`, `demo_reset`, `generate_lead`. `generate_lead` fires when the server has saved the enquiry; `form_success` also needs both emails to be accepted, so mark only one of the two as a key event in GA4 or leads count twice. `form_success` carries only `form_name`, not the selected topic. No personal data is sent. Vercel custom events are not used (they need a paid Vercel plan).
+`trackEvent()` sends GA4 events only after analytics consent: `cta_click`, `contact_page_view`, `form_start`, `form_submit`, `form_success`, `email_click`, `linkedin_click`, `demo_interaction`, `demo_opened`, `demo_booking_started`, `demo_booking_submitted`, `demo_crm_opened`, `demo_quote_created`, `demo_follow_up_completed`, `demo_reset`, `instagram_demo_open`, `booking_audit_clicked`, `generate_lead`. `generate_lead` fires when the server has saved the enquiry; `form_success` also needs both emails to be accepted, so mark only one of the two as a key event in GA4 or leads count twice. `form_success` carries only `form_name`, not the selected topic. No personal data is sent. Vercel custom events are not used (they need a paid Vercel plan).
 
 Consequence: GA4 can show a conversion rate only for consenting visitors. The full enquiry count must come from the enquiry inbox or the MongoDB collection, logged by hand.
 

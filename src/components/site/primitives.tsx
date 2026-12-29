@@ -99,7 +99,9 @@ export function ButtonLink({
       {...(hash ? { hash } : {})}
       {...(topic && to === "/contact" ? { search: { topic } } : {})}
       onClick={() => {
-        if (track) trackEvent("cta_click", { cta_name: track.name, location: track.location });
+        if (!track) return;
+        trackEvent("cta_click", { cta_name: track.name, location: track.location });
+        if (to === "/contact") trackEvent("booking_audit_clicked", { location: track.location });
       }}
       className={buttonClass(variant, arrow, className)}
     >
@@ -116,17 +118,20 @@ export function TextLink({
   children,
   className,
   inverse = false,
+  onClick,
 }: {
   to: SitePath;
   hash?: string;
   children: ReactNode;
   className?: string;
   inverse?: boolean;
+  onClick?: () => void;
 }) {
   return (
     <Link
       to={to}
       {...(hash ? { hash } : {})}
+      onClick={onClick}
       className={cn(
         "arrow-link inline-flex items-center gap-2 text-[0.9375rem] font-medium underline decoration-1 underline-offset-[0.3em] transition-colors",
         inverse
