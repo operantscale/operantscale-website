@@ -52,7 +52,7 @@ export const CONTACT_TOPICS = [
   "Online Booking",
   "Customer CRM",
   "Quote Follow-ups",
-  "Local SEO & Marketing",
+  "Local SEO",
   "Not Sure Yet",
 ] as const;
 

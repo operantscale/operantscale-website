@@ -1,6 +1,6 @@
 export const siteConfig = {
   companyName: "OperantScale",
-  /** How the name is also written, e.g. on Instagram. */
+  /** The spaced spelling people may search for. Structured data only: always write OperantScale. */
   alternateName: "Operant Scale",
   domain: "https://operantscale.com",
   email: "sabeeh@operantscale.com",
@@ -11,6 +11,7 @@ export const siteConfig = {
   logo: "/operantscale-logo.png",
   social: {
     instagram: "https://www.instagram.com/operantscale/",
+    facebook: "https://www.facebook.com/operantscale",
   },
 } as const;
 
@@ -20,7 +21,7 @@ export const defaultPageDescription =
 
 /** Plain description of the business, used in structured data (no call to action). */
 export const organizationDescription =
-  "OperantScale is a digital agency that works only with auto detailing businesses. It builds websites, online booking and quote systems, customer and vehicle records, follow-up systems, local SEO and paid marketing.";
+  "OperantScale is a digital agency that works only with auto detailing businesses. It builds websites, online booking and quote systems, customer and vehicle records and follow-up systems, and provides local SEO.";
 
 export const ORGANIZATION_ID = `${siteConfig.domain}/#organization`;
 export const WEBSITE_ID = `${siteConfig.domain}/#website`;
@@ -70,7 +71,7 @@ export function getOrganizationSchema() {
       url: getCanonicalUrl("/contact"),
       availableLanguage: "English",
     },
-    sameAs: [siteConfig.social.instagram],
+    sameAs: [siteConfig.social.instagram, siteConfig.social.facebook],
   };
 }
 

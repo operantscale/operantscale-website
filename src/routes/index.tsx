@@ -20,7 +20,7 @@ import {
 // Brand-led on purpose: the service pages own the "website design" and "booking/CRM" phrases (docs/seo/keyword-map.md).
 const TITLE = "Digital Agency for Auto Detailing Businesses | OperantScale";
 const DESCRIPTION =
-  "OperantScale helps auto detailing businesses get found, chosen and booked, with websites, online booking, CRM and follow-up, and marketing built for detailers.";
+  "OperantScale helps auto detailing businesses get found, chosen and booked, with websites, online booking, CRM, follow-ups and local SEO.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
