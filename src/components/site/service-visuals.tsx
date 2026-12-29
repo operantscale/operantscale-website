@@ -115,6 +115,32 @@ function PhoneFrame({ children, className }: { children: ReactNode; className?: 
 
 const PHONE = { width: 702, height: 1440 };
 
+/** One labelled demo screen with a caption, for guides. */
+export function DemoFigure({
+  title,
+  shot,
+  phone,
+  caption,
+}: {
+  title: string;
+  shot: Shot;
+  phone: { width: number; height: number };
+  caption: string;
+}) {
+  return (
+    <figure>
+      <BrowserFrame title={title}>
+        <Capture
+          shot={shot}
+          phone={phone}
+          className="max-sm:h-[25rem] max-sm:object-cover max-sm:object-top"
+        />
+      </BrowserFrame>
+      <figcaption className="mt-3 text-[0.875rem]">{caption}</figcaption>
+    </figure>
+  );
+}
+
 /* ---------- Heroes ---------- */
 
 export function WebsiteHeroVisual() {

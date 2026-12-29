@@ -201,6 +201,13 @@ function WebsitePage() {
                 </li>
               ))}
             </ul>
+            <p>
+              For more detail and a checklist, read{" "}
+              <InlineLink to="/guides/what-an-auto-detailing-website-should-include">
+                what an auto detailing website should include
+              </InlineLink>
+              .
+            </p>
           </ServiceSection>
           <ServiceSection id="phone-first" title="Why does the phone version come first?" tinted>
             <p>

@@ -5,6 +5,7 @@ import { BlurWords } from "@/components/site/reveal";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import type { GuidePath } from "@/lib/guides";
 import type { ContactTopic, ServicePath } from "@/lib/site";
 
 /* ------------------------------------------------------------------ */
@@ -21,7 +22,9 @@ export type SitePath =
   | "/contact"
   | "/privacy-policy"
   | "/terms"
-  | ServicePath;
+  | "/guides"
+  | ServicePath
+  | GuidePath;
 
 type ButtonVariant = "primary" | "secondary" | "accent";
 
@@ -170,7 +173,14 @@ export function ExternalLink({ href, children }: { href: string; children: React
 /* ------------------------------------------------------------------ */
 
 /** Visible breadcrumb for inner pages. Pair with getBreadcrumbSchema() in the route head. */
-export function Breadcrumbs({ current }: { current: string }) {
+export function Breadcrumbs({
+  current,
+  parent,
+}: {
+  current: string;
+  /** The section a page sits in, between Home and the page. */
+  parent?: { label: string; to: SitePath };
+}) {
   return (
     <nav aria-label="Breadcrumb" className="tech-label">
       <ol className="flex items-center gap-2">
@@ -179,6 +189,16 @@ export function Breadcrumbs({ current }: { current: string }) {
             Home
           </Link>
         </li>
+        {parent && (
+          <>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link to={parent.to} className="hover:text-foreground">
+                {parent.label}
+              </Link>
+            </li>
+          </>
+        )}
         <li aria-hidden="true">/</li>
         <li aria-current="page" className="text-foreground">
           {current}

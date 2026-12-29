@@ -169,6 +169,13 @@ function VisibilityPage() {
               your studio and a service area on the same profile. Creating extra profiles for places
               where you have no real location is against Google's rules, so we do not do it.
             </p>
+            <p>
+              To set it up yourself, follow our{" "}
+              <InlineLink to="/guides/google-business-profile-for-detailers">
+                Google Business Profile guide for detailers
+              </InlineLink>
+              .
+            </p>
           </ServiceSection>
         </>
       }

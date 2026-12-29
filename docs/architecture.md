@@ -65,7 +65,7 @@ public/                      fonts, favicon set + webmanifest, og-image.png (120
 
 ## Routing
 
-File-based routes in `src/routes`. Current routes: `/`, `/demo` with `/demo/booking` and `/demo/crm/*` (see Demo below), four service pages (`/services/website-design-for-detailers`, `/services/booking-and-follow-up-for-detailers` for booking and CRM, `/services/customer-follow-up-for-detailers`, `/services/google-visibility-for-detailers`), `/contact` (accepts `?topic=` validated against `CONTACT_TOPICS`), `/privacy-policy`, `/terms`. Unknown paths render `NotFoundComponent` with HTTP 404 (verified on the live site). Errors render `ErrorComponent` with a retry.
+File-based routes in `src/routes`. Current routes: `/`, `/demo` with `/demo/booking` and `/demo/crm/*` (see Demo below), four service pages (`/services/website-design-for-detailers`, `/services/booking-and-follow-up-for-detailers` for booking and CRM, `/services/customer-follow-up-for-detailers`, `/services/google-visibility-for-detailers`), `/guides` with three guides (registry in `src/lib/guides.ts`, layout in `components/site/guide-page.tsx`), `/contact` (accepts `?topic=` validated against `CONTACT_TOPICS`), `/privacy-policy`, `/terms`. Unknown paths render `NotFoundComponent` with HTTP 404 (verified on the live site). Errors render `ErrorComponent` with a retry.
 
 Homepage sections are reached by hash: `#demos`, `#what-we-do`, `#how-it-works`, `#faq`.
 
