@@ -15,7 +15,7 @@ const PATH = "/services/google-visibility-for-detailers";
 const NAME = "Local SEO & Google Business Profile for Auto Detailers";
 const DESCRIPTION =
   "Local SEO for auto detailing businesses: Google Business Profile, website content, local keyword research and directory listings. No ranking promises.";
-const CRUMB = "Google Visibility & Local SEO";
+const CRUMB = "Google Business Profile & Local SEO";
 
 const FAQS = [
   {
@@ -94,7 +94,7 @@ function VisibilityPage() {
   return (
     <ServicePage
       crumb={CRUMB}
-      eyebrow="Google Visibility & Local SEO"
+      eyebrow={CRUMB}
       title="Local SEO and Google Business Profile setup for auto detailers."
       intro="When someone nearby looks for ceramic coating or a full detail, your business should be easy to find and easy to understand. We improve your Google Business Profile, website content and listings so they describe the work you do and the areas you serve."
       cta="Discuss Your Local SEO"

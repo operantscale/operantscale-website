@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   BellRing,
   CalendarCheck,
+  MapPin,
   MonitorSmartphone,
   UsersRound,
   type LucideIcon,
@@ -14,6 +15,7 @@ import {
   BookingPreview,
   CrmPreview,
   FollowUpPreview,
+  LocalSeoPreview,
   WebsitePreview,
 } from "@/components/site/home/service-previews";
 import type { ServicePath } from "@/lib/site";
@@ -31,7 +33,7 @@ const CARDS: readonly {
   hash: string;
 }[] = [
   {
-    label: "Website",
+    label: "Website & Online Presence",
     title: "A website that puts your detailing business in its best light.",
     body: "Showcase your services, packages, past work and business information through a professional website designed around your brand. Give customers a clear reason to choose your business and an easy way to get in touch.",
     feature: "Your business. Your website.",
@@ -61,7 +63,7 @@ const CARDS: readonly {
     hash: "customer-crm",
   },
   {
-    label: "Follow-ups",
+    label: "Follow-ups & Customer Retention",
     title: "Know which quotes need your attention.",
     body: "Keep track of quotes you've sent, customers waiting to respond and follow-ups that are due. Give every enquiry a clear next step instead of letting conversations go quiet.",
     feature: "Stay on top of every enquiry.",
@@ -70,13 +72,24 @@ const CARDS: readonly {
     to: "/services/customer-follow-up-for-detailers",
     hash: "",
   },
+  {
+    label: "Google Business Profile & Local SEO",
+    title: "Help nearby customers find and understand your business.",
+    body: "Keep your Google Business Profile, service pages and directory listings accurate, so people searching in your area can see what you do, where you work and how to ask for a quote.",
+    feature: "The right details, wherever customers look.",
+    Icon: MapPin,
+    Preview: LocalSeoPreview,
+    to: "/services/google-visibility-for-detailers",
+    hash: "",
+  },
 ];
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /**
- * Homepage services: four cards, each with a small working screen of what we build. One row on
- * wide screens; below that a native scroll-snap carousel, so swiping needs no script.
+ * Homepage services: five cards, each with a small working screen of what we build. On wide
+ * screens four stand in a row and the last lies under them, with its screen beside the text. Below
+ * that they are a native scroll-snap carousel, so swiping needs no script.
  */
 export function WhatWeBuild() {
   const header = useRevealState<HTMLDivElement>();
@@ -138,11 +151,11 @@ export function WhatWeBuild() {
           {CARDS.map(({ label, title, body, feature, Icon, Preview, to, hash }, index) => (
             <li
               key={label}
-              className="fade-item w-[min(86vw,20.5rem)] min-w-0 shrink-0 snap-start xl:w-auto"
+              className="group/item fade-item w-[min(86vw,20.5rem)] min-w-0 shrink-0 snap-start xl:w-auto xl:last:col-span-4"
               style={d(index * 110)}
             >
-              <article className="service-card group/card relative flex h-full flex-col overflow-clip rounded-[1.5rem] bg-linear-to-br from-card via-background to-surface px-4 pt-3.5 transition-[translate,box-shadow] duration-500 ease-[var(--ease-out)] xl:hover:-translate-y-1.5 xl:hover:shadow-[0_28px_56px_-24px_rgb(0_102_255/0.5)]">
-                <p className="flex min-h-9 items-center pr-12 text-[0.8125rem] font-medium text-accent">
+              <article className="service-card group/card relative flex h-full flex-col overflow-clip xl:group-last/item:grid xl:group-last/item:grid-cols-2 xl:group-last/item:grid-rows-[auto_auto_auto_1fr] xl:group-last/item:gap-x-10 rounded-[1.5rem] bg-linear-to-br from-card via-background to-surface px-4 pt-3.5 transition-[translate,box-shadow] duration-500 ease-[var(--ease-out)] xl:hover:-translate-y-1.5 xl:hover:shadow-[0_28px_56px_-24px_rgb(0_102_255/0.5)]">
+                <p className="flex min-h-9 items-center pr-12 text-[0.8125rem] leading-[1.35] font-medium text-accent">
                   {`0${index + 1}`}&ensp;{label}
                 </p>
                 <h3 className="mt-1.5 text-[1.125rem] leading-[1.25] font-medium tracking-[-0.015em] text-balance">
@@ -152,7 +165,7 @@ export function WhatWeBuild() {
                   {body}
                 </p>
                 {/* Pinned above the screen, so labels and screens line up across the row. */}
-                <p className="mt-auto flex items-center gap-2 pt-4 text-[0.8125rem] font-medium">
+                <p className="mt-auto flex items-center gap-2 pt-4 xl:group-last/item:pb-5 text-[0.8125rem] font-medium">
                   <span
                     aria-hidden="true"
                     className="grid size-7 shrink-0 place-items-center rounded-md bg-accent text-accent-foreground"
@@ -170,7 +183,7 @@ export function WhatWeBuild() {
                   <ArrowUpRight aria-hidden="true" className="size-4" />
                 </Link>
                 {/* The hidden strip below keeps the screen's edge out of sight while it lifts. */}
-                <div className="mt-4 -mb-2 transition-[translate] duration-500 ease-[var(--ease-out)] xl:group-hover/card:-translate-y-2">
+                <div className="mt-4 -mb-2 xl:group-last/item:col-start-2 xl:group-last/item:row-span-4 xl:group-last/item:row-start-1 xl:group-last/item:mr-14 transition-[translate] duration-500 ease-[var(--ease-out)] xl:group-hover/card:-translate-y-2">
                   <Preview />
                 </div>
               </article>
@@ -185,8 +198,8 @@ export function WhatWeBuild() {
           >
             <span
               ref={bar}
-              className="block h-full w-1/4 rounded-full bg-white"
-              style={{ translate: "calc(var(--p, 0) * 300%) 0" }}
+              className="block h-full w-1/5 rounded-full bg-white"
+              style={{ translate: "calc(var(--p, 0) * 400%) 0" }}
             />
           </span>
           {([-1, 1] as const).map((direction) => {
