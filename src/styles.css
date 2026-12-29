@@ -576,26 +576,6 @@
   animation: caret-blink 1s steps(1) 4;
 }
 
-/* Homepage services carousel on phones: cards grow into place, tied to the swipe itself. */
-@keyframes service-card {
-  0%,
-  100% {
-    scale: 0.9;
-  }
-  45%,
-  55% {
-    scale: 1;
-  }
-}
-@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view(inline)) {
-    .service-card {
-      animation: service-card linear both;
-      animation-timeline: view(inline);
-    }
-  }
-}
-
 /* ---------- Motion system: shared interaction patterns ---------- */
 
 /* Every pressable control answers on pointer-down, before the click lands. */

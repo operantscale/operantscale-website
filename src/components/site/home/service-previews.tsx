@@ -1,5 +1,5 @@
 /*
- * The five small working screens on the homepage service cards. Sample data only: nothing is
+ * The five small working screens in the homepage services section. Sample data only: nothing is
  * saved or sent, and a request is never shown as a confirmed appointment.
  */
 import { ArrowLeft, Check } from "lucide-react";
@@ -16,7 +16,7 @@ function Window({ title, label, children }: { title: string; label: string; chil
     <div
       role="group"
       aria-label={label}
-      className="flex h-[17rem] flex-col overflow-hidden rounded-t-xl border border-b-0 border-border bg-card shadow-[0_24px_48px_-20px_rgb(5_22_42/0.35)]"
+      className="@container flex h-[17rem] flex-col overflow-hidden rounded-t-xl border border-b-0 border-border bg-card shadow-[0_24px_48px_-20px_rgb(5_22_42/0.35)]"
     >
       <div className="flex h-7 shrink-0 items-center gap-2.5 border-b border-line bg-secondary px-3 text-[0.6875rem] text-muted-foreground">
         <span aria-hidden="true" className="flex gap-1">
@@ -47,6 +47,26 @@ function Phone({ label, children }: { label: string; children: ReactNode }) {
       </div>
       {children}
     </div>
+  );
+}
+
+/** A customer or owner screen: a phone, or `windowed` to match the desktop screens beside it. */
+function Screen({
+  windowed,
+  title,
+  label,
+  children,
+}: {
+  windowed: boolean;
+  title: string;
+  label: string;
+  children: ReactNode;
+}) {
+  if (!windowed) return <Phone label={label}>{children}</Phone>;
+  return (
+    <Window title={title} label={label}>
+      <div className="flex flex-col px-3.5 pt-2">{children}</div>
+    </Window>
   );
 }
 
@@ -96,7 +116,7 @@ export function WebsitePreview() {
             height={608}
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 size-full object-cover transition-[scale] duration-700 ease-[var(--ease-out)] group-hover/card:scale-[1.03]"
+            className="absolute inset-0 size-full object-cover"
           />
           <span
             aria-hidden="true"
@@ -135,7 +155,7 @@ export function WebsitePreview() {
       )}
 
       {page === "Our work" && (
-        <div className="hero-rise grid min-h-0 flex-1 grid-rows-2 gap-1.5 p-2 pb-4">
+        <div className="hero-rise grid min-h-0 flex-1 grid-rows-2 gap-1.5 p-2 pb-4 @md:grid-cols-2 @md:grid-rows-1">
           {WORK.map(({ src, alt }) => (
             <img
               key={src}
@@ -187,14 +207,14 @@ function Option({
   );
 }
 
-export function BookingPreview() {
+export function BookingPreview({ windowed = false }: { windowed?: boolean }) {
   const [step, setStep] = useState(0);
   const [service, setService] = useState<string>(SERVICES[0]);
   const [time, setTime] = useState<string>(TIMES[2]);
   const sent = step === STEPS.length - 1;
 
   return (
-    <Phone label="Example booking form, demo data">
+    <Screen windowed={windowed} title="yourstudio.com/book" label="Example booking form, demo data">
       <div className="flex h-9 shrink-0 items-center gap-1">
         {step > 0 && !sent && (
           <button
@@ -288,7 +308,7 @@ export function BookingPreview() {
       >
         {sent ? "Start again" : step === 2 ? "Send request" : "Continue"}
       </button>
-    </Phone>
+    </Screen>
   );
 }
 
@@ -387,11 +407,11 @@ const TASKS = [
   { name: "Jordan M.", detail: "Waiting on photos", due: "Tomorrow" },
 ] as const;
 
-export function FollowUpPreview() {
+export function FollowUpPreview({ windowed = false }: { windowed?: boolean }) {
   const [done, setDone] = useState<readonly string[]>([]);
   const open = TASKS.length - done.length;
   return (
-    <Phone label="Example follow-up list, demo data">
+    <Screen windowed={windowed} title="Follow-ups" label="Example follow-up list, demo data">
       <p className="mt-1.5 text-[0.9375rem] font-medium tracking-[-0.01em]">Follow-ups</p>
       <p aria-live="polite" className="text-[0.75rem] text-muted-foreground">
         {open === 0 ? "All caught up" : `${open} ${open === 1 ? "needs" : "need"} your attention`}
@@ -446,7 +466,7 @@ export function FollowUpPreview() {
           );
         })}
       </ul>
-    </Phone>
+    </Screen>
   );
 }
 
