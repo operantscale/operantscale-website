@@ -69,7 +69,7 @@ export function SiteFooter() {
           {/* Phones: short lists on the left, long labels on the right. */}
           <nav
             aria-label="Footer"
-            className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-5 gap-y-7 text-[0.875rem] sm:text-[0.9375rem] md:grid-cols-[1fr_1.5fr_1.4fr_1.5fr]"
+            className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-5 gap-y-7 text-[0.875rem] sm:text-[0.9375rem] md:grid-cols-[1fr_1.5fr_1.2fr_auto]"
           >
             <Column title="Company">
               <Links items={COMPANY} />
@@ -87,7 +87,11 @@ export function SiteFooter() {
                   onClick={() => trackEvent("email_click", { location: "footer" })}
                   className={`${linkClass} [overflow-wrap:anywhere]`}
                 >
-                  {siteConfig.email}
+                  {/* On narrow columns the address breaks after the @, not inside a word. */}
+                  <span>
+                    {siteConfig.email.split("@")[0]}@<wbr />
+                    {siteConfig.email.split("@")[1]}
+                  </span>
                 </a>
               </li>
               <li>

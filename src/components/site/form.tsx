@@ -44,7 +44,6 @@ export function Field<Name extends string>({
   form,
   name,
   required = false,
-  optional = false,
   max,
   hint,
   className,
@@ -53,8 +52,6 @@ export function Field<Name extends string>({
   form: FieldForm<Name>;
   name: Name;
   required?: boolean;
-  /** Says "Optional" beside the label. */
-  optional?: boolean;
   /** Shows a character count against this limit once something is typed. */
   max?: number;
   /** One short line of help between the label and the control. */
@@ -75,7 +72,6 @@ export function Field<Name extends string>({
             *
           </span>
         )}
-        {optional && <OptionalTag />}
       </label>
       {hint && (
         <p id={`${name}-hint`} className="-mt-1 mb-2 text-[0.875rem] text-muted-foreground">
@@ -116,10 +112,6 @@ export function Field<Name extends string>({
   );
 }
 
-function OptionalTag() {
-  return <span className="ml-2 font-normal text-muted-foreground">Optional</span>;
-}
-
 /**
  * Native checkboxes styled as chips, for a question with several answers. The group has a real
  * legend, and the first chip carries the id the error summary links to.
@@ -131,7 +123,6 @@ export function ChipGroup<Option extends string>({
   value,
   error,
   required = false,
-  optional = false,
   onChange,
 }: {
   name: string;
@@ -140,7 +131,6 @@ export function ChipGroup<Option extends string>({
   value: readonly Option[];
   error?: string | undefined;
   required?: boolean;
-  optional?: boolean;
   onChange: (value: Option[]) => void;
 }) {
   return (
@@ -155,11 +145,7 @@ export function ChipGroup<Option extends string>({
             <span className="sr-only"> (required)</span>
           </>
         )}{" "}
-        {optional ? (
-          <OptionalTag />
-        ) : (
-          <span className="font-normal text-muted-foreground">Choose all that apply.</span>
-        )}
+        <span className="font-normal text-muted-foreground">Choose all that apply.</span>
       </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option, index) => (
@@ -199,9 +185,9 @@ export function ChipGroup<Option extends string>({
   );
 }
 
-export function RequiredNote() {
+export function RequiredNote({ className }: { className?: string }) {
   return (
-    <p className="mt-2 text-[0.875rem] text-muted-foreground">
+    <p className={cn("mt-2 text-[0.875rem] text-muted-foreground", className)}>
       Fields marked <span className="text-accent">*</span> are required.
     </p>
   );

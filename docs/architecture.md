@@ -35,7 +35,7 @@ src/
                              analytics tracker, 404 and error recovery pages
     index.tsx                homepage + WebSite JSON-LD
     contact.tsx              enquiry form page + BreadcrumbList JSON-LD
-    free-trial.tsx           7-day free trial: hero, what's included, showcase, steps, application form (#apply), FAQ
+    free-trial.tsx           7-day free trial: hero with the product preview, what's included, steps, application form (#apply), FAQ
     privacy-policy.tsx, terms.tsx
   components/site/
     site-header.tsx          free trial bar, sticky header, active-section dot, mobile menu, skip link
@@ -46,7 +46,7 @@ src/
     reveal.tsx               BlurWords
     form.tsx                 parts of an enquiry form, shared by contact and free trial
     trial.tsx                TrialBar, HomeTrial, TrialBand (service pages)
-    trial-visuals.tsx        product screens on /free-trial, including the three-tab showcase
+    trial-visuals.tsx        the one product preview on /free-trial: website, booking and CRM tabs
     service-page.tsx         ServicePage: the one layout behind every /services page, plus its JSON-LD
     service-visuals.tsx      hero visuals and examples for the service pages (captures in public/demo-shots/services)
     faq-list.tsx             FaqList accordion, shared by the homepage and service pages
