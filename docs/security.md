@@ -45,7 +45,7 @@ Everything below marked "Proposed" or "Recommended" is a recommendation, not an 
 
 ## Free trial application
 
-`submitTrialApplication` in `src/lib/trial.functions.ts` uses the same honeypot, timing check, rate limit, save-before-email order, escaping and visitor-safe errors (`receiveSubmission()` in `src/lib/submissions.server.ts`; one shared limit per IP). Every field is a string with a length limit. The confirmation email repeats only the first name, never the free text. A resent application gets the same `_id` and is dropped.
+`submitTrialApplication` in `src/lib/trial.functions.ts` uses the same honeypot, timing check, rate limit, save-before-email order, escaping and visitor-safe errors (`receiveSubmission()` in `src/lib/submissions.server.ts`; one shared limit per IP). Every field is a string with a length limit, except `services`, a list that only accepts the choices in `TRIAL_SERVICES`. The confirmation email repeats only the first name, never the free text. A resent application gets the same `_id` and is dropped.
 
 ## Contact form input guard
 

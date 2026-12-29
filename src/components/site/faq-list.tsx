@@ -7,7 +7,7 @@ export type Faq = { readonly question: string; readonly answer: string };
  * One answer open at a time, all closed at first so nothing shifts on load. Answers are always in
  * the server HTML; a closed one is collapsed and hidden from screen readers and the tab order.
  */
-export function FaqList({ faqs }: { faqs: readonly Faq[] }) {
+export function FaqList({ faqs, numbered = true }: { faqs: readonly Faq[]; numbered?: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
@@ -31,15 +31,17 @@ export function FaqList({ faqs }: { faqs: readonly Faq[] }) {
                   onClick={() => setOpen(expanded ? null : index)}
                   className="group flex w-full items-center gap-3 rounded-sm py-4 text-left transition-colors duration-200 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:gap-5 sm:py-5"
                 >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "w-5 shrink-0 text-[0.8125rem] font-medium tabular-nums transition-colors duration-200 group-hover:text-accent",
-                      expanded ? "text-accent" : "text-muted-foreground",
-                    )}
-                  >
-                    {`0${index + 1}`}
-                  </span>
+                  {numbered && (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "w-5 shrink-0 text-[0.8125rem] font-medium tabular-nums transition-colors duration-200 group-hover:text-accent",
+                        expanded ? "text-accent" : "text-muted-foreground",
+                      )}
+                    >
+                      {`0${index + 1}`}
+                    </span>
+                  )}{" "}
                   <span className="flex-1 text-[1.0625rem] leading-snug font-medium tracking-[-0.01em] text-pretty md:text-[1.1875rem]">
                     {question}
                   </span>
@@ -71,7 +73,8 @@ export function FaqList({ faqs }: { faqs: readonly Faq[] }) {
                 <div className="overflow-hidden">
                   <p
                     className={cn(
-                      "max-w-[40rem] pt-1 pb-6 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground transition-opacity duration-300 sm:pr-12 sm:pl-10 md:text-[1rem]",
+                      "max-w-[40rem] pt-1 pb-6 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground transition-opacity duration-300 sm:pr-12 md:text-[1rem]",
+                      numbered && "sm:pl-10",
                       !expanded && "opacity-0",
                     )}
                   >

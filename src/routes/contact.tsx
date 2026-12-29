@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, type CSSProperties } from "react";
 import {
+  ChipGroup,
   ErrorSummary,
   Field,
   FormFailure,
@@ -354,17 +355,14 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
       </div>
 
       <div className="mt-8 grid gap-y-6 border-t border-border/70 pt-8">
-        <TopicPicker
+        <ChipGroup
+          name="helpTopic"
+          label={FIELD_LABELS.helpTopic}
+          options={CONTACT_TOPICS}
           value={values.helpTopic}
-
-          onToggle={(topic) =>
-            form.update(
-              "helpTopic",
-              values.helpTopic.includes(topic)
-                ? values.helpTopic.filter((t) => t !== topic)
-                : [...values.helpTopic, topic],
-            )
-          }
+          error={form.errors.helpTopic}
+          required
+          onChange={(topics) => form.update("helpTopic", topics)}
         />
 
         <Field form={form} name="bookingMethod" className="sm:max-w-[20rem]">
@@ -403,64 +401,5 @@ function EnquiryForm({ initialTopic }: { initialTopic: ContactTopic | "" }) {
         privacy="Your details will only be used to respond to your enquiry."
       />
     </form>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Topic picker                                                        */
-/* ------------------------------------------------------------------ */
-
-/**
- * Native checkboxes styled as chips, so several topics can be picked. The group has a
- * real legend, and the first chip carries the id the error summary links to.
- */
-function TopicPicker({
-  value,
-  error,
-  onToggle,
-}: {
-  value: readonly ContactTopic[];
-  error?: string | undefined;
-  onToggle: (topic: ContactTopic) => void;
-}) {
-  return (
-    <fieldset className="min-w-0" {...(error ? { "aria-describedby": "helpTopic-error" } : {})}>
-      <legend className="mb-3 text-[0.9375rem] font-medium text-foreground">
-        {FIELD_LABELS.helpTopic}
-        <span aria-hidden="true" className="ml-0.5 text-accent">
-          *
-        </span>
-        <span className="sr-only"> (required)</span>{" "}
-        <span className="font-normal text-muted-foreground">Choose all that apply.</span>
-      </legend>
-      <div className="flex flex-wrap gap-2">
-        {CONTACT_TOPICS.map((topic, index) => (
-          <label key={topic} className="relative">
-            <input
-              type="checkbox"
-              name="helpTopic"
-              value={topic}
-              checked={value.includes(topic)}
-              onChange={() => onToggle(topic)}
-              {...(index === 0 ? { id: "helpTopic" } : {})}
-              className="peer sr-only scroll-mt-32"
-            />
-            <span className="press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f5f7fa] px-4 text-[0.9375rem] text-foreground transition-colors duration-[var(--dur-micro)] select-none hover:border-[#cfd7e1] peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-checked:[&>svg]:block">
-              <Check
-                aria-hidden="true"
-                className="-ml-1 hidden size-3.5 text-[var(--brand-blue-soft)]"
-                strokeWidth={3}
-              />
-              {topic}
-            </span>
-          </label>
-        ))}
-      </div>
-      {error && (
-        <p id="helpTopic-error" className="mt-2 text-sm font-medium text-destructive">
-          {error}
-        </p>
-      )}
-    </fieldset>
   );
 }

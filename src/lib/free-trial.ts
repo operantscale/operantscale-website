@@ -25,39 +25,45 @@ export const TRIAL_DELIVERABLES = [
   },
 ] as const;
 
+/** Choices for "Services you offer" in the application. */
+export const TRIAL_SERVICES = [
+  "Ceramic coating",
+  "Paint correction",
+  "Interior detailing",
+  "Exterior detailing",
+  "Full detailing",
+  "Other",
+] as const;
+
 /** Shown on /free-trial and copied word for word into its FAQPage JSON-LD. */
 export const TRIAL_FAQS = [
   {
     question: "What is included in the 7-day free trial?",
     answer:
-      "Three things, set up for your detailing business: a professional multi-section landing page, an online booking system and a basic CRM dashboard. SEO, Google Business Profile work, advanced automation and marketing campaigns are separate services and are not part of the trial.",
+      "Three things, set up for your detailing business: a professional multi-section landing page, an online booking system and a basic CRM. Services such as SEO, Google Business Profile work and marketing campaigns are separate and not part of the trial.",
   },
   {
-    question: "Is payment required during the trial?",
-    answer: "No. The seven days are free, and the application doesn't ask for any payment details.",
+    question: "Is there any payment required?",
+    answer: "No. The seven days are free, and we don't ask for a credit card.",
   },
   {
-    question: "When do the seven days begin?",
+    question: "When does my seven-day trial begin?",
     answer:
-      "When your setup is ready for you to use, not when you apply. The time we spend building it doesn't count towards your seven days.",
+      "When your setup is ready for you to use. Applying doesn't start it, and the time we spend building doesn't count.",
   },
   {
-    question: "Do I need to provide my business information and branding?",
+    question: "Do I need an existing website?",
     answer:
-      "Yes. We need your business details, the services you offer and how you'd like to take bookings. If you have a logo, brand colours, photos of your work or genuine customer reviews, send those too. We only publish reviews and photos you supply.",
+      "No. Your landing page is part of the trial. If you already have a website or a social profile, share it so we can see how you present your business today.",
   },
   {
-    question: "Can I manage bookings and customers myself?",
+    question: "What information do you need from my business?",
     answer:
-      "Yes. Booking requests appear in your dashboard with the customer, the service and the preferred date and time. You can check customer records and update the status of each booking.",
+      "To apply, just your name, business name and email. If we go ahead, we'll ask for your services, contact details and how you take bookings. A logo, photos of your work and genuine customer reviews help too, if you have them.",
   },
   {
-    question: "What happens after the trial?",
+    question: "What happens after the trial? Am I required to continue?",
     answer:
-      "We'll discuss your options before the trial ends, including what continuing would involve and any cost, so you can decide with the details in front of you.",
-  },
-  {
-    question: "Am I required to continue after seven days?",
-    answer: "No. Applying for the trial or using it doesn't commit you to continue.",
+      "You're not required to continue. Before the trial ends, we'll go through your options with you, including what continuing would involve and any cost. Nothing is charged automatically, because we don't take payment details.",
   },
 ] as const;
