@@ -18,16 +18,24 @@ type Shot = {
   height: number;
 };
 
-/** One capture. `phone` swaps in the phone version of the same screen on small screens. */
+/**
+ * One capture. On small screens `phone` swaps in the phone version of the same screen, and `small`
+ * the same picture in a lighter file (`${name}-small`). An eager capture also loads at high
+ * priority; pass `priority={false}` for all but the main one.
+ */
 function Capture({
   shot,
   phone,
+  small,
   eager = false,
+  priority = eager,
   className,
 }: {
   shot: Shot;
   phone?: { width: number; height: number };
+  small?: { width: number; height: number };
   eager?: boolean;
+  priority?: boolean;
   className?: string;
 }) {
   return (
@@ -40,13 +48,21 @@ function Capture({
           height={phone.height}
         />
       )}
+      {small && (
+        <source
+          media="(max-width: 639px)"
+          srcSet={`${SHOTS}${shot.name}-small.webp`}
+          width={small.width}
+          height={small.height}
+        />
+      )}
       <img
         src={`${SHOTS}${shot.name}.webp`}
         alt={shot.alt}
         width={shot.width}
         height={shot.height}
         loading={eager ? "eager" : "lazy"}
-        {...(eager ? { fetchPriority: "high" as const } : {})}
+        {...(priority ? { fetchPriority: "high" as const } : {})}
         decoding="async"
         className={cn("block h-auto w-full", className)}
       />
@@ -107,6 +123,7 @@ export function WebsiteHeroVisual() {
       <BrowserFrame title="yourstudio.com">
         <Capture
           eager
+          small={{ width: 960, height: 600 }}
           shot={{
             name: "website-home",
             alt: "Example detailing website: a black coupe under studio lights, with buttons to explore services or request a quote",
@@ -118,6 +135,8 @@ export function WebsiteHeroVisual() {
       <PhoneFrame className="absolute right-0 bottom-0 w-[23%] max-sm:rounded-[1rem] max-sm:border-[3px]">
         <Capture
           eager
+          priority={false}
+          small={{ width: 240, height: 492 }}
           shot={{ name: "website-home-phone", alt: "The same website on a phone", ...PHONE }}
         />
       </PhoneFrame>
