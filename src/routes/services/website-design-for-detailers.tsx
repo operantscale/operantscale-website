@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Images, LayoutList, Smartphone } from "lucide-react";
 import { InlineLink, StepNumber } from "@/components/site/primitives";
-import { ServicePage, ServiceSection, serviceSchemas } from "@/components/site/service-page";
+import {
+  ComparisonTable,
+  ServicePage,
+  ServiceSection,
+  serviceSchemas,
+} from "@/components/site/service-page";
 import { WebsiteExample, WebsiteHeroVisual } from "@/components/site/service-visuals";
 import { pageHead } from "@/lib/seo";
 
@@ -71,24 +76,24 @@ const ESSENTIALS = [
 const COMPARISON = [
   {
     aspect: "Layout",
-    template: "Ready-made, and you fit your content into it",
-    custom: "Planned around your services, packages and photos",
+    first: "Ready-made, and you fit your content into it",
+    second: "Planned around your services, packages and photos",
   },
   {
     aspect: "Setup",
-    template: "You usually write, arrange and test it yourself",
-    custom: "Planned, built and tested with you",
+    first: "You usually write, arrange and test it yourself",
+    second: "Planned, built and tested with you",
   },
   {
     aspect: "Booking and quotes",
-    template: "Limited to what the template or its add-ons support",
-    custom: "Chosen around how you take work, within what your tools can connect to",
+    first: "Limited to what the template or its add-ons support",
+    second: "Chosen around how you take work, within what your tools can connect to",
   },
-  { aspect: "Upfront cost", template: "Usually lower", custom: "Usually higher" },
+  { aspect: "Upfront cost", first: "Usually lower", second: "Usually higher" },
   {
     aspect: "Good fit",
-    template: "A new business with a short service list",
-    custom: "A business with several services, higher-value work or a specific booking process",
+    first: "A new business with a short service list",
+    second: "A business with several services, higher-value work or a specific booking process",
   },
 ] as const;
 
@@ -219,7 +224,11 @@ function WebsitePage() {
               have time to set it up. A custom website makes more sense when your services need
               explaining or the site has to fit how you quote and book.
             </p>
-            <ComparisonTable />
+            <ComparisonTable
+              caption="Template website compared with a custom website"
+              columns={["Template website", "Custom website"]}
+              rows={COMPARISON}
+            />
             <p>If a template would serve you well for now, we'll say so.</p>
           </ServiceSection>
           <ServiceSection id="booking-requests" title="How should booking and quote requests work?">
@@ -262,51 +271,5 @@ function WebsitePage() {
         body: "Show us your current website or Instagram page. We'll review it and discuss what could work better for your detailing business.",
       }}
     />
-  );
-}
-
-/**
- * Three columns from 640px. On phones each row stacks: its label, then the two answers side by
- * side. The roles keep it a table for screen readers when CSS changes the display type.
- */
-function ComparisonTable() {
-  const row = "border-b border-border max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:py-3";
-  const cell = "align-top sm:py-3.5 sm:pr-5";
-  return (
-    <table role="table" className="w-full border-t border-border text-left text-[0.9375rem]">
-      <caption className="sr-only">Template website compared with a custom website</caption>
-      <thead role="rowgroup" className="max-sm:block">
-        <tr role="row" className={row}>
-          <th role="columnheader" scope="col" className="sm:w-1/5 max-sm:sr-only">
-            <span className="sr-only">What to compare</span>
-          </th>
-          <th role="columnheader" scope="col" className={`${cell} font-medium text-foreground`}>
-            Template website
-          </th>
-          <th role="columnheader" scope="col" className={`${cell} font-medium text-foreground`}>
-            Custom website
-          </th>
-        </tr>
-      </thead>
-      <tbody role="rowgroup" className="max-sm:block">
-        {COMPARISON.map(({ aspect, template, custom }) => (
-          <tr key={aspect} role="row" className={row}>
-            <th
-              role="rowheader"
-              scope="row"
-              className={`${cell} font-medium text-foreground max-sm:col-span-2 max-sm:pb-1`}
-            >
-              {aspect}
-            </th>
-            <td role="cell" className={cell}>
-              {template}
-            </td>
-            <td role="cell" className={cell}>
-              {custom}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
