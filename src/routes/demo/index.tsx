@@ -80,23 +80,16 @@ function DemoPage() {
     <>
       <SiteHeader />
       <main id="main" className="pt-[4.5rem]">
-        <div className="page-container pt-10 pb-[calc(var(--section-space)*0.6)] sm:pt-14">
+        <div className="page-container pt-8 pb-[calc(var(--section-space)*0.5)] sm:pt-12">
           <Breadcrumbs current="Interactive Demo" />
-          <h1 className="mt-6 max-w-[22ch] type-page">Try online booking and the CRM behind it</h1>
+          <h1 className="mt-7 lg:mt-10 max-w-[22ch] type-page">
+            Try online booking and the CRM behind it
+          </h1>
           <p className="lede mt-5 max-w-[42rem] text-pretty">
             Send a booking the way your customer would, then open the CRM and handle it as the
-            business. Both sides share the same records, so you see the whole workflow.
+            business. It uses sample data, and nothing real is sent.
           </p>
-          <ul className="mt-7 grid gap-x-8 gap-y-3 border-y border-border py-5 text-[0.9375rem] sm:grid-cols-2 lg:grid-cols-4">
-            {FACTS.map(({ title, body }) => (
-              <li key={title}>
-                <span className="block font-medium">{title}</span>
-                <span className="mt-0.5 block text-pretty text-muted-foreground">{body}</span>
-              </li>
-            ))}
-          </ul>
-
-          <ul className="mt-9 grid gap-5 sm:mt-12 lg:grid-cols-2 lg:gap-6">
+          <ul className="mt-8 grid gap-4 sm:mt-10 lg:grid-cols-2 lg:gap-6">
             {EXPERIENCES.map(({ to, title, side, points, cta }, index) => {
               const dark = index === 1;
               return (
@@ -107,10 +100,10 @@ function DemoPage() {
                       trackEvent("cta_click", { cta_name: to.slice(1), location: "demo_entry" })
                     }
                     className={cn(
-                      "group flex h-full flex-col overflow-hidden rounded-[1.25rem] border transition-[border-color,box-shadow] duration-300 hover:shadow-[0_24px_50px_-30px_rgb(5_22_42/0.5)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:rounded-[1.75rem]",
+                      "group flex h-full flex-col overflow-hidden rounded-2xl border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
                       dark
-                        ? "border-frame bg-frame text-ink-foreground"
-                        : "border-border bg-card hover:border-accent/50",
+                        ? "border-frame bg-frame text-ink-foreground hover:border-accent"
+                        : "border-border bg-card hover:border-accent",
                     )}
                   >
                     <span className="flex flex-1 flex-col items-start px-5 py-6 sm:p-9">
@@ -153,18 +146,27 @@ function DemoPage() {
             })}
           </ul>
 
+          <ul className="mt-8 grid gap-x-8 gap-y-3.5 border-y border-border py-5 sm:mt-10 text-[0.9375rem] sm:grid-cols-2 lg:grid-cols-4">
+            {FACTS.map(({ title, body }) => (
+              <li key={title}>
+                <span className="block font-medium">{title}</span>
+                <span className="mt-0.5 block text-pretty text-muted-foreground">{body}</span>
+              </li>
+            ))}
+          </ul>
+
           <section
             aria-labelledby="flow-title"
-            className="mt-12 grid gap-6 border-t border-border pt-9 sm:mt-16 lg:grid-cols-12 lg:gap-12"
+            className="mt-10 grid gap-6 sm:mt-14 lg:grid-cols-12 lg:gap-12"
           >
             <div className="lg:col-span-5">
               <h2 id="flow-title" className="type-title">
                 Follow one booking through
               </h2>
               <p className="mt-3 max-w-[30rem] text-pretty text-muted-foreground">
-                It takes a few steps to see how the two sides connect. The demo is a broad example;
-                the free trial is a simpler setup with a landing page, online booking and a basic
-                CRM.
+                Both sides share the same records, so a booking you send shows up in the CRM. The
+                demo is a broad example; the free trial is a simpler setup with a landing page,
+                online booking and a basic CRM.
               </p>
             </div>
             <ol className="lg:col-span-7">

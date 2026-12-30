@@ -95,7 +95,7 @@ One application inside this site. `/demo` is the entry page, `/demo/booking` the
 - **One path.** Stored statuses map to six visible steps (`STAGE` in `views.ts`): New, Reviewing, Quote sent, Confirmed, Completed, Cancelled. `nextAction()` gives the one thing a request needs next; Home, the request page and the task list all show that same button (`next-action.tsx`), and `attention()` picks what Home lists. An accepted quote stays "Quote accepted" until the shop confirms the appointment.
 - **Welcome and tour** (`tour.tsx`): optional and not blocking. Closing the welcome is remembered in `localStorage` (`os_demo_welcome`) for that workspace.
 - **Design:** the CRM's tokens are set on `.demo-app` in `styles.css`; shared pieces are in `src/components/demo/ui.tsx`.
-- **Tests:** `npm test` runs `src/lib/demo/demo.test.ts` with Node's own runner.
+- **Tests:** `npm test` runs `src/lib/site.test.ts` (form interests) and `src/lib/demo/demo.test.ts` with Node's own runner.
 
 ## Components and primitives
 

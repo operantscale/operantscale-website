@@ -96,7 +96,7 @@ export function TrialPreview() {
             className={cn(
               "min-h-11 rounded-full px-2 text-[0.9375rem] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               index === open
-                ? "bg-card text-foreground shadow-[0_1px_2px_rgb(11_37_69/0.14)]"
+                ? "bg-card text-foreground shadow-[0_1px_2px_rgb(5_22_42/0.14)]"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

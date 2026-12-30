@@ -111,7 +111,7 @@ function ContactPage() {
             </div>
             <aside
               aria-labelledby="apply-title"
-              className="rounded-[1.25rem] border border-border bg-card p-6 sm:p-8 lg:col-span-5 lg:self-start"
+              className="rounded-2xl border border-border bg-card p-6 sm:p-8 lg:col-span-5 lg:self-start"
             >
               <h2 id="apply-title" className="type-title">
                 Want to improve your website or bookings?

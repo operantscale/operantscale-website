@@ -190,7 +190,10 @@ export function SiteHeader() {
 
   // On the trial page itself the button goes on to the application form.
   const onTrialPage = pathname === "/free-trial";
-  const trialForm: { hash?: string } = onTrialPage ? { hash: "apply" } : {};
+  // It keeps the service named in the address, so the form does too.
+  const trialForm: { hash?: string; search?: true } = onTrialPage
+    ? { hash: "apply", search: true }
+    : {};
   const openTrial = (event: MouseEvent, location: "header" | "mobile_menu") => {
     trackTrial(location);
     jumpAgain(event, trialForm.hash);
@@ -215,7 +218,7 @@ export function SiteHeader() {
             className={cn(
               "relative flex h-[3.75rem] w-full items-center justify-between gap-3 rounded-full border pr-2 pl-3 backdrop-blur-xl backdrop-saturate-150 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none",
               raised
-                ? "max-w-[62rem] border-border bg-background shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_16px_40px_-20px_rgb(11_37_69/0.35),0_2px_6px_-2px_rgb(11_37_69/0.08)]"
+                ? "max-w-[62rem] border-border bg-background shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_16px_40px_-20px_rgb(5_22_42/0.35),0_2px_6px_-2px_rgb(5_22_42/0.08)]"
                 : "max-w-[70rem] border-border/60 bg-background/95 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset]",
             )}
           >
@@ -228,7 +231,6 @@ export function SiteHeader() {
             </Link>
 
             <nav aria-label="Primary" className="hidden items-center md:flex">
-              <PageLink page={PAGES.home} pathname={pathname} />
               <ServicesMenu pathname={pathname} />
               <PageLink page={PAGES.demo} pathname={pathname} />
               <PageLink page={PAGES.guides} pathname={pathname} />
@@ -254,7 +256,7 @@ export function SiteHeader() {
                 className={buttonClass(
                   "primary",
                   true,
-                  "hidden min-h-11 whitespace-nowrap pl-5 text-[0.875rem] md:max-lg:pr-5 shadow-[0_8px_20px_-10px_rgb(11_37_69/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
+                  "hidden min-h-11 whitespace-nowrap pl-5 text-[0.875rem] md:max-lg:pr-5 shadow-[0_8px_20px_-10px_rgb(5_22_42/0.6),0_1px_0_rgb(255_255_255/0.15)_inset] md:inline-flex",
                 )}
               >
                 Start Free Trial
@@ -288,7 +290,7 @@ export function SiteHeader() {
             />
             <nav
               aria-label="Mobile"
-              className="page-container relative mt-2 flex max-h-[calc(100dvh-9rem)] flex-col overflow-y-auto rounded-3xl border border-border bg-background p-3 shadow-[0_30px_60px_-30px_rgb(11_37_69/0.5)]"
+              className="page-container relative mt-2 flex max-h-[calc(100dvh-9rem)] flex-col overflow-y-auto rounded-3xl border border-border bg-background p-3 shadow-[0_30px_60px_-30px_rgb(5_22_42/0.5)]"
             >
               <MobileLink page={PAGES.home} pathname={pathname} />
               <p className="px-4 pt-3 pb-1 text-[0.875rem] text-muted-foreground">Services</p>

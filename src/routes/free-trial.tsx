@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Minus, Plus } from "lucide-react";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { FaqList } from "@/components/site/faq-list";
 import {
   ChipGroup,
@@ -20,6 +20,7 @@ import {
   ButtonLink,
   InlineLink,
   SectionHeading,
+  StepNumber,
   TextLink,
 } from "@/components/site/primitives";
 import { serviceSchemas } from "@/components/site/service-page";
@@ -35,7 +36,7 @@ import {
   TRIAL_SERVICES,
 } from "@/lib/free-trial";
 import { pageHead } from "@/lib/seo";
-import { BOOKING_METHODS, INTERESTS, isInterest, type InterestId } from "@/lib/site";
+import { BOOKING_METHODS, INTERESTS, isInterest, syncInterests, type InterestId } from "@/lib/site";
 import { TRIAL_LIMITS, submitTrialApplication, trialSchema } from "@/lib/trial.functions";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { useSiteForm } from "@/lib/use-site-form";
@@ -43,7 +44,7 @@ import { cn } from "@/lib/utils";
 
 /*
  * The 7-day free trial and the site's only application form. Order: the offer with one product
- * preview, what is and isn't included, the steps, the demo, questions, the form. The offer is
+ * preview, what is and isn't included, the steps, the form, questions, the demo. The offer is
  * exactly three deliverables; see lib/free-trial.ts. Links may name a service to preselect in the
  * form: /free-trial?interest=local-seo#apply.
  */
@@ -87,7 +88,7 @@ function FreeTrialPage() {
         <Hero />
         <Included />
         <TrialSteps />
-        <DemoInvitation />
+        <Apply />
         <section
           id="faq"
           aria-labelledby="faq-title"
@@ -95,14 +96,14 @@ function FreeTrialPage() {
         >
           <div className={cn(band, "grid gap-7 lg:grid-cols-12 lg:gap-12")}>
             <h2 id="faq-title" className="max-w-[16ch] type-section lg:col-span-4">
-              Before you apply
+              Questions about the trial
             </h2>
             <div className="lg:col-span-8">
               <FaqList faqs={TRIAL_FAQS} numbered={false} />
             </div>
           </div>
         </section>
-        <Apply />
+        <DemoInvitation />
       </main>
       <SiteFooter />
     </>
@@ -110,6 +111,7 @@ function FreeTrialPage() {
 }
 
 function Hero() {
+  const { interest } = Route.useSearch();
   return (
     <section
       id="demo"
@@ -118,10 +120,7 @@ function Hero() {
     >
       <Breadcrumbs current="7-Day Free Trial" />
       <div className="mx-auto mt-9 flex max-w-[46rem] flex-col items-center text-center sm:mt-12">
-        <h1
-          id="page-title"
-          className="hero-rise text-[clamp(2.125rem,5vw,3.75rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-balance"
-        >
+        <h1 id="page-title" className="hero-rise type-hero">
           Try your landing page, booking and CRM free for seven days.
         </h1>
         <p className="hero-rise lede mt-5 max-w-[36rem] text-pretty" style={rise(80)}>
@@ -137,6 +136,7 @@ function Hero() {
             hash="apply"
             arrow
             className="justify-between sm:justify-center"
+            {...(interest ? { interest } : {})}
             track={{ name: "free_trial", location: "trial_hero" }}
           >
             {TRIAL_CTA}
@@ -234,7 +234,7 @@ function Included() {
 
 function DemoInvitation() {
   return (
-    <section aria-labelledby="demo-title">
+    <section aria-labelledby="demo-title" className="border-t border-border bg-card">
       <div
         className={cn(
           band,
@@ -315,24 +315,52 @@ const EXTRA: readonly string[] = [
   "message",
 ];
 
+const NEXT_STEPS = [
+  "We read your application and email you.",
+  "If we go ahead, you share your services, logo and photos.",
+  "We tell you when your setup is ready. Your seven days begin then.",
+] as const;
+
 function Apply() {
+  const { interest } = Route.useSearch();
   return (
     <section
       id="apply"
       aria-labelledby="apply-title"
       className="scroll-mt-16 border-t border-border bg-surface"
     >
-      <div className={band}>
-        <div className="mx-auto max-w-[44rem]">
-          <h2 id="apply-title" className="type-section sm:text-center">
-            Start your free trial
-          </h2>
-          <p className="lede mx-auto mt-4 max-w-[34rem] text-pretty sm:text-center">
-            Tell us about your business. We'll review it and email you about the next step.
-          </p>
-          <div className="mt-8 lg:mt-10">
-            <TrialForm />
+      <div className={cn(band, "grid gap-8 lg:grid-cols-12 lg:gap-14")}>
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-28">
+            <h2 id="apply-title" className="type-section">
+              {interest ? "Tell us about your business" : "Apply for your free trial"}
+            </h2>
+            <p className="lede mt-4 max-w-[30rem] text-pretty">
+              {interest && interest !== "not-sure" ? (
+                <>
+                  You're asking about{" "}
+                  <span className="font-medium text-foreground">{interestLabel(interest)}</span>.
+                  We'll reply about that, and the free trial is open to you too.
+                </>
+              ) : (
+                "Four details are enough to start. No payment details, and no obligation to continue."
+              )}
+            </p>
+            <h3 className="mt-8 font-medium max-lg:hidden">What happens after you apply</h3>
+            <ol className="mt-3 max-w-[28rem] border-t border-border text-[0.9375rem] text-muted-foreground max-lg:hidden">
+              {NEXT_STEPS.map((step, index) => (
+                <li key={step} className="flex gap-4 border-b border-border py-3.5">
+                  <span aria-hidden="true" className="w-3 shrink-0 font-medium text-accent">
+                    <StepNumber value={index + 1} />
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
           </div>
+        </div>
+        <div className="lg:col-span-7">
+          <TrialForm />
         </div>
       </div>
     </section>
@@ -350,7 +378,20 @@ function TrialForm() {
     schema: trialSchema,
     send: (values, spam) => submit({ data: { ...values, ...spam } }),
   });
-  const { values, status } = form;
+  const { values, setValues, status } = form;
+
+  // The page stays mounted when only the address changes (Back, or a link to it from here).
+  const linked = useRef(interest);
+  useEffect(() => {
+    const before = linked.current;
+    if (before === interest) return;
+    linked.current = interest;
+    setValues((current) => ({
+      ...current,
+      interests: syncInterests(current.interests, before, interest),
+    }));
+  }, [interest, setValues]);
+
   const [more, setMore] = useState(false);
   const extraError = form.summary.some((name) => EXTRA.includes(name));
 
@@ -385,7 +426,7 @@ function TrialForm() {
       <RequiredNote className="mt-0" />
       <ErrorSummary form={form} />
 
-      <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2">
+      <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:max-xl:grid-cols-1">
         <Field form={form} name="fullName" required>
           {(props) => <input {...props} type="text" autoComplete="name" className={input} />}
         </Field>
@@ -394,12 +435,7 @@ function TrialForm() {
             <input {...props} type="text" autoComplete="organization" className={input} />
           )}
         </Field>
-        <Field
-          form={form}
-          name="workEmail"
-          required
-          hint="A personal address is fine if you use it for work."
-        >
+        <Field form={form} name="workEmail" required hint="A personal address is fine too.">
           {(props) => (
             <input
               {...props}
@@ -441,7 +477,7 @@ function TrialForm() {
         // A field with an error is never left behind a closed section.
         open={more || extraError}
         onToggle={(event) => setMore(event.currentTarget.open)}
-        className="group/more mt-7 -mb-4 border-t border-border open:mb-0"
+        className="group/more mt-6 border-y border-border open:pb-7"
       >
         <summary
           onClick={(event) => {
@@ -532,7 +568,7 @@ function TrialForm() {
       {status === "failed" && <FormFailure message={form.failure} location="trial_form_error" />}
       <SubmitRow
         status={status}
-        label={TRIAL_CTA}
+        label="Send your application"
         privacy="By applying, you agree that we may use these details to review your application, contact you about it and prepare your setup."
       />
     </form>

@@ -31,6 +31,19 @@ export function isInterest(value: unknown): value is InterestId {
   return INTERESTS.some(({ id }) => id === value);
 }
 
+/**
+ * The chosen interests after the service named in the address changed, such as on Back. Only the
+ * choice the old address made is replaced; whatever the visitor picked stays.
+ */
+export function syncInterests(
+  chosen: readonly InterestId[],
+  before: InterestId | undefined,
+  now: InterestId | undefined,
+): InterestId[] {
+  const kept = chosen.filter((id) => id !== before);
+  return now && !kept.includes(now) ? [...kept, now] : kept;
+}
+
 /** The service pages: the header menu, the homepage cards and the footer read from here. */
 export const SERVICES: readonly {
   label: string;

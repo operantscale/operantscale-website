@@ -3,13 +3,12 @@
  * sections. The offer itself is described on /free-trial.
  */
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, CalendarCheck, PanelsTopLeft, UsersRound, X } from "lucide-react";
 import type { CSSProperties } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { TRIAL_BAR_KEY, TRIAL_DELIVERABLES, TRIAL_STEPS } from "@/lib/free-trial";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { SectionHeading, TextLink } from "./primitives";
-import { Capture } from "./service-visuals";
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
@@ -27,12 +26,12 @@ function closeBar() {
   document.querySelector<HTMLElement>(".site-header a")?.focus({ preventScroll: true });
 }
 
-/** Slim bar above the header. It scrolls away with the page and stays closed once dismissed. */
+/** Slim bar above the header, from 640px: phones have the header button and the hero. It scrolls away with the page and stays closed once dismissed. */
 export function TrialBar() {
   return (
     <aside
       aria-label="Free trial offer"
-      className="trial-bar relative bg-frame text-ink-foreground"
+      className="trial-bar relative bg-frame text-ink-foreground max-sm:hidden"
     >
       <Link
         to="/free-trial"
@@ -41,13 +40,7 @@ export function TrialBar() {
         }
         className="group flex min-h-10 items-center justify-center gap-2 py-1.5 pr-11 pl-3 text-center text-[0.8125rem] leading-snug font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--brand-blue-soft)] sm:px-14 sm:text-[0.875rem]"
       >
-        <span>
-          {/* The short version keeps the bar to one line on phones. */}
-          <span className="sm:hidden">Landing page, booking &amp; CRM free for 7 days</span>
-          <span className="max-sm:hidden">
-            Detailers: try a landing page, online booking &amp; basic CRM free for 7 days.
-          </span>
-        </span>
+        <span>Detailers: try a landing page, online booking &amp; basic CRM free for 7 days.</span>
         <ArrowRight
           aria-hidden="true"
           className="size-3.5 shrink-0 text-[var(--brand-blue-soft)] transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none max-sm:hidden"
@@ -65,28 +58,9 @@ export function TrialBar() {
   );
 }
 
-const PREVIEWS = [
-  {
-    name: "website-home-phone",
-    alt: "Example landing page for a detailing studio on a phone",
-    width: 702,
-    height: 1440,
-  },
-  {
-    name: "app-services-phone",
-    alt: "Example booking form on a phone: the customer chooses a detailing service",
-    width: 702,
-    height: 1440,
-  },
-  {
-    name: "app-customers-phone",
-    alt: "Example CRM on a phone: a list of customer records",
-    width: 702,
-    height: 1440,
-  },
-] as const;
+const PART_ICONS = [PanelsTopLeft, CalendarCheck, UsersRound] as const;
 
-/** Homepage: the three parts of the trial, each with a real screen, and what is not in it. */
+/** Homepage: the three parts of the trial and what is not in it. The steps follow right below. */
 export function TrialIncluded() {
   const reveal = useRevealState<HTMLDivElement>(0.1);
   return (
@@ -100,37 +74,33 @@ export function TrialIncluded() {
         data-reveal={reveal.state}
         className="page-container py-[var(--section-space)]"
       >
-        <SectionHeading id="trial-title" title="Three parts, set up for you, free for seven days.">
+        <SectionHeading id="trial-title" title="Three parts, set up for you, free for seven days">
           Your free trial is a working setup with your own services and details.
         </SectionHeading>
-        <ul className="mt-9 grid gap-4 md:grid-cols-3 lg:mt-12 lg:gap-6">
+        <ul className="mt-8 grid md:grid-cols-3 md:gap-x-8 lg:mt-12 lg:gap-x-14">
           {TRIAL_DELIVERABLES.map(({ name, summary }, index) => {
-            const shot = PREVIEWS[index];
+            const Icon = PART_ICONS[index] ?? PanelsTopLeft;
             return (
               <li
                 key={name}
-                className="fade-item flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
+                className="fade-item flex gap-4 border-t border-border py-5 md:block md:pt-6 md:pb-0"
                 style={d(index * 70)}
               >
-                <div className="p-5 lg:p-7">
-                  <h3 className="type-title">{name}</h3>
-                  <p className="mt-2 text-pretty text-muted-foreground">{summary}</p>
+                <Icon aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-accent" />
+                <div className="md:mt-5">
+                  <h3 className="text-[1.25rem] leading-snug font-medium tracking-[-0.015em] lg:text-[1.375rem]">
+                    {name}
+                  </h3>
+                  <p className="mt-1.5 text-pretty text-muted-foreground">{summary}</p>
                 </div>
-                {shot && (
-                  <div className="mt-auto h-[17rem] overflow-hidden bg-surface px-8 pt-7 lg:h-[20rem]">
-                    <div className="mx-auto h-full max-w-[16rem] overflow-hidden rounded-t-[1.375rem] border-4 border-b-0 border-frame">
-                      <Capture shot={shot} {...(index === 0 ? { className: "-mt-[72%]" } : {})} />
-                    </div>
-                  </div>
-                )}
               </li>
             );
           })}
         </ul>
-        <div className="mt-7 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+        <div className="mt-4 flex flex-col gap-4 border-t border-border pt-6 md:mt-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
           <p className="max-w-[44rem] text-[0.9375rem] text-pretty text-muted-foreground">
-            Example screens with demo data. SEO, Google Business Profile work, advanced follow-ups
-            and custom work are separate services, not part of the trial.
+            SEO, Google Business Profile work, advanced follow-ups and custom work are separate
+            services, not part of the trial.
           </p>
           <TextLink
             to="/free-trial"

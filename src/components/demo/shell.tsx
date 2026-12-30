@@ -566,7 +566,6 @@ function Brand({ narrow = false }: { narrow?: boolean }) {
   return (
     <Link
       to="/demo"
-      aria-label="OperantScale Demo Workspace, back to the demo overview"
       className="flex h-16 shrink-0 items-center gap-2.5 px-[1.125rem] text-white focus-visible:outline-[var(--brand-blue-soft)]"
     >
       <span
@@ -576,9 +575,11 @@ function Brand({ narrow = false }: { narrow?: boolean }) {
         OS
       </span>
       <span className={cn("leading-tight whitespace-nowrap", narrow && "lg:hidden")}>
-        <span className="block text-[0.9375rem] font-semibold">OperantScale</span>
+        <span className="block text-[0.9375rem] font-semibold">OperantScale</span>{" "}
         <span className="block text-[0.75rem] text-[#94a7bf]">Demo Workspace</span>
       </span>
+      {narrow && <span className="sr-only max-lg:hidden">OperantScale Demo Workspace</span>}
+      <span className="sr-only">, back to the demo overview</span>
     </Link>
   );
 }

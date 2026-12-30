@@ -60,8 +60,8 @@ function HomePage() {
         <HomeHero />
         <HomeWorkflow />
         <TrialIncluded />
-        <HomeServices />
         <TrialSteps />
+        <HomeServices />
         <HomeFaq />
         <ClosingCta
           title="See it working for your own business."

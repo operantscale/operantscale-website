@@ -14,7 +14,9 @@ export function FaqList({ faqs, numbered = true }: { faqs: readonly Faq[]; numbe
     <>
       <noscript>
         <style>
-          {".faq-answer{grid-template-rows:1fr!important;visibility:visible!important}"}
+          {
+            ".faq-answer{grid-template-rows:1fr!important;visibility:visible!important}.faq-answer p{opacity:1!important}"
+          }
         </style>
       </noscript>
       <ol className="border-t border-border">

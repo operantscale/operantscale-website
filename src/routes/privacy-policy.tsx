@@ -42,7 +42,7 @@ function PrivacyPage() {
           <Breadcrumbs current="Privacy Policy" />
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <header className="lg:col-span-4">
-              <h1 className="display-lg">Privacy Policy</h1>
+              <h1 className="type-page">Privacy Policy</h1>
               <p className="tech-label mt-4">Last updated 30 December 2026</p>
             </header>
 
