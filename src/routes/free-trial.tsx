@@ -435,12 +435,7 @@ function TrialForm() {
             <input {...props} type="text" autoComplete="organization" className={input} />
           )}
         </Field>
-        <Field
-          form={form}
-          name="workEmail"
-          required
-          hint="A personal address is fine if you use it for work."
-        >
+        <Field form={form} name="workEmail" required hint="A personal address is fine too.">
           {(props) => (
             <input
               {...props}
