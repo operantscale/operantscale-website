@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ListChecks, MapPin, Search } from "lucide-react";
-import { ExternalLink, InlineLink, StepNumber } from "@/components/site/primitives";
+import { ExternalLink, InlineLink } from "@/components/site/primitives";
 import { ServicePage, ServiceSection, serviceSchemas } from "@/components/site/service-page";
 import { VisibilityExample, VisibilityHeroVisual } from "@/components/site/service-visuals";
 import { pageHead } from "@/lib/seo";
@@ -59,19 +59,19 @@ const FACTORS = [
 
 const STEPS = [
   {
-    title: "Check what is there now.",
+    title: "Check what is there now",
     body: "We look at your profile, website and main listings, and note what is missing, wrong or out of date.",
   },
   {
-    title: "Choose what to be found for.",
+    title: "Choose what to be found for",
     body: "We match the services you want more of with the places you serve and the words customers use.",
   },
   {
-    title: "Correct and complete.",
+    title: "Correct and complete",
     body: "We work through the agreed changes to your profile, website pages and listings.",
   },
   {
-    title: "Compare with the starting point.",
+    title: "Compare with the start",
     body: "We record the starting position first, so later changes can be checked against it.",
   },
 ] as const;
@@ -151,13 +151,22 @@ function VisibilityPage() {
     <ServicePage
       crumb={CRUMB}
       eyebrow={CRUMB}
-      title="Local SEO and Google Business Profile setup for auto detailers."
-      intro="When someone nearby looks for ceramic coating or a full detail, your business should be easy to find and easy to understand. We improve your Google Business Profile, website content and listings so they describe the work you do and the areas you serve."
-      cta="Discuss Your Local SEO"
-      secondary={{ label: "See an Example", to: PATH, hash: "example" }}
-      topic="Local SEO"
+      title="Local SEO and Google Business Profile for auto detailers"
+      intro="Help nearby customers find your business and understand what you do. We improve your Google Business Profile, website content and listings for the areas you serve."
+      cta="Discuss your local SEO"
+      secondary={{ label: "See an example", to: PATH, hash: "example" }}
+      interest="local-seo"
       location="service_visibility"
       visual={<VisibilityHeroVisual />}
+      problem={{
+        title: "Customers can't choose a business they can't make sense of.",
+        body: "An old phone number, a missing service or the wrong area makes it harder for people, and for Google, to know what you offer and where.",
+        outcomes: [
+          "Your services, hours and areas are correct wherever customers look",
+          "Each main service has a page that explains it",
+          "You can see what changed, measured against a starting point",
+        ],
+      }}
       included={[
         {
           Icon: MapPin,
@@ -207,7 +216,7 @@ function VisibilityPage() {
               .
             </p>
           </ServiceSection>
-          <ServiceSection id="mobile-or-studio" title="Mobile detailer or studio?" tinted>
+          <ServiceSection id="mobile-or-studio" title="Mobile detailer or studio?">
             <p>
               <strong className="font-medium text-foreground">
                 If you only travel to customers,
@@ -241,86 +250,71 @@ function VisibilityPage() {
         visual: <VisibilityExample />,
       }}
       afterExample={
-        <>
-          <ServiceSection id="how-we-work" title="How does the work start?" tinted>
-            <ol className="border-t border-border">
-              {STEPS.map(({ title, body }, index) => (
-                <li key={title} className="flex gap-4 border-b border-border py-4">
-                  <span
-                    aria-hidden="true"
-                    className="w-5 shrink-0 font-medium text-accent tabular-nums"
-                  >
-                    <StepNumber value={index + 1} />
-                  </span>
-                  <p>
-                    <strong className="font-medium text-foreground">{title}</strong> {body}
-                  </p>
-                </li>
-              ))}
-            </ol>
-            <p>
-              Your business should stay the owner of its profile. Google lets an owner add managers
-              and remove them later, so you do not need to share your password.
-            </p>
-          </ServiceSection>
-          <ServiceSection id="monthly-management" title="Ongoing Local SEO Management">
-            <p>
-              Your services, hours and competitors change, so local SEO needs regular attention.
-              After the first round of work, we can look after it every month:
-            </p>
-            <dl className="border-t border-border">
-              {MONTHLY.map(({ title, body }) => (
-                <div
-                  key={title}
-                  className="border-b border-border py-3.5 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-5"
-                >
-                  <dt className="font-medium text-foreground">{title}</dt>
-                  <dd>{body}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="grid gap-x-10 gap-y-6 pt-2 sm:grid-cols-2">
-              {MONTHLY_NOTES.map(({ title, items }) => (
-                <div key={title}>
-                  <h3 className="font-medium text-foreground">{title}</h3>
-                  <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-accent">
-                    {items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <p>
-              Paid advertising and social media management are not part of this service. The exact
-              monthly scope is agreed in writing before the work begins.
-            </p>
-          </ServiceSection>
-          <ServiceSection id="no-promises" title="What do we not promise?" tinted>
-            <p>
-              We do not promise a position, a number of calls or a date. We also do not buy links,
-              write reviews or offer rewards for them, or publish near-identical pages for every
-              town.
-            </p>
-            <p>
-              Being found is only the first step. Customers still need a{" "}
-              <InlineLink to="/services/booking-and-follow-up-for-detailers">
-                clear way to request a booking
-              </InlineLink>{" "}
-              once they reach you.
-            </p>
-          </ServiceSection>
-        </>
+        <ServiceSection
+          id="monthly-management"
+          title="What does monthly local SEO management cover?"
+        >
+          <p>
+            Your services, hours and competitors change, so local SEO needs regular attention. After
+            the first round of work, we can look after it every month:
+          </p>
+          <dl className="border-t border-border">
+            {MONTHLY.map(({ title, body }) => (
+              <div
+                key={title}
+                className="border-b border-border py-3.5 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-x-5"
+              >
+                <dt className="font-medium text-foreground">{title}</dt>
+                <dd>{body}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="grid gap-x-10 gap-y-6 pt-2 sm:grid-cols-2">
+            {MONTHLY_NOTES.map(({ title, items }) => (
+              <div key={title}>
+                <h3 className="font-medium text-foreground">{title}</h3>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-accent">
+                  {items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p>
+            Paid advertising and social media management are not part of this service. The exact
+            monthly scope is agreed in writing before the work begins.
+          </p>
+        </ServiceSection>
       }
-      trial={{
-        title: "Need somewhere to send those visitors?",
-        body: "Local SEO and Google Business Profile work aren't part of the free trial. The trial gives you a landing page, an online booking system and a basic CRM, so people who find you have a clear way to book.",
+      steps={{
+        title: "How does the work start?",
+        note: "Your business should stay the owner of its profile. Google lets an owner add managers and remove them later, so you do not need to share your password.",
+        items: STEPS,
+      }}
+      limits={{
+        title: "What do we not promise?",
+        items: [
+          "A position on Google, a number of calls or a date",
+          "Bought links, or reviews written or rewarded by us",
+          "Near-identical pages for every town",
+          "Local SEO in the free trial: it is a separate service",
+        ],
+        note: (
+          <>
+            Being found is only the first step. Customers still need a{" "}
+            <InlineLink to="/services/booking-and-follow-up-for-detailers">
+              clear way to request a booking
+            </InlineLink>{" "}
+            once they reach you.
+          </>
+        ),
       }}
       faqTitle="Questions about local SEO"
       faqs={FAQS}
       closing={{
-        title: "Let's see how customers find you on Google today.",
-        body: "Send us your website or Google Business Profile and the areas you serve. We'll review what customers see now and discuss what could be clearer.",
+        title: "Let's see how customers find you today.",
+        body: "Tell us where you work and share your website or profile. We'll look at what customers see now and reply by email.",
       }}
     />
   );

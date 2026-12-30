@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { Check, Minus, type LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { DemoBadge } from "@/components/site/demos";
 import { FaqList, type Faq } from "@/components/site/faq-list";
@@ -7,19 +7,20 @@ import {
   ButtonLink,
   ClosingCta,
   Eyebrow,
+  StepNumber,
   type SitePath,
 } from "@/components/site/primitives";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { TrialBand, type TrialNote } from "@/components/site/trial";
 import { ORGANIZATION_ID, getBreadcrumbSchema, getCanonicalUrl, jsonLd } from "@/lib/seo";
-import type { ContactTopic, ServicePath } from "@/lib/site";
+import type { InterestId, ServicePath } from "@/lib/site";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { cn } from "@/lib/utils";
 
 /*
- * The one layout behind every /services/* page: hero, what's included, a visual example, a short
- * FAQ and the shared closing CTA. Each route only supplies its words and visuals.
+ * The one layout behind every /services/* page: hero, the problem and the outcomes, what's
+ * included, a visual example, how it works, limits, FAQ and one closing CTA. Each route only
+ * supplies its words and visuals. The buttons open the application form with the service chosen.
  */
 
 const rise = (ms: number) => ({ animationDelay: `${ms}ms` }) as CSSProperties;
@@ -184,16 +185,18 @@ export function ServicePage({
   intro,
   cta,
   secondary,
-  topic,
+  interest,
   location,
   visual,
+  problem,
   includedTitle = "What's included",
   includedIntro = "The exact scope is agreed in writing before paid work begins.",
   included,
   beforeExample,
   example,
   afterExample,
-  trial,
+  steps,
+  limits,
   faqTitle,
   faqs,
   closing,
@@ -205,10 +208,12 @@ export function ServicePage({
   /** Main button, used in the hero and the closing CTA. */
   cta: string;
   secondary: { label: string; to: SitePath | ServicePath; hash?: string };
-  /** Preselected on the contact form. */
-  topic: ContactTopic;
+  /** Preselected in the application form, and reported with the button clicks. */
+  interest: InterestId;
   location: string;
   visual: ReactNode;
+  /** The problem in a sentence or two, then what changes for the business. */
+  problem: { title: string; body: ReactNode; outcomes: readonly string[] };
   includedTitle?: string;
   includedIntro?: string;
   included: readonly Included[];
@@ -216,8 +221,10 @@ export function ServicePage({
   beforeExample?: ReactNode;
   afterExample?: ReactNode;
   example: { title: string; body: ReactNode; visual: ReactNode };
-  /** How the free trial relates to this service. Say so plainly when it is not included. */
-  trial: TrialNote;
+  /** How the service runs, from the first look to the handover. */
+  steps: { title: string; note?: ReactNode; items: readonly { title: string; body: string }[] };
+  /** What is not included or not promised, and how the free trial relates to this service. */
+  limits: { title?: string; items: readonly string[]; note?: ReactNode };
   faqTitle: string;
   faqs: readonly Faq[];
   closing: { title: string; body: string };
@@ -253,11 +260,12 @@ export function ServicePage({
                 style={rise(200)}
               >
                 <ButtonLink
-                  to="/contact"
-                  topic={topic}
+                  to="/free-trial"
+                  interest={interest}
+                  hash="apply"
                   arrow
                   className="justify-between sm:justify-center"
-                  track={{ name: "lets_talk", location: `${location}_hero` }}
+                  track={{ name: "service_application", location: `${location}_hero` }}
                 >
                   {cta}
                 </ButtonLink>
@@ -274,6 +282,33 @@ export function ServicePage({
             <div className="hero-rise min-w-0" style={rise(240)}>
               {visual}
             </div>
+          </div>
+        </section>
+
+        <section
+          id="why-it-matters"
+          aria-labelledby="problem-title"
+          className="border-t border-border"
+        >
+          <div className={cn(band, "grid gap-6 lg:grid-cols-12 lg:gap-12")}>
+            <div className="lg:col-span-6">
+              <h2 id="problem-title" className="type-section">
+                {problem.title}
+              </h2>
+              <p className="lede mt-4 max-w-[34rem] text-pretty">{problem.body}</p>
+            </div>
+            <ul className="border-t border-border lg:col-span-6">
+              {problem.outcomes.map((outcome) => (
+                <li key={outcome} className="flex gap-3 border-b border-border py-4 font-medium">
+                  <Check
+                    aria-hidden="true"
+                    strokeWidth={2.5}
+                    className="mt-[0.25em] size-4 shrink-0 text-accent"
+                  />
+                  {outcome}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -340,7 +375,45 @@ export function ServicePage({
 
         {afterExample}
 
-        <TrialBand {...trial} location={`${location}_trial`} />
+        <section
+          id="how-we-work"
+          aria-labelledby="steps-title"
+          className="scroll-mt-20 border-t border-border bg-card"
+        >
+          <div className={band}>
+            <h2 id="steps-title" className="type-section">
+              {steps.title}
+            </h2>
+            <ol className="mt-8 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
+              {steps.items.map(({ title: name, body }, index) => (
+                <li key={name} className="border-t border-foreground pt-4">
+                  <span aria-hidden="true" className="font-medium text-accent tabular-nums">
+                    <StepNumber value={index + 1} />
+                  </span>
+                  <h3 className="mt-1.5 text-[1.1875rem] leading-snug font-medium tracking-[-0.012em]">
+                    {name}
+                  </h3>
+                  <p className="mt-2 text-pretty text-muted-foreground">{body}</p>
+                </li>
+              ))}
+            </ol>
+            {steps.note && (
+              <p className="mt-8 max-w-[44rem] text-pretty text-muted-foreground">{steps.note}</p>
+            )}
+          </div>
+        </section>
+
+        <ServiceSection id="limits" title={limits.title ?? "What isn't included?"}>
+          <ul className="border-t border-border">
+            {limits.items.map((item) => (
+              <li key={item} className="flex gap-3 border-b border-border py-4">
+                <Minus aria-hidden="true" className="mt-[0.35em] size-4 shrink-0" />
+                {item}
+              </li>
+            ))}
+          </ul>
+          {limits.note && <p>{limits.note}</p>}
+        </ServiceSection>
 
         <section
           id="faq"
@@ -363,7 +436,8 @@ export function ServicePage({
           title={closing.title}
           body={closing.body}
           cta={cta}
-          topic={topic}
+          interest={interest}
+          showDemo={false}
           location={`${location}_final`}
         />
       </main>

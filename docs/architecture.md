@@ -34,35 +34,34 @@ src/
     __root.tsx               html shell, default head, Organization JSON-LD, consent-gated GA4,
                              analytics tracker, 404 and error recovery pages
     index.tsx                homepage + WebSite JSON-LD
-    contact.tsx              enquiry form page + BreadcrumbList JSON-LD
-    free-trial.tsx           7-day free trial: hero with the product preview, what's included, steps, application form (#apply), FAQ
+    contact.tsx              email, social links and one CTA; no form. ContactPage + BreadcrumbList JSON-LD
+    free-trial.tsx           7-day free trial: hero with the product preview, what's included, steps, demo, FAQ and the site's only form (#apply)
     privacy-policy.tsx, terms.tsx
   components/site/
-    site-header.tsx          free trial bar, sticky header, active-section dot, mobile menu, skip link
-    site-footer.tsx          nav, solutions, email, Instagram, legal links
+    site-header.tsx          free trial bar, sticky header, Services menu, mobile menu, skip link
+    site-footer.tsx          Company, Services, Explore, Legal, email, Instagram, Facebook
     logo.tsx                 WebP logo with width/height
     primitives.tsx           SitePath type, buttonClass, ButtonLink, TextLink, ArrowDot,
-                             Breadcrumbs, ClosingCta
-    reveal.tsx               BlurWords
-    form.tsx                 parts of an enquiry form, shared by contact and free trial
-    trial.tsx                TrialBar, HomeTrial, TrialBand (service pages)
+                             InlineLink, Breadcrumbs, SectionHeading, ClosingCta
+    reveal.tsx               BlurWords (no longer used)
+    form.tsx                 parts of the application form
+    trial.tsx                TrialBar, TrialIncluded (homepage), TrialSteps (homepage and free trial)
     trial-visuals.tsx        the one product preview on /free-trial: website, booking and CRM tabs
     service-page.tsx         ServicePage: the one layout behind every /services page, plus its JSON-LD
     service-visuals.tsx      hero visuals and examples for the service pages (captures in public/demo-shots/services)
     faq-list.tsx             FaqList accordion, shared by the homepage and service pages
-    home/                    home-hero, home-marquee, home-problem, what-we-build, service-previews, home-process, home-faq (home-about, home-understanding, home-paths and live-app are no longer used)
+    home/                    home-hero, home-workflow, home-services, home-faq (every other file here is no longer used)
   components/ui/magic-text.tsx  scroll-filled text (only imported by the unused home-about)
   lib/
     seo.ts                   siteConfig, default title/description, pageHead(), schema helpers
-    site.ts                  NAV_LINKS, SERVICES, CONTACT_TOPICS
+    site.ts                  SERVICES, INTERESTS, BOOKING_METHODS, contact details
     analytics.ts             GA4 wrapper: enable/disable on consent, trackPageView, trackEvent
     consent.ts               analytics consent storage and events
-    free-trial.ts            free trial scope, FAQ and CTA label: the one source for the offer
-    form-fields.ts           field rules and visitor messages shared by both forms
-    use-site-form.ts         form state, validation, sending and analytics, shared by both forms
-    discovery.functions.ts   contact form: schema + submitDiscoveryRequest
-    trial.functions.ts       free trial: schema + submitTrialApplication
-    submissions.server.ts    spam checks, save, then email; shared by both server functions
+    free-trial.ts            free trial scope, steps, FAQs and CTA label: the one source for the offer
+    form-fields.ts           field rules and visitor messages
+    use-site-form.ts         form state, validation, sending and analytics
+    trial.functions.ts       the application: schema + submitTrialApplication
+    submissions.server.ts    spam checks, save, then email
     trial.server.ts          id that makes a resent application count once
     email-service.ts         Resend admin notification + visitor confirmation
     spam.ts                  in-memory rate limit, minimum fill time
@@ -75,11 +74,11 @@ public/                      fonts, favicon set + webmanifest, og-image.png (120
 
 ## Routing
 
-File-based routes in `src/routes`. Current routes: `/`, `/demo` with `/demo/booking` and `/demo/crm/*` (see Demo below), four service pages (`/services/website-design-for-detailers`, `/services/booking-and-follow-up-for-detailers` for booking and CRM, `/services/customer-follow-up-for-detailers`, `/services/google-visibility-for-detailers`), `/guides` with three guides (registry in `src/lib/guides.ts`, layout in `components/site/guide-page.tsx`), `/contact` (accepts `?topic=` validated against `CONTACT_TOPICS`), `/privacy-policy`, `/terms`. Unknown paths render `NotFoundComponent` with HTTP 404 (verified on the live site). Errors render `ErrorComponent` with a retry.
+File-based routes in `src/routes`. Current routes: `/`, `/demo` with `/demo/booking` and `/demo/crm/*` (see Demo below), four service pages (`/services/website-design-for-detailers`, `/services/booking-and-follow-up-for-detailers` for booking and CRM, `/services/customer-follow-up-for-detailers`, `/services/google-visibility-for-detailers`), `/guides` with three guides (registry in `src/lib/guides.ts`, layout in `components/site/guide-page.tsx`), `/free-trial` (accepts `?interest=`, an id from `INTERESTS`, to preselect a service in the form; unknown values are dropped and campaign tags kept), `/contact` (old `?topic=` links still open the page), `/privacy-policy`, `/terms`. Unknown paths render `NotFoundComponent` with HTTP 404 (verified on the live site). Errors render `ErrorComponent` with a retry.
 
-Homepage sections are reached by hash: `#demos`, `#what-we-do`, `#how-it-works`, `#faq`.
+Homepage sections are reached by hash: `#free-trial`, `#what-we-do`, `#how-it-works`, `#faq`.
 
-Redirects (308) are defined in Nitro `routeRules` in `vite.config.ts`, not `vercel.json`: `/privacy` → `/privacy-policy`, `/solutions` → `/#what-we-do`, `/about` → `/#about`, `/how-it-works` → `/#how-it-works`, `/work` → `/`.
+Redirects (308) are defined in Nitro `routeRules` in `vite.config.ts`, not `vercel.json`: `/privacy` → `/privacy-policy`, `/solutions` → `/#what-we-do`, `/about` → `/#what-we-do`, `/how-it-works` → `/#how-it-works`, `/work` → `/demo`.
 
 Adding a route: create the file, add the path to `SitePath` in `primitives.tsx`, use `pageHead()` for its head, add breadcrumb schema if it is an inner page, add it to `public/sitemap.xml` and `public/llms.txt`.
 
@@ -100,29 +99,24 @@ One application inside this site. `/demo` is the entry page, `/demo/booking` the
 
 ## Components and primitives
 
-- Content (nav, service areas, contact topics) lives in `src/lib/site.ts`; header, footer, homepage and contact read from it.
+- Services and interests live in `src/lib/site.ts`; header, footer, homepage and the form read from it.
+- Links to the application go through `ButtonLink` or `ClosingCta`. Give them `interest` on a page about one service: it opens `/free-trial?interest=<id>#apply` with that service chosen and adds `service` to the click event.
 - Buttons: `ButtonLink` (variants `primary`, `secondary`, `accent`; optional `arrow` and `track` for analytics). `buttonClass()` for non-link buttons.
 - Reveal animation: `useRevealState()` sets `data-reveal` to `armed`/`in` only on the client and only when motion is allowed; CSS in `styles.css` hides and reveals `.blur-word` and `.fade-item`.
 
-## Server function: contact form
+## Server function: the application
 
-`submitDiscoveryRequest` (POST) in `src/lib/discovery.functions.ts`:
+`submitTrialApplication` (POST) in `src/lib/trial.functions.ts`, used by `/free-trial#apply`. It is the site's only form.
 
-1. Server-only input guard `assertBoundedDiscoveryInput()` rejects non-object input and a `helpTopic` that is not an array or is longer than `CONTACT_TOPICS.length`. Then it validates with `discoverySchema` (name, business name, email, at least one topic are required; phone, website/Instagram normalised to an https URL and details up to 2,000 chars are optional; honeypot `company_url_confirm`, `elapsedMs`). Control characters are stripped.
+1. Server-only guard `assertBoundedInput()` rejects non-object input and oversized `services` or `interests` lists. Then `trialSchema` validates. Required: name, business name, email, location or service area. Optional: phone, website, Instagram or Facebook, main services, how customers book now, message, interests (`INTERESTS`). Control characters are stripped.
 2. Honeypot filled → returns success without storing or sending.
 3. `elapsedMs` < 3,000 → visitor-facing "too fast" error.
 4. Per-IP rate limit (5 per 10 minutes, in memory).
 5. Requires `MONGODB_URI`, `RESEND_API_KEY`.
-6. Inserts into MongoDB first (source of truth); only then sends emails.
+6. Inserts into MongoDB first (source of truth); only then sends the two emails.
 7. Returns `{ ok, emailDeliverySucceeded }`. Only predefined visitor-safe messages leave the server.
 
-Steps 2 to 7 live in `receiveSubmission()` (`src/lib/submissions.server.ts`) and are shared with the free trial application.
-
-## Server function: free trial application
-
-`submitTrialApplication` (POST) in `src/lib/trial.functions.ts`, used by `/free-trial#apply`. Same steps as above with its own schema: name, business name and email are required; one website or social profile, phone, services (fixed choices) and a message are optional.
-
-It saves to `enquiries` with `type: "free_trial"`. The `_id` is a hash of the answers and the UTC date, so the same application sent twice in a day is stored, emailed and counted once: the second call returns `duplicate: true` and the page skips `generate_lead`.
+Steps 2 to 7 are `receiveSubmission()` in `src/lib/submissions.server.ts`. The `_id` is a hash of the answers and the UTC date, so the same application sent twice in a day is stored, emailed and counted once: the second call returns `duplicate: true` and the page skips `generate_lead`. In the browser, a ref stops a double click from sending twice.
 
 In development it calls `process.loadEnvFile()` to load `.env` inside the Nitro worker.
 
@@ -130,7 +124,7 @@ In development it calls `process.loadEnvFile()` to load `.env` inside the Nitro 
 
 - Free cluster `operantscale` (M0, AWS us-east-1, next to the Vercel functions), 512 MB, 500 connections. No automatic backups on this tier.
 - One connection per server instance, in `src/lib/mongo.server.ts`. Database `operantscale`.
-- `enquiries`: `fullName`, `workEmail`, `businessName`, `phone`, `website`, `topics`, `bookingMethod`, `message`, `createdAt`. Free trial applications also have `type` and `services`; the first ones, from 2026-12-29, also have `social` and `requirements`. Kept until deleted by hand.
+- `enquiries`: `fullName`, `workEmail`, `businessName`, `phone`, `website`, `topics`, `bookingMethod`, `message`, `createdAt`. Applications also have `type: "free_trial"`, `services` and, since 2026-12-30, `location`, `social` and `interests`. Older records don't have every field; nothing was migrated or removed. Records without `type` came from the former contact form. Kept until deleted by hand.
 - `demo_workspaces` and `demo_photos`: demo data only, deleted by TTL indexes. Photos are stored as binary.
 - Nothing to set up by hand: MongoDB creates collections on first use, and the store creates its indexes before it saves the first workspace. The database user needs `readWrite` on `operantscale`.
 - Until 2026-12-29 enquiries were stored in Supabase (`discovery_requests`). Existing enquiries were copied over on 2026-12-29.
@@ -147,8 +141,10 @@ The sender comes from `RESEND_FROM_EMAIL` (fallback `OperantScale <noreply@opera
 ## Analytics
 
 - **GA4** (measurement id in `src/lib/analytics.ts`) is **consent-gated** (since 2026-12-19). Nothing Google-related is in the server HTML. `enableGoogleAnalytics()` injects `gtag/js` only after the visitor accepts analytics in `CookieConsent`; it first sets Consent Mode defaults (all four signals `denied`), then grants `analytics_storage` only, and configures `send_page_view: false`, `allow_google_signals: false`, `allow_ad_personalization_signals: false`. Page views are sent manually on route change, only while consent is `granted`; accepting sends the current page. `trackEvent()` is a no-op without consent.
-- **Consent** (`src/lib/consent.ts`, `src/components/site/cookie-consent.tsx`): choice stored in `localStorage` key `os_consent` (`{version:1, analytics, updatedAt}`), never sent to a server. Banner shows on first visit (client-only, after hydration); Accept and Reject are the same `secondary` button side by side; "Manage preferences" expands details. "Cookie settings" in the footer and on the privacy page reopens the panel. Reject or withdraw sets `ga-disable-<id>`, sends `consent update denied`, and deletes `_ga`, `_ga_*` and `_gid` cookies on every level of the hostname. A page reload is not needed.
-- Events: `cta_click` (with `cta_name`, `location`), `contact_page_view`, `form_start`, `form_submit`, `form_success` (`form_name` is `operational_discovery` for the contact form, used by GA4 key events, and `free_trial_application` for the free trial), `email_click`, `generate_lead` (enquiry saved by the server, skipped when the honeypot is filled or the application was already received); every link to the free trial sends `cta_click` with `cta_name: free_trial` and its `location`, `demo_started`, `crm_view_opened`, `customer_flow_completed` (with `flow`: `booking` or `quote`). The demo sends `demo_opened`, `demo_booking_started`, `demo_booking_submitted`, `demo_crm_opened`, `demo_quote_created`, `demo_follow_up_completed` and `demo_reset`, without any record contents or ids. `demo_started`, `crm_view_opened` and `customer_flow_completed` belonged to the earlier sandbox and are no longer sent. Lead data and anything typed in the demo are never sent to GA.
+- **Consent** (`src/lib/consent.ts`, `src/components/site/cookie-consent.tsx`): choice stored in `localStorage` key `os_consent` (`{version:1, analytics, updatedAt}`), never sent to a server. Banner shows on first visit. It is in the server HTML, so it paints with the page; `CONSENT_SCRIPT` hides it before the first paint for a visitor who has chosen, and it stays hidden without JavaScript; Accept and Reject are the same `secondary` button side by side; "Manage preferences" expands details. "Cookie settings" in the footer and on the privacy page reopens the panel. Reject or withdraw sets `ga-disable-<id>`, sends `consent update denied`, and deletes `_ga`, `_ga_*` and `_gid` cookies on every level of the hostname. A page reload is not needed.
+- Events: `cta_click` (with `cta_name`, `location`), `contact_page_view`, `form_start`, `form_submit`, `form_success` (`form_name` is `free_trial_application`; `operational_discovery`, the former contact form, stopped on 2026-12-30), `email_click`, `generate_lead` (enquiry saved by the server, skipped when the honeypot is filled or the application was already received); every link to the free trial sends `cta_click` with `cta_name: free_trial` and its `location`, `demo_started`, `crm_view_opened`, `customer_flow_completed` (with `flow`: `booking` or `quote`). The demo sends `demo_opened`, `demo_booking_started`, `demo_booking_submitted`, `demo_crm_opened`, `demo_quote_created`, `demo_follow_up_completed` and `demo_reset`, without any record contents or ids. `demo_started`, `crm_view_opened` and `customer_flow_completed` belonged to the earlier sandbox and are no longer sent. Lead data and anything typed in the demo are never sent to GA.
+- Service interest: `cta_click` and the form events carry `service` when the link that led to the form named one. It comes from the link, never from an answer.
+- Campaigns: `utm_*` tags of the landing address are kept in memory for that page load and set as `campaign_*` once the visitor accepts. Values that look like an email address are dropped.
 - Legacy: `linkedin_click` listener in `__root.tsx` and `demo_interaction` event type remain, but the site has no LinkedIn links and nothing sends `demo_interaction`.
 - **Vercel Web Analytics** and **Speed Insights** components render in `RootComponent` for every visitor, independent of the GA consent. Vercel documents both as cookieless (Web Analytics identifies visits by a request hash discarded after 24 hours; Speed Insights records anonymous Web Vitals). Whether they need consent in every jurisdiction is a legal question, not settled here (see `docs/security.md`, Privacy).
 
@@ -162,7 +158,7 @@ Names only; values live in Vercel and a local `.env` (gitignored). Template: `.e
 | `RESEND_API_KEY`    | Sending email via Resend                                     | `email-service.ts` |
 | `RESEND_FROM_EMAIL` | Sender address on a verified domain (optional, has fallback) | `email-service.ts` |
 
-Verified via the Vercel API (names and targets only, 2026-12-29): the Resend variables exist for **production only**. `MONGODB_URI` must be there too, or the contact form and the demo fail; the two `SUPABASE_*` variables are no longer read and can be removed. Previews have no secrets, so on a preview the contact form and the demo's booking form and CRM show their error message.
+Verified via the Vercel API (names and targets only, 2026-12-29): the Resend variables exist for **production only**. `MONGODB_URI` must be there too, or the application form and the demo fail; the two `SUPABASE_*` variables are no longer read and can be removed. Previews have no secrets, so on a preview the application form and the demo's booking form and CRM show their error message.
 
 ## Hosting and deployment
 

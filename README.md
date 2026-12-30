@@ -12,6 +12,7 @@ Marketing website for OperantScale, built with React, TanStack Start, Vite, and 
 
 - `npx tsc --noEmit`
 - `npm run lint`
+- `npm test`
 - `npm run build`
 
-The contact form stores a submission in MongoDB before attempting Resend notifications. Secrets must remain server-side.
+The application form at `/free-trial`, the only form on the site, stores a submission in MongoDB before attempting Resend notifications. Secrets must remain server-side.

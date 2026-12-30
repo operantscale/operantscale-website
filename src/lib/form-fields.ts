@@ -3,7 +3,7 @@ import { z } from "zod";
 import { cleanLine, cleanText } from "./clean";
 
 /*
- * Field rules shared by the site's forms (contact and free trial), in the browser and on the server.
+ * Field rules for the application form, in the browser and on the server.
  */
 
 /**

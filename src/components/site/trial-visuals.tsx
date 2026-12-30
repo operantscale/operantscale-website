@@ -119,7 +119,10 @@ export function TrialPreview() {
             <Capture
               eager={index === 0 || ready}
               priority={index === 0}
-              phone={PHONE}
+              // The first screen is what the page waits for on phones: a file with only the part shown.
+              phone={
+                index === 0 ? { width: 702, height: 936, file: "website-home-phone-top" } : PHONE
+              }
               shot={shot}
               className="aspect-[3/4] object-cover object-top sm:aspect-[16/10]"
             />

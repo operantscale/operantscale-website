@@ -18,6 +18,10 @@ export type Guide = {
   path: GuidePath;
   /** The H1 and the link text everywhere. */
   title: string;
+  /** Subject, shown above the title. */
+  topic: string;
+  /** What it answers, for the index page. */
+  covers: readonly string[];
   /** Breadcrumb label. */
   crumb: string;
   /** Under 160 characters: the meta description and the summary on the index page. */
@@ -30,6 +34,8 @@ export type Guide = {
 export const WEBSITE_GUIDE: Guide = {
   path: "/guides/what-an-auto-detailing-website-should-include",
   title: "What an Auto Detailing Website Should Include",
+  topic: "Website",
+  covers: ["Pages and packages", "Photos and trust", "Quote and booking forms", "A checklist"],
   crumb: "Website contents",
   description:
     "The pages, package details, photos and booking form an auto detailing website needs, for mobile detailers and studios, with a checklist to review your own.",
@@ -40,6 +46,8 @@ export const WEBSITE_GUIDE: Guide = {
 export const FOLLOW_UP_GUIDE: Guide = {
   path: "/guides/follow-up-on-detailing-quotes",
   title: "How to Follow Up on Detailing Quotes",
+  topic: "Quotes and follow-ups",
+  covers: ["When to write", "Example messages", "When to stop", "Messaging rules"],
   crumb: "Quote follow-ups",
   description:
     "When to follow up on a detailing quote, what to say and when to stop. Includes example messages, ceramic coating quotes and what to keep track of.",
@@ -50,6 +58,8 @@ export const FOLLOW_UP_GUIDE: Guide = {
 export const PROFILE_GUIDE: Guide = {
   path: "/guides/google-business-profile-for-detailers",
   title: "Google Business Profile for Auto Detailers",
+  topic: "Local SEO",
+  covers: ["Address or service area", "Categories and services", "Reviews", "Common mistakes"],
   crumb: "Google Business Profile",
   description:
     "How to set up a Google Business Profile for a mobile detailer or studio: address or service area, categories, services, photos, reviews and common mistakes.",

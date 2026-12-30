@@ -11,7 +11,7 @@ export const Route = createFileRoute("/privacy-policy")({
     ...pageHead({
       title: "Privacy Policy | OperantScale",
       description:
-        "How OperantScale handles enquiries and free trial applications, which providers process them, and how optional analytics cookies work.",
+        "How OperantScale handles free trial applications and enquiries, which providers process them, and how optional analytics cookies work.",
       path: "/privacy-policy",
     }),
     scripts: [jsonLd(getBreadcrumbSchema([{ name: "Privacy Policy", path: "/privacy-policy" }]))],
@@ -43,7 +43,7 @@ function PrivacyPage() {
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <header className="lg:col-span-4">
               <h1 className="display-lg">Privacy Policy</h1>
-              <p className="tech-label mt-4">Last updated 29 December 2026</p>
+              <p className="tech-label mt-4">Last updated 30 December 2026</p>
             </header>
 
             <div className="space-y-10 text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 lg:col-start-6">
@@ -59,28 +59,25 @@ function PrivacyPage() {
               <section>
                 <h2 className="text-lg font-medium text-foreground">Information we collect</h2>
                 <p className="mt-3">
-                  When you use the{" "}
-                  <Link to="/contact" className={linkClass}>
-                    contact form
-                  </Link>
-                  , we collect what you choose to send: your name, business name, email address and
-                  the topics you select and, if you add them, your phone or WhatsApp number, your
-                  website or Instagram profile, how customers mostly book with you today and the
-                  details you write.
-                </p>
-                <p className="mt-3">
-                  When you apply for the{" "}
+                  This website has one form: the{" "}
                   <Link to="/free-trial" className={linkClass}>
-                    7-day free trial
+                    free trial application
                   </Link>
-                  , we collect your name, business name and email address and, if you add them, your
-                  website or social profile, your phone or WhatsApp number, the services you offer
-                  and a short message.
+                  . When you send it, we collect your name, business name, email address and your
+                  business location or service area. If you add them, we also collect your phone or
+                  WhatsApp number, your website, your Instagram or Facebook page, the services you
+                  offer, how customers contact or book you today, the other OperantScale services
+                  you're interested in and what you write to us.
                 </p>
                 <p className="mt-3">
-                  To stop automated spam, both forms also use a hidden field, a timing check and a
+                  If you email us, we receive your address and what you write. Enquiries sent
+                  through our earlier contact form are kept and handled in the same way as
+                  applications.
+                </p>
+                <p className="mt-3">
+                  To stop automated spam, the form also uses a hidden field, a timing check and a
                   short-lived check of your IP address against recent submissions. The IP check is
-                  held briefly in the server's memory and is not stored with your message. Our
+                  held briefly in the server's memory and is not stored with your application. Our
                   hosting provider also keeps standard technical logs of requests.
                 </p>
               </section>
@@ -119,10 +116,10 @@ function PrivacyPage() {
                   <li>
                     To read and reply to your enquiry and give you the information you asked for.
                   </li>
-                  <li>To send you an email confirming we received your message.</li>
+                  <li>To send you an email confirming we received your application.</li>
                   <li>
                     To review your free trial application and, if it goes ahead, to set up your
-                    trial.
+                    trial. If you chose other services, to discuss them with you.
                   </li>
                   <li>To prepare a proposal, and to plan and deliver work we agree with you.</li>
                   <li>To keep a record of our conversation.</li>
@@ -138,9 +135,9 @@ function PrivacyPage() {
               <section>
                 <h2 className="text-lg font-medium text-foreground">Emails we send</h2>
                 <p className="mt-3">
-                  When you send either form, two emails go out: a notification to us with what you
-                  sent, and a short confirmation to the address you entered, telling you we received
-                  it. We then reply to you personally. We do not add you to a mailing list.
+                  When you send the application, two emails go out: a notification to us with what
+                  you sent, and a short confirmation to the address you entered, telling you we
+                  received it. We then reply to you personally. We do not add you to a mailing list.
                 </p>
               </section>
 
@@ -150,7 +147,7 @@ function PrivacyPage() {
                 <ul className="mt-3 list-disc space-y-2 pl-5">
                   <li>
                     <span className="text-foreground">Vercel</span> hosts the website and runs the
-                    server code that handles the forms. It also provides Vercel Web Analytics and
+                    server code that handles the form. It also provides Vercel Web Analytics and
                     Speed Insights (see below).
                   </li>
                   <li>
@@ -161,7 +158,7 @@ function PrivacyPage() {
                   </li>
                   <li>
                     <span className="text-foreground">Resend</span> sends the notification and
-                    confirmation emails for each enquiry and application.
+                    confirmation emails for each application.
                   </li>
                   <li>
                     <span className="text-foreground">Google</span> provides Google Analytics, which
@@ -182,11 +179,13 @@ function PrivacyPage() {
                   default. If you accept analytics cookies, Google Analytics loads and sets the{" "}
                   <code className="font-mono text-[0.9375rem]">_ga</code> and{" "}
                   <code className="font-mono text-[0.9375rem]">_ga_&lt;id&gt;</code> cookies, which
-                  Google documents as lasting up to two years. It records the pages you visit and
-                  actions such as clicking a button or sending the form, along with device, browser
-                  and approximate location information that Google derives. Advertising features are
-                  not enabled. What you type in a form or the demo is never sent to analytics. If
-                  you reject, or have not chosen, Google Analytics is not loaded at all.
+                  Google documents as lasting up to two years. It records the pages you visit, the
+                  campaign link that brought you here if there was one, which service page led you
+                  to the form, and actions such as clicking a button or sending the form, along with
+                  device, browser and approximate location information that Google derives.
+                  Advertising features are not enabled. What you enter in the form or the demo is
+                  never sent to analytics. If you reject, or have not chosen, Google Analytics is
+                  not loaded at all.
                 </p>
                 <p className="mt-3">
                   <span className="text-foreground">Vercel Web Analytics and Speed Insights.</span>{" "}

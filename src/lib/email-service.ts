@@ -4,28 +4,21 @@ import { Resend } from "resend";
 /* Types                                                                      */
 /* -------------------------------------------------------------------------- */
 
-export interface DiscoveryRequestData {
-  fullName: string;
-  workEmail: string;
-  businessName: string;
-  phone?: string | undefined;
-  /** Normalised website or Instagram URL. */
-  profileUrl?: string | undefined;
-  helpTopic: string;
-  bookingMethod?: string | undefined;
-  additionalContext?: string | undefined;
-  submittedAt?: Date;
-}
-
 export interface TrialApplicationData {
   fullName: string;
   workEmail: string;
   businessName: string;
   /** Empty when not given, like the answers below. */
   phone: string;
-  /** Normalised URL of a website or a social profile. */
+  /** Town, city or service area, as typed. */
+  location: string;
+  /** Normalised URLs. */
   website: string;
+  social: string;
   services: string;
+  bookingMethod: string;
+  /** Other services they ticked, as one line. Not part of the trial. */
+  interests: string;
   message: string;
 }
 
@@ -94,7 +87,7 @@ function field(label: string, valueHtml: string): string {
   return `
       <tr>
         <td style="padding:14px 0;border-top:1px solid #e3e8ee;vertical-align:top;width:34%;color:#53657a;font-size:13px;">${escapeHtml(label)}</td>
-        <td style="padding:14px 0;border-top:1px solid #e3e8ee;vertical-align:top;color:#0b2545;font-size:15px;word-break:break-word;">${valueHtml}</td>
+        <td style="padding:14px 0;border-top:1px solid #e3e8ee;vertical-align:top;color:#05162a;font-size:15px;word-break:break-word;">${valueHtml}</td>
       </tr>`;
 }
 
@@ -118,7 +111,7 @@ function layout(title: string, body: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(title)}</title>
 </head>
-<body style="margin:0;padding:0;background:#faf9f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0b2545;line-height:1.6;">
+<body style="margin:0;padding:0;background:#faf9f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#05162a;line-height:1.6;">
   <div style="max-width:600px;margin:0 auto;padding:32px 24px;">
     <p style="margin:0 0 28px;font-size:14px;font-weight:600;letter-spacing:-0.01em;">OperantScale</p>
     ${body}
@@ -152,78 +145,6 @@ async function send(
 }
 
 /* -------------------------------------------------------------------------- */
-/* Admin notification                                                         */
-/* -------------------------------------------------------------------------- */
-
-export async function sendAdminNotification(data: DiscoveryRequestData): Promise<EmailResult> {
-  const submittedAt = (data.submittedAt ?? new Date()).toISOString();
-  const title = `New enquiry from ${data.fullName}`;
-
-  const rows = [
-    field("Name", escapeHtml(data.fullName)),
-    field("Email", emailLink(data.workEmail)),
-    field("Business", escapeHtml(data.businessName)),
-    field("Phone / WhatsApp", data.phone ? escapeHtml(data.phone) : "Not provided"),
-    field("Website or Instagram", webLink(data.profileUrl)),
-    field("Wants help with", escapeHtml(data.helpTopic)),
-    field("Mostly books through", escapeHtml(data.bookingMethod ?? "Not provided")),
-    field(
-      "Enquiries and bookings today",
-      data.additionalContext ? escapeMultiline(data.additionalContext) : "Not provided",
-    ),
-    field("Received", escapeHtml(submittedAt)),
-  ].join("");
-
-  const html = layout(
-    title,
-    `<h1 style="margin:0 0 8px;font-size:22px;font-weight:500;line-height:1.3;">${escapeHtml(title)}</h1>
-    <p style="margin:0 0 24px;color:#53657a;font-size:14px;">Sent from the contact form on operantscale.com. Reply to this email to answer them directly.</p>
-    <table role="presentation" style="width:100%;border-collapse:collapse;">${rows}</table>`,
-  );
-
-  return send(
-    {
-      from: getFromEmail(),
-      to: ADMIN_EMAIL,
-      replyTo: data.workEmail,
-      subject: subjectText(`${title} (${data.businessName})`),
-      html,
-    },
-    "admin notification",
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Visitor confirmation                                                       */
-/* -------------------------------------------------------------------------- */
-
-export async function sendUserConfirmation(data: DiscoveryRequestData): Promise<EmailResult> {
-  const firstName = data.fullName.split(/\s+/)[0] || data.fullName;
-
-  // Only the chosen topic (a fixed list) is echoed back. Free text is never
-  // repeated, so this email cannot carry someone else's message to a stranger.
-  const html = layout(
-    "We've received your message",
-    `<h1 style="margin:0 0 20px;font-size:22px;font-weight:500;line-height:1.3;">Thanks, ${escapeHtml(firstName)}. Your enquiry has been received.</h1>
-    <p style="margin:0 0 16px;font-size:15px;">We'll review the details and reply by email. If it's a good fit, we'll discuss the requirements and next steps with you.</p>
-    <p style="margin:0 0 16px;font-size:15px;">You asked about: <strong style="font-weight:600;">${escapeHtml(data.helpTopic)}</strong>.</p>
-    <p style="margin:0 0 16px;font-size:15px;">If you think of anything else, just reply to this email.</p>
-    <p style="margin:24px 0 0;font-size:15px;">Sabeeh<br><span style="color:#53657a;">OperantScale</span></p>`,
-  );
-
-  return send(
-    {
-      from: getFromEmail(),
-      to: data.workEmail,
-      replyTo: ADMIN_EMAIL,
-      subject: "We've received your message | OperantScale",
-      html,
-    },
-    "confirmation",
-  );
-}
-
-/* -------------------------------------------------------------------------- */
 /* Free trial application                                                     */
 /* -------------------------------------------------------------------------- */
 
@@ -233,9 +154,13 @@ export async function sendTrialNotification(data: TrialApplicationData): Promise
     field("Name", escapeHtml(data.fullName)),
     field("Business", escapeHtml(data.businessName)),
     field("Email", emailLink(data.workEmail)),
+    field("Location or service area", escapeHtml(data.location)),
     field("Phone / WhatsApp", escapeHtml(data.phone || "Not provided")),
-    field("Website or profile", webLink(data.website)),
+    field("Website", webLink(data.website)),
+    field("Instagram or Facebook", webLink(data.social)),
     field("Services offered", escapeHtml(data.services || "Not provided")),
+    field("Customers book through", escapeHtml(data.bookingMethod || "Not provided")),
+    field("Also interested in (not in the trial)", escapeHtml(data.interests || "Not provided")),
     field("Message", data.message ? escapeMultiline(data.message) : "Not provided"),
     field("Received", escapeHtml(new Date().toISOString())),
   ].join("");
@@ -249,7 +174,7 @@ export async function sendTrialNotification(data: TrialApplicationData): Promise
       html: layout(
         title,
         `<h1 style="margin:0 0 8px;font-size:22px;font-weight:500;line-height:1.3;">${escapeHtml(title)}</h1>
-    <p style="margin:0 0 24px;color:#53657a;font-size:14px;">Sent from the free trial page on operantscale.com. Reply to this email to answer them directly.</p>
+    <p style="margin:0 0 24px;color:#53657a;font-size:14px;">Sent from the application form on operantscale.com. Reply to this email to answer them directly.</p>
     <table role="presentation" style="width:100%;border-collapse:collapse;">${rows}</table>`,
       ),
     },
@@ -260,7 +185,8 @@ export async function sendTrialNotification(data: TrialApplicationData): Promise
 export async function sendTrialConfirmation(data: TrialApplicationData): Promise<EmailResult> {
   const firstName = data.fullName.split(/\s+/)[0] || data.fullName;
 
-  // As above, no free text from the form is repeated here.
+  // Only the first name is repeated, never free text, so this email cannot carry someone else's
+  // message to a stranger. The interests come from a fixed list.
   return send(
     {
       from: getFromEmail(),
@@ -271,7 +197,12 @@ export async function sendTrialConfirmation(data: TrialApplicationData): Promise
         "We've received your free trial application",
         `<h1 style="margin:0 0 20px;font-size:22px;font-weight:500;line-height:1.3;">Thanks, ${escapeHtml(firstName)}. Your free trial application has been received.</h1>
     <p style="margin:0 0 16px;font-size:15px;">We'll review your business details and contact you with the next steps.</p>
-    <p style="margin:0 0 16px;font-size:15px;">The trial covers a professional landing page, an online booking system and a basic CRM. Your seven days start when your setup is ready, not today.</p>
+    <p style="margin:0 0 16px;font-size:15px;">The trial covers a professional landing page, an online booking system and a basic CRM. Your seven days start when your setup is ready, not today. No payment details are needed.</p>${
+      data.interests
+        ? `
+    <p style="margin:0 0 16px;font-size:15px;">You also told us you're interested in: ${escapeHtml(data.interests)}. This is separate from the trial, and we'll discuss it with you when we reply.</p>`
+        : ""
+    }
     <p style="margin:0 0 16px;font-size:15px;">If you have a logo or photos of your work, you can send them by replying to this email.</p>
     <p style="margin:24px 0 0;font-size:15px;">Sabeeh<br><span style="color:#53657a;">OperantScale</span></p>`,
       ),

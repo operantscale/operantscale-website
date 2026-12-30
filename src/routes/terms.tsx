@@ -9,7 +9,8 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     ...pageHead({
       title: "Terms of Use | OperantScale",
-      description: "The terms that apply when you use the OperantScale website and its forms.",
+      description:
+        "The terms that apply when you use the OperantScale website and its application form.",
       path: "/terms",
     }),
     scripts: [jsonLd(getBreadcrumbSchema([{ name: "Terms", path: "/terms" }]))],
@@ -27,7 +28,7 @@ function TermsPage() {
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <header className="lg:col-span-4">
               <h1 className="display-lg">Terms of Use</h1>
-              <p className="tech-label mt-4">Last updated 29 December 2026</p>
+              <p className="tech-label mt-4">Last updated 30 December 2026</p>
             </header>
 
             <div className="space-y-10 text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 lg:col-start-6">
@@ -55,13 +56,30 @@ function TermsPage() {
                   this website is a guarantee of results.
                 </p>
               </section>
+              <section id="free-trial" className="scroll-mt-28">
+                <h2 className="text-lg font-medium text-foreground">The 7-day free trial</h2>
+                <ul className="mt-3 list-disc space-y-2 pl-5">
+                  <li>
+                    It covers three things: one landing page, an online booking system and a basic
+                    CRM dashboard. Other services, such as local SEO, Google Business Profile work,
+                    advanced automation and custom work, are separate.
+                  </li>
+                  <li>
+                    We review each application before setting anything up. The seven days begin when
+                    your setup is ready to use, not when you apply.
+                  </li>
+                  <li>
+                    We don't ask for payment details to apply, and no payment is taken during the
+                    trial. You are not required to continue afterwards.
+                  </li>
+                </ul>
+              </section>
               <section>
                 <h2 className="text-lg font-medium text-foreground">Engagements</h2>
                 <p className="mt-3">
-                  Sending a message or applying for the free trial through this website does not
-                  create an agreement, and we review each trial application before setting anything
-                  up. Any work is covered by a separate written agreement between OperantScale and
-                  the client.
+                  Sending us a message or an application does not create an agreement for paid work.
+                  Paid work is covered by a separate written agreement between OperantScale and the
+                  client.
                 </p>
               </section>
               <section>

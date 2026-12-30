@@ -26,8 +26,8 @@ TanStack Start (React 19, SSR, file-based routing) · Vite 8 · Tailwind CSS v4 
 src/routes/            pages (__root.tsx, index, free-trial, contact, privacy-policy, terms); routeTree.gen.ts is generated
 src/components/site/   header, footer, logo, primitives.tsx, reveal.tsx, cookie-consent.tsx, home/ sections
 src/components/ui/     magic-text.tsx
-src/lib/               seo.ts, site.ts (shared content), analytics.ts, consent.ts, discovery.functions.ts (server fn),
-                       free-trial.ts (the offer), trial.functions.ts (application),
+src/lib/               seo.ts, site.ts (shared content), analytics.ts, consent.ts,
+                       free-trial.ts (the offer), trial.functions.ts (the application, the only form),
                        email-service.ts, mongo.server.ts, spam.ts, motion.ts, use-reveal-state.ts, utils.ts
 src/styles.css         brand tokens, @font-face, type utilities, animations
 public/                fonts, favicons, og-image.png, logo, robots.txt, sitemap.xml, llms.txt
@@ -46,7 +46,8 @@ Toolchain: **Node 24.x and npm 11+**, enforced by `engines` in package.json plus
 
 ## Conventions
 
-- Read `src/lib/site.ts` before editing nav, services or contact topics; pages read from it.
+- Read `src/lib/site.ts` before editing services or form interests; pages read from it.
+- One form only, at `/free-trial`. CTAs lead there; pass `interest` to `ButtonLink` or `ClosingCta` on pages about one service. `/contact` has no form.
 - Use `pageHead()`, `jsonLd()` and schema helpers from `src/lib/seo.ts` for every route head. New routes must be added to the `SitePath` type in `primitives.tsx` and to `public/sitemap.xml` and `public/llms.txt`.
 - Reuse primitives (`ButtonLink`, `TextLink`, `Breadcrumbs`, `ClosingCta`) and brand tokens; do not add new colors, fonts or radii without checking `docs/brand.md`.
 - Server-only code goes in server functions or `*.server.*` files (import protection is enabled). Never import secrets into client code.
@@ -63,7 +64,7 @@ Toolchain: **Node 24.x and npm 11+**, enforced by `engines` in package.json plus
 ## Security and data
 
 - Never commit `.env` or print secret values. Env var names are listed in `docs/architecture.md`.
-- Contact form data is personal data: do not send it to analytics or logs beyond what exists.
+- Application data is personal data: do not send it to analytics or logs beyond what exists.
 - GA4 loads only after the visitor accepts analytics (`CookieConsent`, `lib/consent.ts`). Never add Google tags to the head or call `gtag` directly; use `trackEvent()`. Any new cookie or tracker needs the consent flow and a privacy policy update.
 - See `docs/security.md` before touching the form, the database or headers.
 

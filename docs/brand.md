@@ -19,24 +19,24 @@ Detailing business owners and operators at different stages: setting up a new bu
 - Plain, direct, practical. Speak about outcomes for the business and its customers (found, chosen, booked, coming back).
 - Confident but modest: no exaggerated promises, no fake statistics, testimonials or case-study results.
 - Specific to detailing (packages, ceramic coating, quotes, reminders, vehicles), not generic agency language.
-- Headings are sentence case. The main site-wide CTA is the free trial: "Start Free Trial" in the header, "Apply for Your Free Trial" elsewhere, both to `/free-trial`. The contact CTA is "Request a Booking Audit"; only /services/* pages use service-specific labels. Describe the trial only as in `src/lib/free-trial.ts`.
+- Headings are sentence case. The main CTA is the free trial: "Start Free Trial" in the header, "Start your 7-day free trial" elsewhere. Service pages and guides use a service-specific label ("Discuss your website"). All of them open the one form at `/free-trial`. Describe the trial only as in `src/lib/free-trial.ts`.
 - Honest process language, e.g. the contact page: "If it's a fit, a written scope follows. If it isn't, we'll say so."
 
 ## Color
 
-| Token                                           | Hex     | Use                                              |
-| ----------------------------------------------- | ------- | ------------------------------------------------ |
-| `--brand-warm-white` / `background`             | #FAF9F7 | Page background                                  |
-| `--brand-navy` / `foreground`, `primary`, `ink` | #0B2545 | Text, primary buttons, dark panels               |
-| `--frame` / `frame`                             | #05162A | Device bezels, confirmation panel, service strip |
-| `--brand-blue` / `accent`, `ring`               | #0066FF | Accent, focus ring, arrow dots, highlights       |
-| `--brand-blue-soft` / `ink-accent`              | #6B9DF5 | Accent on dark panels, soft washes               |
-| `--brand-border` / `border`                     | #C8D2DE | Borders and dividers                             |
-| `--brand-muted` / `muted-foreground`            | #53657A | Secondary text                                   |
-| `surface`                                       | #F2F1EE | Subtle surface                                   |
-| `line`                                          | #DDE3EA | Light rules                                      |
-| `card`                                          | #FFFFFF | Cards                                            |
-| `destructive`                                   | #B42318 | Errors                                           |
+| Token                                           | Hex     | Use                                            |
+| ----------------------------------------------- | ------- | ---------------------------------------------- |
+| `--brand-warm-white` / `background`             | #FAF9F7 | Page background                                |
+| `--brand-navy` / `foreground`, `primary`, `ink` | #05162A | Text, primary buttons, dark panels             |
+| `--frame` / `frame`                             | #05162A | Device bezels, announcement bar (same as navy) |
+| `--brand-blue` / `accent`, `ring`               | #0066FF | Accent, focus ring, arrow dots, highlights     |
+| `--brand-blue-soft` / `ink-accent`              | #6B9DF5 | Accent on dark panels, soft washes             |
+| `--brand-border` / `border`                     | #C8D2DE | Borders and dividers                           |
+| `--brand-muted` / `muted-foreground`            | #53657A | Secondary text                                 |
+| `surface`                                       | #F2F1EE | Subtle surface                                 |
+| `line`                                          | #DDE3EA | Light rules                                    |
+| `card`                                          | #FFFFFF | Cards                                          |
+| `destructive`                                   | #B42318 | Errors                                         |
 
 Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-border`) rather than raw hex in components.
 
@@ -59,19 +59,19 @@ Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-
 ## Motion
 
 - Tokens: `--ease-out`, `--ease-in-out`, `--ease-standard`, `--ease-pop`; durations 120 / 180 / 300 / 650 / 900 ms.
-- Patterns in use: words lifting out of a blur (`BlurWords`), fade-in on scroll (`useRevealState`), hero load sequence, pointer spotlight on the CTA panel, arrow swap on buttons, and the service strip under the homepage hero (pauses on mouse hover, still for reduced motion).
+- Patterns in use: fade-in on scroll (`useRevealState`), a short upward move in the hero that never hides the headline, arrow swap on buttons. No looping or autoplaying motion on marketing pages.
+- `dot-grid`: one quiet dotted texture, homepage hero only, fading out at the edges.
 - Rules: every animation honors `prefers-reduced-motion`; content is visible in server HTML without JS; motion should explain or guide, not decorate.
 
 ## UI and UX rules
 
 - One primary action per view (navy pill with blue arrow dot). Secondary actions use outline buttons or `TextLink`.
 - Inner pages show `Breadcrumbs` and pair them with `BreadcrumbList` schema.
-- Every page ends with a clear next step to `/free-trial` or `/contact` (the homepage uses `ClosingCta`; reuse it on new marketing pages). Exception: `/free-trial` has its form on the page, so it ends with the FAQ.
+- Every page ends with one clear next step to `/free-trial` (`ClosingCta`). Exception: `/free-trial` ends with the form itself.
+- One form on the site. Never add a second one; add a field or an interest to it instead.
 - Visible labels on form fields, inline errors plus an error summary, focus states on all interactive elements.
 - Mobile-first; test at small widths before calling a layout done.
 
 ## Anti-patterns to avoid
 
 Generic AI-agency templates, excessive gradients and glow, unnecessary floating cards, heavy glassmorphism, excessive border radius on containers, decorative animation without purpose, 3D elements, crowded layouts, stock-looking illustrations, repetitive section layouts, fake proof (stats, logos, testimonials).
-
-**Open review item:** the homepage hero uses a radial blue light behind the device, blur-in words, a looping phone sequence that ends on a confirmation page with one light sweep, and three cards that light up in step with it. Review deliberately before adding more effects (see `docs/decisions.md`).

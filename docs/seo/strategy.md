@@ -44,14 +44,14 @@ Specialist, not generalist: "the digital partner for detailing businesses". Page
 
 ## Current on-page targets and baseline (verified live 2026-12-19)
 
-| Page              | Title                                                                                                                                         | Status      | Notes                                                                                        |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
-| `/`               | Digital Agency for Auto Detailing Businesses \| OperantScale (PR #15; before: Website Design, Booking Systems & Marketing for Auto Detailers) | 200         | One H1, 5 H2, 10 H3; Organization + WebSite JSON-LD; links to `/contact?topic=…` for 3 areas |
-| `/contact`        | Contact OperantScale \| Let's Talk About Your Detailing Business                                                                              | 200         | Form with topic preselect; GA4 events after consent                                          |
-| `/privacy-policy` | Privacy Policy \| OperantScale                                                                                                                | 200         | Updated 2026-12-19                                                                           |
-| `/terms`          | Terms of Use \| OperantScale                                                                                                                  | 200         |                                                                                              |
-| unknown path      | -                                                                                                                                             | 404         | Real 404 status                                                                              |
-| `www.` host       | -                                                                                                                                             | 308 to apex | Fixed in Phase 6                                                                             |
+| Page              | Title                                                        | Status      | Notes                                             |
+| ----------------- | ------------------------------------------------------------ | ----------- | ------------------------------------------------- |
+| `/`               | Digital Agency for Auto Detailing Businesses \| OperantScale | 200         | One H1; Organization, WebSite and FAQPage JSON-LD |
+| `/contact`        | Contact OperantScale \| Digital Services for Detailers       | 200         | ContactPage JSON-LD; no form since 2026-12-30     |
+| `/privacy-policy` | Privacy Policy \| OperantScale                               | 200         | Updated 2026-12-19                                |
+| `/terms`          | Terms of Use \| OperantScale                                 | 200         |                                                   |
+| unknown path      | -                                                            | 404         | Real 404 status                                   |
+| `www.` host       | -                                                            | 308 to apex | Fixed in Phase 6                                  |
 
 Search Console: **not connected in this environment**; indexing status, queries and impressions are unverified. No Google or Bing referrals were recorded in the available 30-day Vercel Web Analytics data (2026-11-19 to 2026-12-19). This does not prove zero impressions or zero indexed pages.
 
@@ -147,8 +147,8 @@ No performance work is needed now.
 
 ## Internal linking principles
 
-- Homepage service areas link to their service page (once pages exist) and to `/contact?topic=…`.
-- Each service page links to the contact page with its topic preselected, to related service pages, and to relevant guides.
+- Homepage service areas link to their service page and to `/free-trial`.
+- Each service page links to the application form with its service preselected (`?interest=`), to related service pages, and to relevant guides.
 - Guides link up to one service page that matches their intent.
 - Use descriptive anchor text (for example "online booking for detailers"), not "click here".
 - Keep every indexable page within two clicks of the homepage; add new pages to header/footer only when they are core.

@@ -33,5 +33,5 @@ export function createRateLimit(maxPerWindow: number, windowMs: number) {
   };
 }
 
-/** The contact form: 5 messages per client in 10 minutes. */
+/** The application form: 5 attempts per client in 10 minutes. */
 export const isRateLimited = createRateLimit(5, 10 * 60 * 1_000);

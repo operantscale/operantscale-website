@@ -17,12 +17,17 @@ import { pageHead } from "@/lib/seo";
  */
 
 const PATH = "/services/booking-and-follow-up-for-detailers";
-const NAME = "Booking and CRM Setup for Auto Detailing Businesses";
+const NAME = "Online Booking and CRM for Auto Detailing Businesses";
 const DESCRIPTION =
   "Online booking and customer CRM setup for auto detailing businesses. Customers send their service, vehicle, photos and preferred time, and you manage it in one place.";
 const CRUMB = "Booking & Customer CRM";
 
 const FAQS = [
+  {
+    question: "Is this software or a setup service?",
+    answer:
+      "It is a setup service. OperantScale does not sell its own booking or CRM software. We set up and connect suitable tools around how you work, and subscriptions from other providers are separate from our project price.",
+  },
   {
     question: "Can customers submit vehicle photos?",
     answer:
@@ -112,13 +117,22 @@ function BookingPage() {
     <ServicePage
       crumb={CRUMB}
       eyebrow="Online Booking & Customer CRM"
-      title="Online booking and CRM setup for detailing businesses."
-      intro="Give customers a clear way to choose a service, share their vehicle details and request an appointment. We set up and connect the tools behind it, so requests and customer records stay organised in one place."
-      cta="Discuss Your Booking Setup"
-      secondary={{ label: "Try the Booking Demo", to: "/demo/booking" }}
-      topic="Online Booking"
+      title="Online booking and CRM for detailing businesses"
+      intro="Customers choose a service, describe their vehicle and request a time. You see every request and customer record in one place, instead of across message threads."
+      cta="Discuss your booking setup"
+      secondary={{ label: "Try the booking demo", to: "/demo/booking" }}
+      interest="booking-crm"
       location="service_booking"
       visual={<BookingHeroVisual />}
+      problem={{
+        title: "Requests arrive everywhere, usually without the details.",
+        body: "A direct message here, a missed call there. Before you can quote, you have to ask for the vehicle, its condition, the service and a day that suits.",
+        outcomes: [
+          "Each request arrives with the vehicle, service, photos and preferred time",
+          "You can see what is new, confirmed and done",
+          "A returning customer's vehicles and past work are easy to find",
+        ],
+      }}
       included={[
         {
           id: "online-booking",
@@ -157,35 +171,21 @@ function BookingPage() {
         },
       ]}
       beforeExample={
-        <>
-          <ServiceSection id="setup-service" title="Is this software or a setup service?">
-            <p>
-              It is a setup service. OperantScale does not sell its own booking or CRM software.
-            </p>
-            <p>
-              We look at how you take bookings now, then set up and connect suitable tools around
-              that. This can mean improving what you already use, or adding a tool where something
-              is missing. Subscriptions and usage fees from other providers are separate from our
-              project price.
-            </p>
-          </ServiceSection>
-          <ServiceSection
-            id="request-or-instant"
-            title="Should customers request a time or book instantly?"
-            tinted
-          >
-            <p>
-              Many detailing jobs need a look at the vehicle before the price or time is certain.
-              Fixed services are simpler. You can use one approach or both, where your booking tool
-              supports it.
-            </p>
-            <ComparisonTable
-              caption="Booking request compared with instant booking"
-              columns={["Booking request", "Instant booking"]}
-              rows={REQUEST_OR_INSTANT}
-            />
-          </ServiceSection>
-        </>
+        <ServiceSection
+          id="request-or-instant"
+          title="Should customers request a time or book instantly?"
+        >
+          <p>
+            Many detailing jobs need a look at the vehicle before the price or time is certain.
+            Fixed services are simpler. You can use one approach or both, where your booking tool
+            supports it.
+          </p>
+          <ComparisonTable
+            caption="Booking request compared with instant booking"
+            columns={["Booking request", "Instant booking"]}
+            rows={REQUEST_OR_INSTANT}
+          />
+        </ServiceSection>
       }
       example={{
         title: "One request, seen from both sides.",
@@ -236,15 +236,41 @@ function BookingPage() {
           </ServiceSection>
         </>
       }
-      trial={{
-        title: "Try online booking and a basic CRM free.",
-        body: "The free trial sets up a booking system and a basic CRM for your business, together with a landing page. Quotes, integrations and advanced CRM automation are separate from the trial.",
+      steps={{
+        title: "How does the setup work?",
+        items: [
+          {
+            title: "Follow a request",
+            body: "We look at how a customer reaches you today, from the first message to the finished job.",
+          },
+          {
+            title: "Choose and agree",
+            body: "We suggest what to keep, add or connect, with the scope and price in writing.",
+          },
+          {
+            title: "Set up",
+            body: "We add your services, questions, availability and statuses, and connect the agreed tools.",
+          },
+          {
+            title: "Test together",
+            body: "We send test requests, correct what's unclear and show you how to run it.",
+          },
+        ],
+      }}
+      limits={{
+        items: [
+          "Subscriptions, message fees and payment fees charged by other providers",
+          "Features your chosen tool doesn't support, such as deposits or automatic texts",
+          "Answering customers for you: you review requests and confirm the final time",
+          "In the free trial: quotes, integrations and advanced automation",
+        ],
+        note: "The free trial does include an online booking system and a basic CRM for customer records, requests and statuses, so you can see if this way of working suits you.",
       }}
       faqTitle="Questions about booking and CRM"
       faqs={FAQS}
       closing={{
-        title: "Let's review how customers enquire and book.",
-        body: "Show us how requests reach you today. We'll review your setup and discuss what could work better for your detailing business.",
+        title: "Let's organise how customers book with you.",
+        body: "Tell us how requests reach you today and which tools you use. We'll review it and reply by email.",
       }}
     />
   );

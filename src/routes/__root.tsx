@@ -20,7 +20,7 @@ import {
   trackEvent,
   trackPageView,
 } from "@/lib/analytics";
-import { onConsentChange, readConsent, type AnalyticsConsent } from "@/lib/consent";
+import { CONSENT_SCRIPT, onConsentChange, readConsent, type AnalyticsConsent } from "@/lib/consent";
 import {
   defaultPageDescription,
   defaultPageTitle,
@@ -40,12 +40,17 @@ const RECOVERY_LINKS: { to: SitePath; hash?: string; label: string; note: string
   {
     to: "/",
     hash: "what-we-do",
-    label: "What we do",
+    label: "Services",
     note: "Websites, booking, CRM and follow-ups for detailers.",
   },
-  { to: "/", hash: "how-it-works", label: "How it works", note: "How a project runs." },
+  {
+    to: "/",
+    hash: "how-it-works",
+    label: "How it works",
+    note: "The three steps of the free trial.",
+  },
   { to: "/free-trial", label: "7-day free trial", note: "Landing page, booking and basic CRM." },
-  { to: "/contact", label: "Contact", note: "Tell us about your business." },
+  { to: "/contact", label: "Contact", note: "Our email address and social pages." },
 ];
 
 function RecoveryPage({
@@ -179,13 +184,6 @@ export const Route = createRootRoute({
         { rel: "stylesheet", href: appCss },
         {
           rel: "preload",
-          href: "/fonts/general-sans-300.woff2",
-          as: "font",
-          type: "font/woff2",
-          crossOrigin: "anonymous",
-        },
-        {
-          rel: "preload",
           href: "/fonts/general-sans-400.woff2",
           as: "font",
           type: "font/woff2",
@@ -213,6 +211,7 @@ export const Route = createRootRoute({
       ],
       scripts: [
         { children: TRIAL_BAR_SCRIPT },
+        { children: CONSENT_SCRIPT },
         // Google Analytics is not loaded here. It loads only after the visitor
         // accepts analytics cookies (see CookieConsent and lib/analytics.ts).
         {
@@ -230,7 +229,7 @@ export const Route = createRootRoute({
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  // TRIAL_BAR_SCRIPT may add an attribute here before React starts.
+  // TRIAL_BAR_SCRIPT and CONSENT_SCRIPT may add attributes here before React starts.
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

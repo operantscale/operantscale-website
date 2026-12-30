@@ -1,5 +1,17 @@
 @import "tailwindcss" source(none);
 @source "../src";
+/* Kept for reference but used by no page, so their classes stay out of the stylesheet. */
+@source not "../src/components/site/home/home-about.tsx";
+@source not "../src/components/site/home/home-marquee.tsx";
+@source not "../src/components/site/home/home-paths.tsx";
+@source not "../src/components/site/home/home-problem.tsx";
+@source not "../src/components/site/home/home-understanding.tsx";
+@source not "../src/components/site/home/live-app.tsx";
+@source not "../src/components/site/home/service-previews.tsx";
+@source not "../src/components/site/home/home-process.tsx";
+@source not "../src/components/site/home/what-we-build.tsx";
+@source not "../src/components/site/sandbox.tsx";
+@source not "../src/components/ui/magic-text.tsx";
 
 /*
  * Self-hosted General Sans (Indian Type Foundry, from Fontshare; ITF Free Font License).
@@ -119,7 +131,7 @@
 
   /* Brand palette (OperantScale guidelines) */
   --brand-warm-white: #faf9f7;
-  --brand-navy: #0b2545;
+  --brand-navy: #05162a;
   --brand-blue: #0066ff;
   --brand-blue-soft: #6b9df5;
   --brand-border: #c8d2de;
@@ -156,7 +168,7 @@
   --input: #b4c0ce;
   --ring: var(--brand-blue);
 
-  /* Deepest navy: device bezels and the hero's drawing frame. */
+  /* Navy for frames, bands and bezels: the brand navy, also inside .demo-app. */
   --frame: #05162a;
 
   /* Navy bands */
@@ -231,38 +243,6 @@
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-muted-foreground);
-}
-
-@keyframes accordion-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
-  }
-}
-
-@keyframes accordion-up {
-  from {
-    height: var(--radix-accordion-content-height);
-    visibility: visible;
-  }
-  to {
-    height: 0;
-    visibility: visible;
-  }
-}
-
-.accordion-content[data-state="open"] {
-  animation: accordion-down 0.2s ease-out;
-}
-
-/* Content is force-mounted so answers stay in the server-rendered HTML for search
-   engines; a closed panel is collapsed and hidden from assistive tech and tab order. */
-.accordion-content[data-state="closed"] {
-  height: 0;
-  visibility: hidden;
-  animation: accordion-up 0.2s ease-out;
 }
 
 .arrow-link svg {
@@ -380,141 +360,22 @@
     0 24px 48px -24px rgb(11 37 69 / 0.28);
 }
 
-/* ---------- Homepage hero: one orchestrated load moment ---------- */
+/* ---------- Page heroes: content rises in once ---------- */
+/* Moves only, never fades: the headline and main button are readable from the first paint. */
 @keyframes hero-rise {
   from {
-    opacity: 0;
     transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 .hero-rise {
   animation: hero-rise 0.7s var(--ease-out) both;
 }
 
-/* The phone settles out of a slight 3D tilt on load. */
-@keyframes phone-in {
-  from {
-    opacity: 0;
-    transform: perspective(1400px) translateY(48px) rotateX(16deg) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.phone-in {
-  animation: phone-in 1.1s var(--ease-out) 0.25s both;
-}
-
-/* One band of light crosses the phone screen after it settles. */
-@keyframes phone-shine {
-  from {
-    transform: translateX(-130%) skewX(-18deg);
-  }
-  to {
-    transform: translateX(260%) skewX(-18deg);
-  }
-}
-.phone-shine {
-  pointer-events: none;
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
-  animation: phone-shine 1.4s var(--ease-in-out) 1.3s both;
-}
-
-/* Hero backdrop: cool light top right and bottom left over a faint grid that fades out. */
-.hero-wash {
-  background: radial-gradient(75% 35% at 50% 55%, rgb(0 102 255 / 0.1), transparent);
-}
-@media (width >= 48rem) {
-  .hero-wash {
-    background:
-      radial-gradient(45% 75% at 82% 35%, rgb(0 102 255 / 0.12), transparent),
-      radial-gradient(35% 50% at 8% 100%, rgb(0 102 255 / 0.07), transparent);
-  }
-}
-@media (width >= 48rem) {
-  .hero-wash::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgb(11 37 69 / 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(11 37 69 / 0.05) 1px, transparent 1px);
-    background-size: 4rem 4rem;
-    mask-image: radial-gradient(55% 65% at 75% 50%, black, transparent);
-  }
-}
-
-/* The same grid in blue, shown only in a circle around the cursor (--px, --py, --lit are set
-   by the hero's pointer handler). It shares the grid's origin, so the lines coincide. */
-.hero-grid-lit {
-  position: absolute;
-  inset: 0;
-  opacity: var(--lit, 0);
-  background-image:
-    linear-gradient(rgb(0 102 255 / 0.3) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(0 102 255 / 0.3) 1px, transparent 1px);
-  background-size: 4rem 4rem;
-  mask-image: radial-gradient(
-    15rem at var(--px, 70%) calc(var(--py, 40%) + 4.5rem),
-    black,
-    transparent
-  );
-  transition: opacity 0.5s var(--ease-standard);
-}
-/* Soft light that trails the cursor. */
-.hero-spot {
-  position: absolute;
-  top: 4.5rem;
-  left: 0;
-  width: 34rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  opacity: var(--lit, 0);
-  background: radial-gradient(closest-side, rgb(0 102 255 / 0.13), transparent);
-  translate: calc(var(--px, 68vw) - 50%) calc(var(--py, 18rem) - 50%);
-  transition:
-    translate 0.9s var(--ease-out),
-    opacity 0.5s var(--ease-standard);
-}
-/* Two thin rings behind the phone. They lean toward the cursor and are still otherwise. */
-.hero-orbit {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: -10;
-  width: min(36rem, 100vw);
-  aspect-ratio: 1.5;
-  border: 1px solid rgb(0 102 255 / 0.2);
-  border-radius: 50%;
-  translate: calc(-50% + var(--mx, 0) * 2.5rem) calc(-50% + var(--my, 0) * 2.5rem);
-  rotate: calc(-18deg + var(--mx, 0) * 24deg);
-  transition:
-    translate 1.2s var(--ease-out),
-    rotate 1.2s var(--ease-out);
-}
-.hero-orbit::after {
-  content: "";
-  position: absolute;
-  inset: 12% -4%;
-  border: 1px solid rgb(107 157 245 / 0.3);
-  border-radius: 50%;
-  rotate: 40deg;
-}
-
-/* Infinite loops would flicker under the global 0.01ms rule, so stop them outright. */
-@media (prefers-reduced-motion: reduce) {
-  .phone-shine {
-    display: none;
-  }
+/* The brand's dot grid: one quiet texture behind a heading, fading out towards the edges. */
+.dot-grid {
+  background-image: radial-gradient(rgb(5 22 42 / 0.13) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  mask-image: radial-gradient(60% 75% at 72% 45%, black, transparent);
 }
 
 /* ---------- Homepage about: blur-up words, then copy and rail ---------- */
@@ -551,49 +412,6 @@
 }
 [data-reveal="in"] .about-rule {
   animation: draw-y 1.4s var(--ease-in-out) var(--d) both;
-}
-
-/* Homepage opportunity: the active step's timer bar, and the search caret. */
-@keyframes step-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.step-progress {
-  animation-name: step-progress;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
-@keyframes caret-blink {
-  50% {
-    opacity: 0;
-  }
-}
-.caret-blink {
-  animation: caret-blink 1s steps(1) 4;
-}
-
-/* Homepage services carousel on phones: cards grow into place, tied to the swipe itself. */
-@keyframes service-card {
-  0%,
-  100% {
-    scale: 0.9;
-  }
-  45%,
-  55% {
-    scale: 1;
-  }
-}
-@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view(inline)) {
-    .service-card {
-      animation: service-card linear both;
-      animation-timeline: view(inline);
-    }
-  }
 }
 
 /* ---------- Motion system: shared interaction patterns ---------- */
@@ -657,6 +475,10 @@
 html[data-trial-bar="closed"] .trial-bar {
   display: none;
 }
+/* The first-visit banner is in the server HTML; a stored choice hides it before the first paint. */
+html[data-consent="chosen"] .consent-panel[data-panel="banner"] {
+  display: none;
+}
 /* The floating header stays put while the page underneath changes. */
 .site-header {
   view-transition-name: site-header;
@@ -707,20 +529,6 @@ p,
 li,
 dd {
   text-wrap: pretty;
-}
-
-/* The strip under the hero: each copy moves by its own width, so the loop has no seam. */
-@keyframes marquee {
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-/* The tick on the confirmed job swells once when the booking flow lands. */
-@keyframes check-pulse {
-  50% {
-    transform: scale(1.4);
-  }
 }
 
 /* ---------- Demo application (/demo/booking and /demo/crm) ---------- */

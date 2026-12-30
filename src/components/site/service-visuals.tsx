@@ -1,6 +1,6 @@
 /*
  * Visuals for the service pages. The booking and CRM screens are real captures of
- * the demo at /demo (audit/capture-app.mjs) and always carry a demo-data label. A preferred time is never
+ * the demo at /demo and always carry a demo-data label. A preferred time is never
  * shown as a confirmed appointment, and no message is shown as sent automatically.
  */
 import { Check } from "lucide-react";
@@ -32,7 +32,8 @@ export function Capture({
   className,
 }: {
   shot: Shot;
-  phone?: { width: number; height: number };
+  /** `file` when it is not `${name}-phone`. */
+  phone?: { width: number; height: number; file?: string };
   small?: { width: number; height: number };
   eager?: boolean;
   priority?: boolean;
@@ -43,7 +44,7 @@ export function Capture({
       {phone && (
         <source
           media="(max-width: 639px)"
-          srcSet={`${SHOTS}${shot.name}-phone.webp`}
+          srcSet={`${SHOTS}${phone.file ?? `${shot.name}-phone`}.webp`}
           width={phone.width}
           height={phone.height}
         />
@@ -149,7 +150,7 @@ export function WebsiteHeroVisual() {
       <BrowserFrame title="yourstudio.com">
         <Capture
           eager
-          small={{ width: 960, height: 600 }}
+          small={{ width: 720, height: 450 }}
           shot={{
             name: "website-home",
             alt: "Example detailing website: a black coupe under studio lights, with buttons to explore services or request a quote",
@@ -238,17 +239,20 @@ export function VisibilityHeroVisual() {
         <p className="text-[1.125rem] font-medium tracking-[-0.01em]">Your Studio</p>
         <dl className="mt-4 divide-y divide-line border-t border-line">
           {LISTING.map(([term, value]) => (
-            <div key={term} className="grid grid-cols-[1.25rem_1fr] gap-x-3 py-3 sm:py-3.5">
-              <span
-                aria-hidden="true"
-                className="mt-0.5 grid size-5 place-items-center rounded-full bg-accent text-accent-foreground"
-              >
-                <Check className="size-3" strokeWidth={3} />
-              </span>
-              <div className="grid gap-x-4 sm:grid-cols-[8rem_1fr]">
-                <dt className="text-[0.875rem] text-muted-foreground">{term}</dt>
-                <dd className="text-[0.9375rem] font-medium">{value}</dd>
-              </div>
+            <div
+              key={term}
+              className="relative grid gap-x-4 py-3 pl-8 sm:grid-cols-[8rem_1fr] sm:py-3.5"
+            >
+              <dt className="text-[0.875rem] text-muted-foreground">
+                <span
+                  aria-hidden="true"
+                  className="absolute top-3.5 left-0 grid size-5 place-items-center rounded-full bg-accent text-accent-foreground"
+                >
+                  <Check className="size-3" strokeWidth={3} />
+                </span>
+                {term}
+              </dt>
+              <dd className="text-[0.9375rem] font-medium text-foreground">{value}</dd>
             </div>
           ))}
         </dl>

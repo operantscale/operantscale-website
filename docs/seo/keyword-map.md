@@ -127,7 +127,9 @@ car detailing near me 368,000 US / 12,100 UK / 40,500 CA / 22,200 AU · mobile d
 | `/services/booking-and-follow-up-for-detailers` | Cluster B                                                                                           | Software brand names as targets                          |
 | `/services/customer-follow-up-for-detailers`    | Quote follow-up and customer retention (not researched yet)                                         | Booking and CRM terms, which stay on the booking page    |
 | `/free-trial`                                   | The offer: free website, booking system and CRM trial for detailing businesses (not researched yet) | The A and B commercial phrases without "free" or "trial" |
-| Clusters C and D                                | No page yet; homepage and contact topics only                                                       | -                                                        |
+| `/services/google-visibility-for-detailers`     | Cluster C: local SEO and Google Business Profile for detailers                                      | "Detailing near me" and other consumer phrases           |
+| `/guides/*`                                     | One question each: website contents, following up on quotes, setting up a Business Profile          | The commercial phrase of the service page each links to  |
+| Cluster D                                       | No page                                                                                             | -                                                        |
 
 The homepage title change in PR #15 removes the overlap between `/` and the two service pages.
 

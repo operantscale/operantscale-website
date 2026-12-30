@@ -272,7 +272,11 @@ const SECTIONS: readonly GuideSection[] = [
         />
         <p>
           You can <InlineLink to="/demo/crm/follow-ups">open this list in the demo</InlineLink> and
-          try it.
+          try it. If you'd rather not build it yourself, see how we set up{" "}
+          <InlineLink to="/services/customer-follow-up-for-detailers">
+            quote follow-up systems for detailers
+          </InlineLink>
+          .
         </p>
       </>
     ),
@@ -310,8 +314,8 @@ function FollowUpGuidePage() {
       closing={{
         title: "Losing track of quotes?",
         body: "Tell us how you send and track quotes today. We'll review it and discuss a simpler way to see what needs a reply.",
-        cta: "Discuss Your Follow-Up Setup",
-        topic: "Quote Follow-ups",
+        cta: "Discuss your follow-ups",
+        interest: "follow-ups",
         location: "guide_follow_up_final",
       }}
     />
