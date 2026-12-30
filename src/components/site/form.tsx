@@ -14,11 +14,11 @@ import { cn } from "@/lib/utils";
 const rise = (ms: number) => ({ animationDelay: `${ms}ms` }) as CSSProperties;
 
 export const controlClass =
-  "block w-full scroll-mt-32 rounded-[0.625rem] border border-[#e3e8ee] bg-[#f5f7fa] px-4 text-base text-foreground transition-[border-color,box-shadow,background-color] duration-[var(--dur-micro)] ease-[var(--ease-standard)] placeholder:text-muted-foreground hover:border-[#cfd7e1] focus:border-accent focus:bg-white focus:shadow-[0_0_0_4px_rgb(0_102_255/0.12)] focus:outline-none aria-[invalid=true]:border-destructive aria-[invalid=true]:bg-white aria-[invalid=true]:focus:shadow-[0_0_0_4px_rgb(180_35_24/0.12)]";
+  "block w-full scroll-mt-32 rounded-[0.625rem] border border-field-border bg-field px-4 text-base text-foreground transition-[border-color,box-shadow,background-color] duration-[var(--dur-micro)] ease-[var(--ease-standard)] placeholder:text-muted-foreground hover:border-field-hover focus:border-accent focus:bg-white focus:shadow-[0_0_0_4px_rgb(0_102_255/0.12)] focus:outline-none aria-[invalid=true]:border-destructive aria-[invalid=true]:bg-white aria-[invalid=true]:focus:shadow-[0_0_0_4px_rgb(180_35_24/0.12)]";
 
 /** Shared card around the form and its sent state. */
 export const cardClass =
-  "rounded-[1.25rem] border border-border bg-card p-6 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_24px_48px_-32px_rgb(11_37_69/0.25)] sm:p-10";
+  "rounded-2xl border border-border bg-card p-5 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_24px_48px_-32px_rgb(5_22_42/0.25)] sm:p-10";
 
 type ControlProps = {
   id: string;
@@ -168,7 +168,7 @@ export function ChipGroup<Option extends string>({
               {...(index === 0 ? { id: name } : {})}
               className="peer sr-only scroll-mt-32"
             />
-            <span className="press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#e3e8ee] bg-[#f5f7fa] px-4 text-[0.9375rem] text-foreground transition-colors duration-[var(--dur-micro)] select-none hover:border-[#cfd7e1] peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-checked:[&>svg]:block">
+            <span className="press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-field-border bg-field px-4 text-[0.9375rem] text-foreground transition-colors duration-[var(--dur-micro)] select-none hover:border-field-hover peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-checked:[&>svg]:block">
               <Check
                 aria-hidden="true"
                 className="-ml-1 hidden size-3.5 text-[var(--brand-blue-soft)]"
@@ -214,7 +214,7 @@ export function ErrorSummary<Name extends string>({
       tabIndex={-1}
       role="alert"
       aria-labelledby="error-summary-title"
-      className="hero-rise mt-6 scroll-mt-32 rounded-xl border border-destructive/40 bg-[#fdf3f2] p-4 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-5"
+      className="hero-rise mt-6 scroll-mt-32 rounded-xl border border-destructive/40 bg-destructive-soft p-4 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-5"
     >
       <p id="error-summary-title" className="font-medium text-destructive">
         {summary.length === 1
@@ -264,7 +264,7 @@ export function FormFailure({ message, location }: { message: string; location: 
   return (
     <div
       role="alert"
-      className="hero-rise mt-8 rounded-xl border border-destructive/40 bg-[#fdf3f2] p-4 sm:p-5"
+      className="hero-rise mt-8 rounded-xl border border-destructive/40 bg-destructive-soft p-4 sm:p-5"
     >
       <p className="font-medium text-destructive">{message}</p>
       <p className="mt-1 text-[0.9375rem] text-muted-foreground">
@@ -294,7 +294,7 @@ export function SubmitRow({
 }) {
   const sending = status === "sending";
   return (
-    <div className="mt-8 border-t border-border pt-7">
+    <div className="mt-7">
       <button
         type="submit"
         disabled={sending}

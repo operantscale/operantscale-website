@@ -13,7 +13,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --test src/lib/demo/demo.test.ts",
+    "test": "node --test src/lib/site.test.ts src/lib/demo/demo.test.ts",
     "format": "prettier --write ."
   },
   "dependencies": {

@@ -245,11 +245,7 @@ export function ServicePage({
               <div className="hero-rise">
                 <Eyebrow>{eyebrow}</Eyebrow>
               </div>
-              <h1
-                id="page-title"
-                className="hero-rise mt-4 text-[clamp(2.125rem,3.7vw,3.25rem)] leading-[1.08] font-semibold tracking-[-0.026em] text-balance"
-                style={rise(60)}
-              >
+              <h1 id="page-title" className="hero-rise mt-4 type-page" style={rise(60)}>
                 {title}
               </h1>
               <p className="hero-rise lede mt-5 max-w-[34rem] text-pretty" style={rise(130)}>
@@ -427,7 +423,7 @@ export function ServicePage({
               {faqTitle}
             </h2>
             <div className="lg:col-span-7">
-              <FaqList faqs={faqs} />
+              <FaqList faqs={faqs} numbered={false} />
             </div>
           </div>
         </section>

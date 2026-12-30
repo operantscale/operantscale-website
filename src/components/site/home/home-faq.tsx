@@ -2,50 +2,47 @@ import { FaqList } from "@/components/site/faq-list";
 import { TextLink } from "@/components/site/primitives";
 
 /**
- * Homepage FAQ: the free trial and what sits outside it. It stays within the policies in
+ * Homepage FAQ: who we work with, the trial and what sits outside it. The trial page answers the
+ * rest. It stays within the policies in
  * docs/decisions.md: no fixed timelines, prices, service levels or guarantees.
  * The same list feeds the FAQPage JSON-LD in routes/index.tsx, so text and schema always match.
  */
 export const HOME_FAQS = [
   {
-    question: "What is included in the free trial?",
+    question: "Who does OperantScale work with?",
     answer:
-      "Three things, set up for your business: a professional landing page, an online booking system and a basic CRM dashboard for customer records, booking requests and their statuses.",
-  },
-  {
-    question: "How does the 7-day free trial work?",
-    answer:
-      "You apply, we review your details and contact you, and we prepare your setup. You then use it free for seven days. The seven days begin when the setup is ready, not when you apply.",
-  },
-  {
-    question: "Is payment required?",
-    answer:
-      "Not for the trial. We don't ask for payment details when you apply, and no payment is taken during the seven days.",
+      "Only auto detailing businesses: mobile detailers, studios, and ceramic coating or paint correction specialists. We work remotely and in English, so you don't need to be near us.",
   },
   {
     question: "Do I need an existing website?",
     answer:
-      "No. The trial includes a landing page. If you already have a website or social profiles, we look at them to understand your business.",
+      "No. The free trial includes a landing page. If you already have a website or social profiles, we look at them to understand your business.",
   },
   {
-    question: "What happens after the trial?",
+    question: "Do I pay anything for the free trial?",
     answer:
-      "Before it ends, we explain your options, including what continuing would involve and any cost. You decide what to do next.",
+      "No. We don't ask for payment details when you apply, and no payment is taken during the seven days.",
   },
   {
-    question: "Are SEO and additional services included?",
+    question: "What happens after the seven days?",
     answer:
-      "No. Local SEO, Google Business Profile work, advanced follow-ups and custom work are separate. Tell us if you're interested when you apply, and we'll agree the scope and price in writing before any paid work begins.",
+      "Before they end, we explain your options, including what continuing would involve and any cost. You decide what to do next, and you don't have to continue.",
   },
   {
-    question: "Do I need to continue after seven days?",
-    answer: "No. Applying or using the trial does not oblige you to continue.",
+    question: "Does the trial include SEO or follow-ups?",
+    answer:
+      "No. Local SEO, Google Business Profile work, advanced follow-ups and custom work are separate services. You can tell us you're interested when you apply.",
+  },
+  {
+    question: "How much do the other services cost?",
+    answer:
+      "It depends on the scope, such as the number of pages or the tools to connect. You get the scope and price in writing before any paid work begins.",
   },
 ] as const;
 
 export function HomeFaq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20">
+    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 border-t border-border">
       <div className="page-container grid gap-7 pt-[var(--section-space)] pb-[calc(var(--section-space)*0.3)] lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4">
           <h2 id="faq-title" className="max-w-[14ch] type-section">

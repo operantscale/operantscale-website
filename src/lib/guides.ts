@@ -33,7 +33,7 @@ export type Guide = {
 
 export const WEBSITE_GUIDE: Guide = {
   path: "/guides/what-an-auto-detailing-website-should-include",
-  title: "What an Auto Detailing Website Should Include",
+  title: "What an auto detailing website should include",
   topic: "Website",
   covers: ["Pages and packages", "Photos and trust", "Quote and booking forms", "A checklist"],
   crumb: "Website contents",
@@ -45,7 +45,7 @@ export const WEBSITE_GUIDE: Guide = {
 
 export const FOLLOW_UP_GUIDE: Guide = {
   path: "/guides/follow-up-on-detailing-quotes",
-  title: "How to Follow Up on Detailing Quotes",
+  title: "How to follow up on detailing quotes",
   topic: "Quotes and follow-ups",
   covers: ["When to write", "Example messages", "When to stop", "Messaging rules"],
   crumb: "Quote follow-ups",
@@ -57,7 +57,7 @@ export const FOLLOW_UP_GUIDE: Guide = {
 
 export const PROFILE_GUIDE: Guide = {
   path: "/guides/google-business-profile-for-detailers",
-  title: "Google Business Profile for Auto Detailers",
+  title: "Google Business Profile for auto detailers",
   topic: "Local SEO",
   covers: ["Address or service area", "Categories and services", "Reviews", "Common mistakes"],
   crumb: "Google Business Profile",

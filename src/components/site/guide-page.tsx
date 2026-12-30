@@ -61,9 +61,7 @@ export function GuidePage({
           <Breadcrumbs current={guide.crumb} parent={{ label: "Guides", to: "/guides" }} />
           <header className="mt-7 lg:mt-10">
             <Eyebrow>{guide.topic}</Eyebrow>
-            <h1 className="mt-4 max-w-[20ch] text-[clamp(2.125rem,3.7vw,3.25rem)] leading-[1.08] font-semibold tracking-[-0.026em] text-balance">
-              {guide.title}
-            </h1>
+            <h1 className="mt-4 max-w-[20ch] type-page">{guide.title}</h1>
             <p className="mt-4 text-[0.9375rem] text-muted-foreground">
               By OperantScale. Updated{" "}
               <time dateTime={guide.updated}>{formatGuideDate(guide.updated)}</time>

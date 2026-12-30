@@ -97,7 +97,7 @@ export function CookieConsent() {
       role="region"
       aria-labelledby={headingId}
       data-panel={panel}
-      className="consent-panel fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-border bg-background shadow-[0_-8px_24px_rgba(11,37,69,0.06)]"
+      className="consent-panel fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-border bg-background shadow-[0_-8px_24px_rgb(5_22_42/0.06)]"
     >
       <noscript>
         <style>{".consent-panel{display:none}"}</style>

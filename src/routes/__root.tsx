@@ -68,7 +68,7 @@ function RecoveryPage({
       <main id="main" className="pt-[4.5rem]">
         <section className="page-container section-space grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <h1 className="display-lg">{title}</h1>
+            <h1 className="type-page">{title}</h1>
             <p className="lede mt-6 max-w-[34rem] text-muted-foreground">{body}</p>
             <div className="mt-10 flex flex-wrap gap-3">{actions}</div>
           </div>

@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-white hover:bg-[#0057db]",
+  primary: "bg-accent text-white hover:bg-accent-hover",
   secondary: "border border-border bg-card hover:border-input hover:bg-secondary",
   ghost: "text-muted-foreground hover:bg-secondary hover:text-foreground",
   danger: "bg-danger text-white hover:bg-danger-ink",

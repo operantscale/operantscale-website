@@ -33,12 +33,12 @@ const buttonBase =
 
 const buttonVariants: Record<ButtonVariant, string> = {
   // Navy pill with a blue arrow dot: the one main action in a view.
-  primary: "bg-foreground text-background hover:bg-[#143765] focus-visible:outline-ring",
+  primary: "bg-foreground text-background hover:bg-primary-hover focus-visible:outline-ring",
   secondary:
     "border border-border bg-transparent text-foreground hover:border-foreground focus-visible:outline-ring",
   // Blue pill for navy panels.
   accent:
-    "bg-accent text-accent-foreground hover:bg-[#0057db] focus-visible:outline-[var(--brand-blue-soft)]",
+    "bg-accent text-accent-foreground hover:bg-accent-hover focus-visible:outline-[var(--brand-blue-soft)]",
 };
 
 /** Class list for a pill button. With an arrow the right padding tightens around the dot. */

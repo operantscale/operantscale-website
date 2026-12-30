@@ -7,7 +7,8 @@ Source of truth for how OperantScale looks and sounds on the website. Values bel
 Helping auto detailing businesses get discovered, booked and remembered through better digital experiences and smarter business systems.
 
 - Works **only** with auto detailing businesses: independent and mobile detailers, detailing studios, ceramic coating and paint correction specialists.
-- Three solution areas (from `src/lib/site.ts`): **Storefront**, **Booking & Intake**, **Retention & Follow-Up**.
+- Homepage headline: "Get found. Get booked. Keep your detailing business organised."
+- Four services (from `src/lib/site.ts`): **Website & Online Presence**, **Booking & Customer CRM**, **Follow-ups & Customer Retention**, **Google Business Profile & Local SEO**. The homepage shows them as services beyond the trial, never as part of it.
 - International market. Not a generic AI automation agency. No published pricing.
 
 ## Audience
@@ -44,6 +45,7 @@ Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-
 
 - **General Sans** (Fontshare, ITF Free Font License), self-hosted in `public/fonts`, `font-display: swap`. Weights 300, 400, 500, 600.
 - Weight roles: 600 hero, page and closing headlines; 500 section headings, titles, navigation, buttons and labels; 400 body; 300 selective editorial emphasis.
+- Page titles: `type-hero` on the homepage and `/free-trial` (36 to 60px), `type-page` on every other page (34 to 52px).
 - Type utilities in `src/styles.css`: `type-hero`, `type-page`, `type-section`, `type-title`, `type-statement`, `type-lead`, `type-soft`, `display-lg`, `display-md`.
 - `lede` for intro paragraphs (muted, 1.65 line height).
 - `eyebrow` and `tech-label`: sentence case, weight 500.
@@ -51,7 +53,7 @@ Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-
 
 ## Layout and shape
 
-- `page-container`: max width 84rem with fluid gutter (1.25–3rem). `section-space`: fluid vertical rhythm (4.5–8.5rem).
+- `page-container`: max width 84rem with fluid gutter (1.25–3rem). `section-space`: fluid vertical rhythm (3.25–7rem).
 - 12-column grids, asymmetric splits (for example 5/7), generous whitespace, hairline borders between sections.
 - Base radius 0.375rem. Buttons are pills (`rounded-full`), the established button style. Dark CTA panel uses 1.25rem radius.
 - One shadow only (`frame-shadow`), reserved for browser and phone mockups.
@@ -67,8 +69,9 @@ Use semantic tokens (`bg-background`, `text-foreground`, `text-accent`, `border-
 
 - One primary action per view (navy pill with blue arrow dot). Secondary actions use outline buttons or `TextLink`.
 - Inner pages show `Breadcrumbs` and pair them with `BreadcrumbList` schema.
-- Every page ends with one clear next step to `/free-trial` (`ClosingCta`). Exception: `/free-trial` ends with the form itself.
+- Every page ends with one clear next step to `/free-trial` (`ClosingCta`). Exception: `/free-trial` holds the form, followed by its questions and a link to the demo.
 - One form on the site. Never add a second one; add a field or an interest to it instead.
+- Form fields use `--field` and `--field-border` (at least 3:1 against the card). Hover colours are `--primary-hover` and `--accent-hover`.
 - Visible labels on form fields, inline errors plus an error summary, focus states on all interactive elements.
 - Mobile-first; test at small widths before calling a layout done.
 

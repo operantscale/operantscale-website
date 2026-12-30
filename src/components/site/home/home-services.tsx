@@ -39,9 +39,9 @@ export function HomeServices() {
         data-reveal={reveal.state}
         className="page-container py-[var(--section-space)]"
       >
-        <SectionHeading id="services-title" title="More help when you need it.">
-          Beyond the free trial, we take on larger projects and ongoing work. Each one is planned,
-          quoted and agreed with you separately.
+        <SectionHeading id="services-title" title="Services beyond the trial">
+          For a complete website, a fuller booking setup or ongoing work. Each project has its own
+          scope and price, agreed with you in writing before it starts.
         </SectionHeading>
         <ul className="mt-9 grid gap-4 sm:grid-cols-2 lg:mt-12 lg:gap-6">
           {SERVICES.map(({ label, outcome, summary, to }, index) => {
@@ -49,7 +49,7 @@ export function HomeServices() {
             return (
               <li
                 key={to}
-                className="fade-item flex flex-col rounded-2xl border border-border bg-card p-5 sm:p-7"
+                className="group fade-item relative flex flex-col rounded-2xl border border-border bg-card p-5 transition-colors duration-200 focus-within:border-accent hover:border-accent sm:p-7"
                 style={d(index * 60)}
               >
                 <h3 className="flex items-center gap-2.5 text-[0.9375rem] font-medium">
@@ -62,7 +62,11 @@ export function HomeServices() {
                 <p className="mt-2.5 mb-4 max-w-[32rem] text-pretty text-muted-foreground">
                   {summary}
                 </p>
-                <TextLink to={to} className="mt-auto min-h-11 self-start">
+                {/* The link covers the card, so all of it can be clicked. */}
+                <TextLink
+                  to={to}
+                  className="mt-auto min-h-11 self-start after:absolute after:inset-0 after:rounded-2xl"
+                >
                   {link}
                 </TextLink>
               </li>
