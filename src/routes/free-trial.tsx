@@ -426,7 +426,7 @@ function TrialForm() {
       <RequiredNote className="mt-0" />
       <ErrorSummary form={form} />
 
-      <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2">
+      <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:max-xl:grid-cols-1">
         <Field form={form} name="fullName" required>
           {(props) => <input {...props} type="text" autoComplete="name" className={input} />}
         </Field>
