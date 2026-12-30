@@ -28,38 +28,19 @@ Everything below marked "Proposed" or "Recommended" is a recommendation, not an 
 
 **Error handling:** the server function only returns predefined visitor-safe messages; internal errors are logged server-side, never returned.
 
-## Contact form (confirmed)
+## Application form
 
-`submitDiscoveryRequest` in `src/lib/discovery.functions.ts`:
+`submitTrialApplication` in `src/lib/trial.functions.ts`, the only public form since 2026-12-30 (the contact form and `submitDiscoveryRequest` were removed):
 
-- Input guard (`assertBoundedDiscoveryInput`, deployed 2026-12-18 via PR #4) runs first inside the server function's `.validator()`, before zod. See "Contact form input guard" below.
-- zod schema with length limits on every field (name 100, email 254, business 150, profile 200, details 2,000) and an enum for topics.
+- Input guard (`assertBoundedInput`) runs first inside the server function's `.validator()`, before zod: it rejects input that is not a plain object and `services` or `interests` lists longer than their choices. It started as a mitigation for GHSA-mrhx-c7xc-m3w5 (PR #4) and stays as defence in depth after the zod 4.6.7 upgrade.
+- zod schema with length limits on every field; services, interests and booking method accept only the choices shown.
 - Control and zero-width characters stripped; whitespace normalised.
-- Website/Instagram input normalised to an `https://` URL; rejects credentials in URLs, non-http(s) schemes and invalid hosts.
+- Website and social input normalised to an `https://` URL; rejects credentials in URLs, non-http(s) schemes and invalid hosts.
 - Honeypot field (`company_url_confirm`): bots get a fake success; nothing is stored or emailed.
-- Minimum fill time of 3 seconds.
-- Rate limit: 5 submissions per IP per 10 minutes (see limitations).
-- Storage before email; email failures are logged, not exposed.
-- Emails HTML-escape all values, link only http(s) URLs, and strip line breaks from subjects (header injection guard).
-- Lead data is never sent to Google Analytics; only an anonymous success flag drives the `form_success` and `generate_lead` events.
-
-## Free trial application
-
-`submitTrialApplication` in `src/lib/trial.functions.ts` uses the same honeypot, timing check, rate limit, save-before-email order, escaping and visitor-safe errors (`receiveSubmission()` in `src/lib/submissions.server.ts`; one shared limit per IP). Every field is a string with a length limit, except `services`, a list that only accepts the choices in `TRIAL_SERVICES`. The confirmation email repeats only the first name, never the free text. A resent application gets the same `_id` and is dropped.
-
-## Contact form input guard
-
-Added 2026-12-18 (Phase 4A) as a mitigation for GHSA-mrhx-c7xc-m3w5. Status: **merged and deployed to production** 2026-12-18 (PR #4, commit `3166e25`).
-
-- **Where it runs:** `assertBoundedDiscoveryInput()` in `src/lib/discovery.functions.ts`, called from the function passed to `.validator()` on `submitDiscoveryRequest`. TanStack Start runs validators only on the server (`env === "server"`), so this is the server-side validation boundary. It runs before `discoverySchema.parse()` and before the handler's honeypot, timing and rate-limit checks. It is not included in the client bundle (client asset hashes unchanged).
-- **What it rejects** (with the existing `SUBMISSION_MESSAGES.generic` message, without calling zod):
-  - top-level input that is not a plain object: `null`, `undefined`, arrays, strings, numbers;
-  - a supplied `helpTopic` that is not an array (string, `null`, object);
-  - a `helpTopic` array longer than `CONTACT_TOPICS.length` (currently 7; read from `src/lib/site.ts`, not hard-coded).
-- **What it allows:** a missing `helpTopic` (zod applies the default) and arrays of 0 to 7 items, which zod then validates as before (enum values, dedupe, join).
-- **Tested** in an isolated local harness (no production requests, no new dependency): a 300,000-element array is rejected in about 0.03 ms with a 57-character message and no zod work. Before the guard, the same input cost about 120 MB of heap and a 62 MB error string in zod 3.25.76.
-- **Unchanged:** the zod schema and all field rules, client-side validation and field messages, `?topic=` preselection, website/Instagram normalisation, honeypot, 3-second minimum, in-memory rate limit, storage, Resend emails, visitor-safe error mapping, analytics behaviour.
-- **Limits:** the guard only bounds `helpTopic`, the one array in the schema. On its own it did not fix the zod dependency (that was fixed by the zod 4.6.7 upgrade in PR #5). The rate limiter still runs after validation, by design for this change.
+- Minimum fill time of 3 seconds. Rate limit: 5 submissions per IP per 10 minutes (see limitations). It runs after validation.
+- Storage before email; email failures are logged, not exposed. A resent application gets the same `_id` and is dropped.
+- Emails HTML-escape all values, link only http(s) URLs, and strip line breaks from subjects. The confirmation repeats the first name and the chosen interests, never free text.
+- Answers are never sent to Google Analytics. The `service` parameter comes from the link that was clicked.
 
 ## MongoDB Atlas access
 
@@ -129,7 +110,7 @@ The limiter in `src/lib/spam.ts` is an in-memory `Map` per serverless instance: 
 Technical facts (verified in code, 2026-12-19):
 
 - **GA4** loads only after opt-in (`CookieConsent`). Before a choice, or after Reject, no request goes to Google and no `_ga` cookie is set. Verified with Playwright against a production build: no `googletagmanager.com` request or `_ga*` cookie before acceptance; after acceptance `consent default` (denied) → `consent update` (analytics only) → `config` → `page_view`; after withdrawal `ga-disable` is set, the cookies are deleted and later navigation sends nothing.
-- **Consent record**: `localStorage` `os_consent`, on the device only. Contact form content never reaches analytics (only `form_success` and similar events with fixed parameters).
+- **Consent record**: `localStorage` `os_consent`, on the device only. Application answers never reach analytics (only `form_success` and similar events with fixed parameters).
 - **Processors**: Vercel (hosting, server function, Web Analytics, Speed Insights), MongoDB Atlas (enquiries and demo storage, AWS us-east-1), Resend (admin notification and visitor confirmation email; Resend states it stores email data in the US), Google (GA4, opt-in only).
 - **Retention**: no automatic deletion of `enquiries` exists. The policy says enquiries are kept only as long as needed and deleted on request, which matches current practice (manual). Resend states email and log data is kept 30 days on Free/Pro/Scale plans.
 

@@ -5,8 +5,8 @@ import { trackEvent } from "./analytics";
 import { SUBMISSION_MESSAGES, type SubmissionResult } from "./form-fields";
 
 /*
- * State, validation, sending and analytics for a form that ends in an enquiry. The contact form
- * and the free trial application use it with their own fields, schema and server function.
+ * State, validation, sending and analytics for a form that ends in an enquiry. The form supplies
+ * its own fields, schema and server function.
  */
 
 const KNOWN_MESSAGES = new Set<string>(Object.values(SUBMISSION_MESSAGES));
@@ -18,6 +18,7 @@ type Answer = string | readonly string[];
 
 export function useSiteForm<Values extends { [Name in keyof Values]: Answer }>({
   formName,
+  service,
   initial,
   labels,
   schema,
@@ -25,6 +26,8 @@ export function useSiteForm<Values extends { [Name in keyof Values]: Answer }>({
 }: {
   /** Sent with every analytics event. No answer ever is. */
   formName: string;
+  /** Service named in the link that led here, if any. Sent with the events; not an answer. */
+  service?: string | undefined;
   initial: Values;
   /** Visible label of each field, in the order the fields appear. */
   labels: Record<keyof Values & string, string>;
@@ -32,6 +35,7 @@ export function useSiteForm<Values extends { [Name in keyof Values]: Answer }>({
   send: (values: Values, spam: SpamAnswers) => Promise<SubmissionResult>;
 }) {
   type Name = keyof Values & string;
+  const about = { form_name: formName, ...(service ? { service } : {}) };
   type Errors = Partial<Record<Name, string | undefined>>;
 
   const [values, setValues] = useState(initial);
@@ -45,6 +49,8 @@ export function useSiteForm<Values extends { [Name in keyof Values]: Answer }>({
   const summaryRef = useRef<HTMLDivElement>(null);
   const shownAt = useRef(0);
   const started = useRef(false);
+  // State is a render behind, so a fast double click needs this to send only once.
+  const sending = useRef(false);
 
   useEffect(() => {
     shownAt.current = Date.now();
@@ -78,12 +84,12 @@ export function useSiteForm<Values extends { [Name in keyof Values]: Answer }>({
   const onFocusCapture = () => {
     if (started.current) return;
     started.current = true;
-    trackEvent("form_start", { form_name: formName });
+    trackEvent("form_start", about);
   };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (status === "sending") return;
+    if (sending.current) return;
 
     const found = validate(values);
     setErrors(found);
@@ -98,8 +104,9 @@ export function useSiteForm<Values extends { [Name in keyof Values]: Answer }>({
     const honeypot = honeypotRef.current?.value ?? "";
     setShowSummary(false);
     setFailure("");
+    sending.current = true;
     setStatus("sending");
-    trackEvent("form_submit", { form_name: formName });
+    trackEvent("form_submit", about);
 
     try {
       const response = await send(values, {
@@ -109,11 +116,10 @@ export function useSiteForm<Values extends { [Name in keyof Values]: Answer }>({
       if (!response?.ok) throw new Error(SUBMISSION_MESSAGES.generic);
       // The server also answers ok to a filled honeypot, which is no lead, and to details it already
       // had, which were counted before. After a failed attempt they were not: only the reply was lost.
-      if (!honeypot && (!response.duplicate || retrying))
-        trackEvent("generate_lead", { form_name: formName });
+      if (!honeypot && (!response.duplicate || retrying)) trackEvent("generate_lead", about);
       if (response.emailDeliverySucceeded) {
         // Primary GA4 key event. No personal data is sent.
-        trackEvent("form_success", { form_name: formName });
+        trackEvent("form_success", about);
       }
       setConfirmationSent(response.emailDeliverySucceeded);
       setStatus("sent");
@@ -121,6 +127,8 @@ export function useSiteForm<Values extends { [Name in keyof Values]: Answer }>({
       const message = error instanceof Error ? error.message : "";
       setFailure(KNOWN_MESSAGES.has(message) ? message : SUBMISSION_MESSAGES.generic);
       setStatus("failed");
+    } finally {
+      sending.current = false;
     }
   };
 

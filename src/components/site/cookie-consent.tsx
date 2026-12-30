@@ -20,14 +20,15 @@ type PanelState = "hidden" | "banner" | "settings";
  * On small screens the first-visit banner is compact (short text, Accept and
  * Reject side by side) so the page's headline and main button stay in view.
  *
- * Rendered only in the browser after hydration: with no JavaScript, Google
- * Analytics never loads, so there is nothing to ask about. Accept and Reject use
+ * The banner is part of the server HTML, so it paints with the page instead of arriving late
+ * (it was the slowest element on phones). CONSENT_SCRIPT hides it before the first paint for
+ * visitors who have chosen. With no JavaScript, Google Analytics never loads, so there is nothing
+ * to ask about and the banner stays hidden. Accept and Reject use
  * the same button style and sit side by side. The panel is not a modal: it does
  * not block the page or trap focus.
  */
 export function CookieConsent() {
-  const [mounted, setMounted] = useState(false);
-  const [panel, setPanel] = useState<PanelState>("hidden");
+  const [panel, setPanel] = useState<PanelState>("banner");
   const [details, setDetails] = useState(false);
   const [consent, setConsent] = useState<AnalyticsConsent | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -36,10 +37,9 @@ export function CookieConsent() {
   const detailsId = useId();
 
   useEffect(() => {
-    setMounted(true);
     const stored = readConsent();
     setConsent(stored);
-    if (stored === null) setPanel("banner");
+    if (stored !== null) setPanel("hidden");
 
     const stopChange = onConsentChange(setConsent);
     const stopOpen = onOpenCookieSettings(() => {
@@ -58,7 +58,7 @@ export function CookieConsent() {
   }, [panel]);
 
   // Lets bars pinned to the bottom of a page (the demo booking form) sit above this panel.
-  const open = mounted && panel !== "hidden";
+  const open = panel !== "hidden";
   useEffect(() => {
     const element = panelRef.current;
     if (!open || !element) return () => {};
@@ -96,8 +96,12 @@ export function CookieConsent() {
       ref={panelRef}
       role="region"
       aria-labelledby={headingId}
-      className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-border bg-background shadow-[0_-8px_24px_rgba(11,37,69,0.06)]"
+      data-panel={panel}
+      className="consent-panel fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto border-t border-border bg-background shadow-[0_-8px_24px_rgba(11,37,69,0.06)]"
     >
+      <noscript>
+        <style>{".consent-panel{display:none}"}</style>
+      </noscript>
       <div className="page-container flex flex-col gap-2.5 py-2.5 md:flex-row md:items-center md:justify-between md:gap-8">
         <div className="max-w-[44rem]">
           <h2
@@ -154,7 +158,7 @@ export function CookieConsent() {
                 <span className="font-medium text-foreground">Google Analytics (optional).</span>{" "}
                 Sets the <code className="font-mono text-[0.8125rem]">_ga</code> cookies and sends
                 page views and clicks, such as a form being sent, to Google. It never receives what
-                you write in the contact form.
+                you write in the application form.
               </p>
               <p>
                 <span className="font-medium text-foreground">Vercel analytics.</span> Our host

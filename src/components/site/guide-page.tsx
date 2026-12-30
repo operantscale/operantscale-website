@@ -10,7 +10,7 @@ import {
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { GUIDES, formatGuideDate, type Guide } from "@/lib/guides";
-import type { ContactTopic } from "@/lib/site";
+import type { InterestId } from "@/lib/site";
 
 /*
  * The one layout behind every /guides/* page: a short answer first, a list of sections, the
@@ -47,9 +47,11 @@ export function GuidePage({
   sources?: readonly { label: string; href: string }[];
   /** The service this guide belongs to. */
   service: { label: string; to: SitePath; body: string };
-  closing: { title: string; body: string; cta: string; topic: ContactTopic; location: string };
+  closing: { title: string; body: string; cta: string; interest: InterestId; location: string };
 }) {
-  const column = "max-w-[44rem] space-y-5 leading-relaxed text-pretty text-muted-foreground";
+  // About 70 characters to a line, in the main text colour: guides are for reading.
+  const column =
+    "max-w-[42rem] space-y-5 text-[1.0625rem] leading-[1.7] text-pretty text-foreground/85";
   const heading = "type-section !text-[clamp(1.5rem,2.4vw,2rem)] text-foreground";
   return (
     <>
@@ -58,7 +60,7 @@ export function GuidePage({
         <article className="page-container pt-8 sm:pt-12">
           <Breadcrumbs current={guide.crumb} parent={{ label: "Guides", to: "/guides" }} />
           <header className="mt-7 lg:mt-10">
-            <Eyebrow>Guide for detailing businesses</Eyebrow>
+            <Eyebrow>{guide.topic}</Eyebrow>
             <h1 className="mt-4 max-w-[20ch] text-[clamp(2.125rem,3.7vw,3.25rem)] leading-[1.08] font-semibold tracking-[-0.026em] text-balance">
               {guide.title}
             </h1>
@@ -72,17 +74,17 @@ export function GuidePage({
             <div className="min-w-0">
               <section
                 aria-labelledby="short-answer"
-                className="rounded-[1.25rem] border border-border bg-card p-5 sm:p-7"
+                className="rounded-xl border border-border border-l-[3px] border-l-accent bg-card p-5 sm:p-7"
               >
-                <h2 id="short-answer" className="font-medium">
+                <h2 id="short-answer" className="text-[0.9375rem] font-medium text-accent">
                   The short answer
                 </h2>
-                <p className="mt-2 text-[1.0625rem] leading-relaxed text-pretty">{answer}</p>
+                <p className="mt-2 text-[1.125rem] leading-relaxed text-pretty">{answer}</p>
               </section>
             </div>
             <nav aria-label="In this guide" className="lg:row-span-2">
               <div className="lg:sticky lg:top-28">
-                <p className="font-medium">In this guide</p>
+                <h2 className="font-medium">In this guide</h2>
                 <ol className="mt-2 border-t border-border">
                   {sections.map(({ id, title }) => (
                     <li key={id} className="border-b border-border">
@@ -157,7 +159,8 @@ export function GuidePage({
           title={closing.title}
           body={closing.body}
           cta={closing.cta}
-          topic={closing.topic}
+          interest={closing.interest}
+          showDemo={false}
           location={closing.location}
         />
       </main>

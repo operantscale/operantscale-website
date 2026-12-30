@@ -42,6 +42,25 @@ function analyticsAllowed(): boolean {
 }
 
 /**
+ * Campaign tags of the address the visit started on. Consent is often given a page or two later,
+ * when they are gone from the address bar, so they are kept in memory for this page load only:
+ * nothing is stored on the device, and nothing is sent before consent.
+ */
+const landingSearch = typeof window === "undefined" ? "" : window.location.search;
+
+export function campaignFrom(search: string): AnalyticsParameters {
+  const query = new URLSearchParams(search);
+  const campaign: AnalyticsParameters = {};
+  for (const name of ["source", "medium", "campaign", "id", "term", "content"]) {
+    const value = query.get(`utm_${name}`)?.trim().slice(0, 100);
+    // Some mailing tools put the recipient's address in a tag: never pass that on.
+    if (value && !/@|%40/.test(value))
+      campaign[name === "campaign" ? "campaign_name" : `campaign_${name}`] = value;
+  }
+  return campaign;
+}
+
+/**
  * Load GA4 after the visitor has accepted analytics. Nothing Google-related is
  * loaded or set before this runs. Consent Mode defaults deny every signal, then
  * only analytics_storage is granted; no advertising signals are enabled.
@@ -70,6 +89,8 @@ export function enableGoogleAnalytics(): void {
   if (!scriptRequested) {
     scriptRequested = true;
     window.gtag("js", new Date());
+    const campaign = campaignFrom(landingSearch);
+    if (Object.keys(campaign).length > 0) window.gtag("set", campaign);
     window.gtag("config", GOOGLE_ANALYTICS_ID, {
       send_page_view: false,
       allow_google_signals: false,

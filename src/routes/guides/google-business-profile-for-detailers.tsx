@@ -3,7 +3,7 @@ import { GuidePage, LeadList, type GuideSection } from "@/components/site/guide-
 import { InlineLink } from "@/components/site/primitives";
 import { PROFILE_GUIDE, guideHead } from "@/lib/guides";
 
-/* Guide: Google Business Profile. Google's rules come from the help pages in SOURCES, checked 2026-12-29. */
+/* Guide: Google Business Profile. Google's rules come from the help pages in SOURCES, checked 2026-12-30. */
 
 const SECTIONS: readonly GuideSection[] = [
   {
@@ -177,7 +177,11 @@ const SECTIONS: readonly GuideSection[] = [
         <InlineLink to="/guides/what-an-auto-detailing-website-should-include">
           what a detailing website should include
         </InlineLink>{" "}
-        covers the other half.
+        covers the other half. If you want both looked after together, see our{" "}
+        <InlineLink to="/services/google-visibility-for-detailers">
+          local SEO service for detailers
+        </InlineLink>
+        .
       </p>
     ),
   },
@@ -214,9 +218,9 @@ function ProfileGuidePage() {
       }}
       closing={{
         title: "Not sure what your profile is missing?",
-        body: "Send us your profile or business name and the areas you serve. We'll look at it as a customer would and discuss what could be clearer.",
-        cta: "Discuss Your Local SEO",
-        topic: "Local SEO",
+        body: "Tell us your business name and the areas you serve. We'll look at your profile as a customer would and reply by email.",
+        cta: "Discuss your local SEO",
+        interest: "local-seo",
         location: "guide_profile_final",
       }}
     />

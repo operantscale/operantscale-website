@@ -1,19 +1,28 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "./logo";
 import { ArrowDot, buttonClass, jumpAgain } from "./primitives";
 import { TrialBar } from "./trial";
 import { trackEvent } from "@/lib/analytics";
-import { NAV_LINKS, type NavLink } from "@/lib/site";
+import { SERVICES } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 function trackTrial(location: string) {
   trackEvent("cta_click", { cta_name: "free_trial", location });
 }
 
-/** Homepage sections the nav points at. */
-const SECTION_IDS = NAV_LINKS.flatMap((item) => item.hash || []);
+const PAGES = {
+  home: { label: "Home", to: "/" },
+  demo: { label: "Interactive Demo", to: "/demo" },
+  guides: { label: "Guides", to: "/guides" },
+} as const;
+
+type Page = (typeof PAGES)[keyof typeof PAGES];
+
+/** The current page or anything below it. */
+const isCurrent = (pathname: string, to: string) =>
+  to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
 
 const linkBase =
   "relative z-10 inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[0.875rem] font-medium transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[current=true]:text-foreground lg:px-4 lg:text-[0.9rem]";
@@ -28,44 +37,120 @@ function ActiveDot() {
   );
 }
 
-/** Homepage section under the middle of the screen, or "" when none is. */
-function useActiveSection(enabled: boolean) {
-  const [active, setActive] = useState("");
+/**
+ * The Services entry: a button that opens the four service pages. Its links are always in the
+ * page, so search engines and visitors without JavaScript can follow them.
+ */
+function ServicesMenu({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    setActive("");
-    if (!enabled) return;
-    const onScroll = () => {
-      const middle = window.innerHeight / 2;
-      const inside = SECTION_IDS.find((id) => {
-        const rect = document.getElementById(id)?.getBoundingClientRect();
-        return rect && rect.top <= middle && rect.bottom > middle;
-      });
-      setActive(inside ?? "");
+    if (!open) return;
+    const onPointerDown = (event: globalThis.PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [enabled]);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
-  return active;
+  return (
+    <div
+      ref={root}
+      className="relative"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        ref={toggle}
+        type="button"
+        aria-expanded={open}
+        aria-controls="services-menu"
+        onClick={() => setOpen((value) => !value)}
+        data-current={pathname.startsWith("/services/") || undefined}
+        className={cn(linkBase, "group/link text-muted-foreground hover:bg-muted")}
+      >
+        Services
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-3.5 transition-transform duration-200", open && "rotate-180")}
+        />
+        <ActiveDot />
+      </button>
+      <noscript>
+        <style>{".services-menu{visibility:visible!important;opacity:1!important}"}</style>
+      </noscript>
+      <div
+        id="services-menu"
+        className={cn(
+          "services-menu absolute top-[calc(100%+0.75rem)] left-1/2 w-[21rem] -translate-x-1/2 rounded-2xl border border-border bg-card p-2 shadow-[0_24px_48px_-24px_rgb(5_22_42/0.35)] transition-[opacity,visibility] duration-150",
+          open ? "opacity-100" : "invisible opacity-0",
+        )}
+      >
+        <ul>
+          {SERVICES.map(({ label, outcome, to }) => (
+            <li key={to}>
+              <Link
+                to={to}
+                onClick={() => setOpen(false)}
+                className="block rounded-xl px-3.5 py-2.5 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=page]:bg-muted"
+              >
+                <span className="block text-[0.9375rem] font-medium">{label}</span>
+                <span className="mt-0.5 block text-[0.8125rem] text-muted-foreground">
+                  {outcome}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function PageLink({ page, pathname }: { page: Page; pathname: string }) {
+  return (
+    <Link
+      to={page.to}
+      data-current={isCurrent(pathname, page.to) || undefined}
+      className={cn(linkBase, "group/link text-muted-foreground hover:bg-muted")}
+    >
+      {page.label}
+      <ActiveDot />
+    </Link>
+  );
+}
+
+function MobileLink({ page, pathname }: { page: Page; pathname: string }) {
+  return (
+    <Link
+      to={page.to}
+      data-current={isCurrent(pathname, page.to) || undefined}
+      className="flex min-h-12 items-center rounded-xl px-4 text-[1.0625rem] font-medium transition-colors hover:bg-muted data-[current=true]:text-accent"
+    >
+      {page.label}
+    </Link>
+  );
 }
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [hover, setHover] = useState<{ left: number; width: number } | null>(null);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const section = useActiveSection(pathname === "/");
   const toggleRef = useRef<HTMLButtonElement>(null);
-
-  const isCurrent = (item: NavLink) =>
-    pathname === "/"
-      ? section !== "" && item.hash === section
-      : (item.to === "/demo" && pathname.startsWith("/demo")) ||
-        (item.to === "/contact" && pathname === "/contact") ||
-        // Service pages sit under the Services entry, which points at the homepage section.
-        (item.hash === "what-we-do" && pathname.startsWith("/services/"));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -102,12 +187,6 @@ export function SiteHeader() {
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
-
-  // A soft pill slides to whichever link the pointer is over.
-  const trackHover = (event: PointerEvent<HTMLElement>) => {
-    const el = event.currentTarget;
-    setHover({ left: el.offsetLeft, width: el.offsetWidth });
-  };
 
   // On the trial page itself the button goes on to the application form.
   const onTrialPage = pathname === "/free-trial";
@@ -148,32 +227,11 @@ export function SiteHeader() {
               <Logo className="h-[3.3rem]" />
             </Link>
 
-            <nav
-              aria-label="Primary"
-              onPointerLeave={() => setHover(null)}
-              className="relative hidden items-center md:flex"
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "absolute top-1/2 h-9 -translate-y-1/2 rounded-full bg-muted transition-[left,width,opacity] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none",
-                  hover ? "opacity-100" : "opacity-0",
-                )}
-                style={hover ?? undefined}
-              />
-              {NAV_LINKS.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  hash={item.hash}
-                  onPointerEnter={trackHover}
-                  data-current={isCurrent(item) || undefined}
-                  className={cn(linkBase, "group/link text-muted-foreground")}
-                >
-                  {item.label}
-                  <ActiveDot />
-                </Link>
-              ))}
+            <nav aria-label="Primary" className="hidden items-center md:flex">
+              <PageLink page={PAGES.home} pathname={pathname} />
+              <ServicesMenu pathname={pathname} />
+              <PageLink page={PAGES.demo} pathname={pathname} />
+              <PageLink page={PAGES.guides} pathname={pathname} />
             </nav>
 
             <div className="flex items-center gap-2">
@@ -232,22 +290,24 @@ export function SiteHeader() {
               aria-label="Mobile"
               className="page-container relative mt-2 flex max-h-[calc(100dvh-9rem)] flex-col overflow-y-auto rounded-3xl border border-border bg-background p-3 shadow-[0_30px_60px_-30px_rgb(11_37_69/0.5)]"
             >
-              {NAV_LINKS.map((item, index) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  hash={item.hash}
-                  // Section links keep the same path, so close the menu by hand.
-                  // data-current, not aria-current: Link sets aria-current="page" itself for every "/" link.
-                  onClick={() => setOpen(false)}
-                  data-current={isCurrent(item) || undefined}
-                  style={{ animationDelay: `${index * 40}ms` }}
-                  className="hero-rise flex min-h-14 items-center justify-between rounded-2xl px-4 text-[1.25rem] font-medium tracking-[-0.01em] transition-colors hover:bg-muted data-[current=true]:bg-muted data-[current=true]:text-accent"
-                >
-                  {item.label}
-                  <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
-                </Link>
-              ))}
+              <MobileLink page={PAGES.home} pathname={pathname} />
+              <p className="px-4 pt-3 pb-1 text-[0.875rem] text-muted-foreground">Services</p>
+              <ul>
+                {SERVICES.map(({ label, to }) => (
+                  <li key={to}>
+                    <Link
+                      to={to}
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-11 items-center rounded-xl px-4 text-[1.0625rem] font-medium transition-colors hover:bg-muted aria-[current=page]:text-accent"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <span aria-hidden="true" className="mx-4 my-2 h-px shrink-0 bg-border" />
+              <MobileLink page={PAGES.demo} pathname={pathname} />
+              <MobileLink page={PAGES.guides} pathname={pathname} />
               <Link
                 to="/free-trial"
                 {...trialForm}

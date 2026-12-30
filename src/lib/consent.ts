@@ -15,6 +15,12 @@ const STORAGE_KEY = "os_consent";
 const CHANGE_EVENT = "os:consent-change";
 const OPEN_SETTINGS_EVENT = "os:open-cookie-settings";
 
+/**
+ * Runs in the head, before the first paint: marks a visitor who has already chosen, so the banner
+ * in the server HTML never flashes for them. Same rules as readConsent().
+ */
+export const CONSENT_SCRIPT = `try{var c=JSON.parse(localStorage.getItem("${STORAGE_KEY}"));if(c&&c.version===1&&(c.analytics==="granted"||c.analytics==="denied"))document.documentElement.dataset.consent="chosen"}catch(e){}`;
+
 function isBrowser() {
   return typeof window !== "undefined";
 }

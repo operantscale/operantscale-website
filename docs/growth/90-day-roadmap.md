@@ -36,16 +36,16 @@ Phase 8 order (owner-approved 2026-12-19): docs PR, then PR A, PR B, PR C, then 
 
 ## Days 31 to 60: topical authority
 
-| Task                                                                                 | Approval needed                    | Done when                                   |
-| ------------------------------------------------------------------------------------ | ---------------------------------- | ------------------------------------------- |
-| Small article route (`/guides/...`) using the existing page primitives               | Owner (new section of the site)    | Template live, in sitemap and llms.txt      |
-| Guide #1: detailing website checklist (`docs/content/plan.md`, content cluster plan) | Copy approval                      | Published, linked to the website page       |
-| Guide #2: choosing booking software (after the owner's tools answer)                 | Copy approval + tools confirmation | Published, linked to the booking page       |
-| PR D: contact form qualification fields                                              | Owner (touches analytics events)   | Merged                                      |
-| PR F/G: Google visibility and marketing pages, only once delivery is confirmed       | Owner facts + copy approval        | Pass the three-part test in the keyword map |
-| PR H: homepage hero (also fixes the banner covering the CTA on short phones)         | Positioning approval               | Merged                                      |
-| PR E: Precision Toronto page                                                         | Owner + written client permission  | On hold                                     |
-| Off-page: LinkedIn page and Instagram consistency (competitor research, section 5)   | Owner                              | Same name and description everywhere        |
+| Task                                                                                                                       | Approval needed                    | Done when                                   |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------- |
+| Small article route (`/guides/...`) using the existing page primitives                                                     | Owner (new section of the site)    | Template live, in sitemap and llms.txt      |
+| Guide #1: detailing website checklist (`docs/content/plan.md`, content cluster plan)                                       | Copy approval                      | Published, linked to the website page       |
+| Guide #2: choosing booking software (after the owner's tools answer)                                                       | Copy approval + tools confirmation | Published, linked to the booking page       |
+| PR D: contact form qualification fields (superseded 2026-12-30: one form at `/free-trial` asks for location and interests) | Owner (touches analytics events)   | Merged                                      |
+| PR F/G: Google visibility and marketing pages, only once delivery is confirmed                                             | Owner facts + copy approval        | Pass the three-part test in the keyword map |
+| PR H: homepage hero (also fixes the banner covering the CTA on short phones)                                               | Positioning approval               | Merged                                      |
+| PR E: Precision Toronto page                                                                                               | Owner + written client permission  | On hold                                     |
+| Off-page: LinkedIn page and Instagram consistency (competitor research, section 5)                                         | Owner                              | Same name and description everywhere        |
 
 ## Days 61 to 90: visibility and refinement
 

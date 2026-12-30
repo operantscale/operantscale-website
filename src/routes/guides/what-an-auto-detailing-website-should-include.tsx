@@ -265,8 +265,8 @@ function WebsiteGuidePage() {
       closing={{
         title: "Want a second opinion on your website?",
         body: "Send us the link. We'll look at it from a customer's side and discuss what could be clearer.",
-        cta: "Discuss Your Website",
-        topic: "Website & Online Presence",
+        cta: "Discuss your website",
+        interest: "website",
         location: "guide_website_final",
       }}
     />

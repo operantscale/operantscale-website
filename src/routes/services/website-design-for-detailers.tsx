@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Images, LayoutList, Smartphone } from "lucide-react";
-import { InlineLink, StepNumber } from "@/components/site/primitives";
+import { InlineLink } from "@/components/site/primitives";
 import {
   ComparisonTable,
   ServicePage,
@@ -18,7 +18,7 @@ import { pageHead } from "@/lib/seo";
 const PATH = "/services/website-design-for-detailers";
 const NAME = "Website Design for Auto Detailing Businesses";
 const DESCRIPTION =
-  "Professional websites for auto detailing businesses: clear service pages and packages, a gallery of your work, and an easy way for customers to request a quote.";
+  "Website design for auto detailing businesses: clear service pages and packages, a gallery of your own work, and an easy way for customers to request a quote.";
 const CRUMB = "Website & Online Presence";
 
 const FAQS = [
@@ -41,6 +41,21 @@ const FAQS = [
     question: "Do you build websites for mobile detailers as well as studios?",
     answer:
       "Yes. A mobile detailer's website puts the service area and travel first. A studio's website gives more room to location, drop-off and longer jobs such as ceramic coating and PPF.",
+  },
+  {
+    question: "How much does a detailing website cost?",
+    answer:
+      "It depends on the pages, booking setup and integrations you need. You get a written scope and price before any paid work begins. Third-party subscriptions and usage fees are separate.",
+  },
+  {
+    question: "How long does it take, and what happens after launch?",
+    answer:
+      "The timeline depends on the agreed scope and feedback. We plan, build and test, and you review everything before launch. Ongoing maintenance can be arranged separately.",
+  },
+  {
+    question: "Who owns the website and its accounts?",
+    answer:
+      "Your business should keep control of its domain, accounts and customer data. Website licensing, hosting, access and handover are set out in the project agreement before work begins.",
   },
   {
     question: "What do you need from me to get started?",
@@ -97,29 +112,6 @@ const COMPARISON = [
   },
 ] as const;
 
-const REQUEST_STEPS = [
-  {
-    title: "They choose a service.",
-    body: "The page explains the options before the form asks.",
-  },
-  {
-    title: "They describe the vehicle.",
-    body: "The form asks for the make, model, condition and photos.",
-  },
-  {
-    title: "They suggest a time.",
-    body: "It reaches you as a preference, not a confirmed appointment.",
-  },
-  {
-    title: "You review it.",
-    body: "You check the details and your schedule, then send a price or confirm the time.",
-  },
-  {
-    title: "They get a clear answer.",
-    body: "The customer knows what was agreed and what happens next.",
-  },
-] as const;
-
 export const Route = createFileRoute("/services/website-design-for-detailers")({
   head: () => ({
     ...pageHead({ title: `${NAME} | OperantScale`, description: DESCRIPTION, path: PATH }),
@@ -140,13 +132,22 @@ function WebsitePage() {
     <ServicePage
       crumb={CRUMB}
       eyebrow="Website & Online Presence"
-      title="A detailing website that makes it easy to choose your services."
-      intro="Show your work, explain your packages and give customers a clear way to enquire or request a quote. We build professional websites around your detailing business and how customers choose your services."
-      cta="Discuss Your Website"
-      secondary={{ label: "View Website Example", to: PATH, hash: "example" }}
-      topic="Website & Online Presence"
+      title="Website design for auto detailing businesses"
+      intro="A website that shows your work, explains your packages and makes it easy to enquire. We plan it around your services and how your customers choose them."
+      cta="Discuss your website"
+      secondary={{ label: "View a website example", to: PATH, hash: "example" }}
+      interest="website"
       location="service_website"
       visual={<WebsiteHeroVisual />}
+      problem={{
+        title: "Good work is easy to miss when the basics are hard to find.",
+        body: "If customers have to message you to learn what a package includes, what it costs or whether you cover their area, some won't ask.",
+        outcomes: [
+          "Customers can compare your packages before they contact you",
+          "Your own finished vehicles do the convincing",
+          "Every page leads to a request, a quote or a call",
+        ],
+      }}
       includedTitle="What OperantScale provides"
       includedIntro="We plan, design and build your website, then hand over the agreed accounts and access. The exact scope and price are agreed in writing before paid work begins."
       included={[
@@ -171,11 +172,12 @@ function WebsitePage() {
         },
         {
           Icon: Smartphone,
-          title: "Mobile-friendly design and local visibility",
+          title: "Phone-first design",
           body: (
             <>
-              Make your website easy to use on phones and give search engines clear information
-              about your services and service areas. For your Business Profile and listings, see{" "}
+              We plan the phone layout first: readable packages, buttons that are easy to tap and a
+              form that takes vehicle photos. Search engines get clear information about your
+              services and areas too. For your Business Profile, see{" "}
               <InlineLink to="/services/google-visibility-for-detailers">
                 local SEO for detailers
               </InlineLink>
@@ -185,43 +187,29 @@ function WebsitePage() {
         },
       ]}
       beforeExample={
-        <>
-          <ServiceSection
-            id="website-essentials"
-            title="What should a professional detailing website include?"
-          >
-            <p>
-              A customer should be able to see what you do, judge your work and contact you without
-              having to ask for the basics.
-            </p>
-            <ul className="border-t border-border">
-              {ESSENTIALS.map(({ title, body }) => (
-                <li key={title} className="border-b border-border py-4">
-                  <strong className="font-medium text-foreground">{title}</strong> {body}
-                </li>
-              ))}
-            </ul>
-            <p>
-              For more detail and a checklist, read{" "}
-              <InlineLink to="/guides/what-an-auto-detailing-website-should-include">
-                what an auto detailing website should include
-              </InlineLink>
-              .
-            </p>
-          </ServiceSection>
-          <ServiceSection id="phone-first" title="Why does the phone version come first?" tinted>
-            <p>
-              Someone who finds you through Instagram, a map listing or a shared link will often
-              open your website on a phone. If the text is hard to read or the form is awkward,
-              sending a message to another detailer is easier.
-            </p>
-            <p>
-              We plan the phone layout first, then expand it for larger screens. That means readable
-              packages, buttons that are easy to tap, photos sized for phones, and a form that lets
-              customers add pictures of the vehicle from their phone.
-            </p>
-          </ServiceSection>
-        </>
+        <ServiceSection
+          id="website-essentials"
+          title="What should a professional detailing website include?"
+        >
+          <p>
+            A customer should be able to see what you do, judge your work and contact you without
+            having to ask for the basics.
+          </p>
+          <ul className="border-t border-border">
+            {ESSENTIALS.map(({ title, body }) => (
+              <li key={title} className="border-b border-border py-4">
+                <strong className="font-medium text-foreground">{title}</strong> {body}
+              </li>
+            ))}
+          </ul>
+          <p>
+            For more detail and a checklist, read{" "}
+            <InlineLink to="/guides/what-an-auto-detailing-website-should-include">
+              what an auto detailing website should include
+            </InlineLink>
+            .
+          </p>
+        </ServiceSection>
       }
       example={{
         title: "See how the pages work together.",
@@ -229,66 +217,67 @@ function WebsitePage() {
         visual: <WebsiteExample />,
       }}
       afterExample={
-        <>
-          <ServiceSection
-            id="template-or-custom"
-            title="Should you use a template or a custom website?"
-            tinted
-          >
-            <p>
-              A template can be enough when you are starting out, offer a few simple services and
-              have time to set it up. A custom website makes more sense when your services need
-              explaining or the site has to fit how you quote and book.
-            </p>
-            <ComparisonTable
-              caption="Template website compared with a custom website"
-              columns={["Template website", "Custom website"]}
-              rows={COMPARISON}
-            />
-            <p>If a template would serve you well for now, we'll say so.</p>
-          </ServiceSection>
-          <ServiceSection id="booking-requests" title="How should booking and quote requests work?">
-            <p>
-              The customer should give you enough detail to reply properly, and always know whether
-              the appointment is confirmed.
-            </p>
-            <ol className="border-t border-border">
-              {REQUEST_STEPS.map(({ title, body }, index) => (
-                <li key={title} className="flex gap-4 border-b border-border py-4">
-                  <span
-                    aria-hidden="true"
-                    className="w-5 shrink-0 font-medium text-accent tabular-nums"
-                  >
-                    <StepNumber value={index + 1} />
-                  </span>
-                  <p>
-                    <strong className="font-medium text-foreground">{title}</strong> {body}
-                  </p>
-                </li>
-              ))}
-            </ol>
-            <p>
-              Work that depends on condition, such as paint correction, usually suits a quote
-              request. Fixed packages can suit a direct booking if your booking tool supports it.
-              You can <InlineLink to="/demo/booking">try the booking demo</InlineLink>, which uses
-              sample data, or read about{" "}
-              <InlineLink to="/services/booking-and-follow-up-for-detailers">
-                booking and CRM setup
-              </InlineLink>
-              .
-            </p>
-          </ServiceSection>
-        </>
+        <ServiceSection
+          id="template-or-custom"
+          title="Should you use a template or a custom website?"
+        >
+          <p>
+            A template can be enough when you are starting out, offer a few simple services and have
+            time to set it up. A custom website makes more sense when your services need explaining
+            or the site has to fit how you quote and book.
+          </p>
+          <ComparisonTable
+            caption="Template website compared with a custom website"
+            columns={["Template website", "Custom website"]}
+            rows={COMPARISON}
+          />
+          <p>If a template would serve you well for now, we'll say so.</p>
+        </ServiceSection>
       }
-      trial={{
-        title: "Try a landing page first.",
-        body: "The free trial includes one professional multi-section landing page, with online booking and a basic CRM behind it. Larger websites with several pages are planned and agreed separately.",
+      steps={{
+        title: "How does a website project work?",
+        items: [
+          {
+            title: "Review",
+            body: "We look at your current website or social pages, your services and how customers enquire.",
+          },
+          {
+            title: "Plan and agree",
+            body: "You get the pages, the scope and the price in writing before any paid work begins.",
+          },
+          {
+            title: "Design and build",
+            body: "We build the phone version first. You supply photos and details, and review as we go.",
+          },
+          {
+            title: "Launch",
+            body: "We test the pages and forms, publish the site and hand over the agreed access.",
+          },
+        ],
+      }}
+      limits={{
+        items: [
+          "Anything that isn't in your written scope, such as photography or a new logo",
+          "Local SEO and Google Business Profile management, which is a separate service",
+          "Promises about search positions or the number of enquiries",
+          "In the free trial: the trial has one landing page, not a website with several pages",
+        ],
+        note: (
+          <>
+            Quote and booking forms can be part of the website. If you also want customer records
+            and request management, see{" "}
+            <InlineLink to="/services/booking-and-follow-up-for-detailers">
+              booking and CRM setup
+            </InlineLink>
+            , or <InlineLink to="/demo/booking">try the booking demo</InlineLink> with sample data.
+          </>
+        ),
       }}
       faqTitle="Questions about your website"
       faqs={FAQS}
       closing={{
-        title: "Let's talk about your website.",
-        body: "Show us your current website or Instagram page. We'll review it and discuss what could work better for your detailing business.",
+        title: "Let's plan your detailing website.",
+        body: "Tell us about your business and share your current website or Instagram page. We'll review it and reply by email.",
       }}
     />
   );

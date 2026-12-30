@@ -1,21 +1,10 @@
 /**
- * Shared site content: navigation, the services and the contact topics.
+ * Shared site content: the services and the answers the application form offers.
  * Pages read from here so names and links stay identical everywhere.
  */
 
-/** Header links: the demo page, bands of the homepage, then contact. The logo goes home. */
-export const NAV_LINKS = [
-  { label: "Demos", to: "/demo", hash: "" },
-  { label: "Services", to: "/", hash: "what-we-do" },
-  { label: "How It Works", to: "/", hash: "how-it-works" },
-  { label: "FAQ", to: "/", hash: "faq" },
-  { label: "Contact", to: "/contact", hash: "" },
-] as const;
-
 /** Set to a scheduling page to show a "pick a time" link on the contact page. */
 export const CALENDAR_URL: string = "";
-
-export type NavLink = (typeof NAV_LINKS)[number];
 
 /** Service pages. */
 export type ServicePath =
@@ -24,31 +13,69 @@ export type ServicePath =
   | "/services/customer-follow-up-for-detailers"
   | "/services/google-visibility-for-detailers";
 
-/** The service pages, as the footer lists them. */
-export const SERVICES: readonly { label: string; to: ServicePath; hash: string }[] = [
+/**
+ * What a visitor can say they are interested in beyond the free trial. The id travels in links
+ * (/free-trial?interest=local-seo) and to analytics; the label is what the form shows and stores.
+ */
+export const INTERESTS = [
+  { id: "website", label: "Website improvements" },
+  { id: "booking-crm", label: "Online booking and CRM" },
+  { id: "follow-ups", label: "Customer follow-ups" },
+  { id: "local-seo", label: "Local SEO and Google Business Profile" },
+  { id: "not-sure", label: "Not sure yet" },
+] as const;
+
+export type InterestId = (typeof INTERESTS)[number]["id"];
+
+export function isInterest(value: unknown): value is InterestId {
+  return INTERESTS.some(({ id }) => id === value);
+}
+
+/** The service pages: the header menu, the homepage cards and the footer read from here. */
+export const SERVICES: readonly {
+  label: string;
+  /** Footer label. */
+  short: string;
+  to: ServicePath;
+  /** What the owner gets out of it: the heading of the homepage card. */
+  outcome: string;
+  summary: string;
+}[] = [
   {
     label: "Website & Online Presence",
+    short: "Website Design",
     to: "/services/website-design-for-detailers",
-    hash: "",
+    outcome: "Customers understand what you offer",
+    summary:
+      "A complete website with service pages, clear packages and photos of your own work, planned for phones first.",
   },
   {
     label: "Booking & Customer CRM",
+    short: "Booking & CRM",
     to: "/services/booking-and-follow-up-for-detailers",
-    hash: "",
+    outcome: "Every request arrives with the details",
+    summary:
+      "Booking and quote requests with the vehicle, service, photos and preferred time, connected to organised customer records.",
   },
   {
     label: "Follow-ups & Customer Retention",
+    short: "Follow-ups",
     to: "/services/customer-follow-up-for-detailers",
-    hash: "",
+    outcome: "Quotes and past customers get a next step",
+    summary:
+      "Follow-ups on open quotes, aftercare check-ins and rebooking reminders, set up around the tools you use.",
   },
   {
     label: "Google Business Profile & Local SEO",
+    short: "Local SEO",
     to: "/services/google-visibility-for-detailers",
-    hash: "",
+    outcome: "Nearby customers can find you",
+    summary:
+      "An accurate Google Business Profile, clear service pages and consistent listings for the areas you serve.",
   },
 ];
 
-/** How customers mostly book today; optional on the contact form. */
+/** How customers mostly book today; optional in the application. */
 export const BOOKING_METHODS = [
   "Instagram DMs",
   "WhatsApp",
@@ -58,21 +85,5 @@ export const BOOKING_METHODS = [
   "Other",
 ] as const;
 
-/** The free trial, as a contact topic and in stored applications. */
+/** The free trial, as stored applications name it. */
 export const TRIAL_TOPIC = "7-Day Free Trial";
-
-export const CONTACT_TOPICS = [
-  TRIAL_TOPIC,
-  "Website & Online Presence",
-  "Online Booking",
-  "Customer CRM",
-  "Quote Follow-ups",
-  "Local SEO",
-  "Not Sure Yet",
-] as const;
-
-export type ContactTopic = (typeof CONTACT_TOPICS)[number];
-
-export function isContactTopic(value: unknown): value is ContactTopic {
-  return typeof value === "string" && (CONTACT_TOPICS as readonly string[]).includes(value);
-}

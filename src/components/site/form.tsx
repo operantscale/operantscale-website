@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 /*
  * The parts of an enquiry form: card, fields, error summary, failed and sent states. State comes
- * from useSiteForm(); each form keeps its own fields and words.
+ * from useSiteForm(); the application form supplies its own fields and words.
  */
 
 const rise = (ms: number) => ({ animationDelay: `${ms}ms` }) as CSSProperties;
@@ -120,6 +120,7 @@ export function ChipGroup<Option extends string>({
   name,
   label,
   options,
+  labelOf = String,
   value,
   error,
   required = false,
@@ -128,6 +129,8 @@ export function ChipGroup<Option extends string>({
   name: string;
   label: string;
   options: readonly Option[];
+  /** Visible text of an option, when it differs from its value. */
+  labelOf?: (option: Option) => string;
   value: readonly Option[];
   error?: string | undefined;
   required?: boolean;
@@ -171,7 +174,7 @@ export function ChipGroup<Option extends string>({
                 className="-ml-1 hidden size-3.5 text-[var(--brand-blue-soft)]"
                 strokeWidth={3}
               />
-              {option}
+              {labelOf(option)}
             </span>
           </label>
         ))}

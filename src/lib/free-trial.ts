@@ -4,24 +4,54 @@
  * other services to it, and do not state prices or terms for afterwards: none are set.
  */
 
-export const TRIAL_CTA = "Apply for Your Free Trial";
+export const TRIAL_CTA = "Start your 7-day free trial";
 
 /** Local storage key and <html data-trial-bar> value for a visitor who closed the bar. */
 export const TRIAL_BAR_KEY = "os_trial_bar";
 
 export const TRIAL_DELIVERABLES = [
   {
-    name: "Professional Landing Page",
-    summary:
-      "One complete page that presents your services, your business and a clear way to book.",
+    name: "Professional landing page",
+    summary: "One complete page, customised for your business, that explains what you offer.",
+    points: [
+      "Your branding and services",
+      "Your photos and contact details",
+      "A clear way to book",
+    ],
   },
   {
-    name: "Online Booking System",
-    summary: "Customers choose a service, add their vehicle and request a date and time.",
+    name: "Online booking system",
+    summary: "Customers choose a service, add their vehicle and request a day and time.",
+    points: ["Service selection", "Customer and vehicle details", "Preferred date and time"],
   },
   {
-    name: "Basic CRM Dashboard",
-    summary: "Customers, bookings and their status in one simple place.",
+    name: "Basic CRM dashboard",
+    summary: "Customer records, booking requests and their status, together in one place.",
+    points: ["Customer records", "Booking requests", "Booking statuses"],
+  },
+] as const;
+
+/** Said wherever the trial's limits are listed. */
+export const TRIAL_EXCLUDED = [
+  "Websites with several pages",
+  "Local SEO and Google Business Profile work",
+  "Advanced or automatic follow-ups",
+  "Custom integrations and other custom work",
+] as const;
+
+/** The three steps, used on the homepage and on /free-trial. */
+export const TRIAL_STEPS = [
+  {
+    title: "Apply",
+    body: "Tell us about your business in a short form. We review it and contact you by email. Applying doesn't commit you to anything.",
+  },
+  {
+    title: "Setup",
+    body: "If we go ahead, you share your services, logo and photos, and we prepare all three parts. This time doesn't count towards your seven days.",
+  },
+  {
+    title: "Try it free for seven days",
+    body: "Your seven days begin when the setup is ready to use. Before they end, we go through your options together. You don't have to continue.",
   },
 ] as const;
 
@@ -38,32 +68,33 @@ export const TRIAL_SERVICES = [
 /** Shown on /free-trial and copied word for word into its FAQPage JSON-LD. */
 export const TRIAL_FAQS = [
   {
-    question: "What is included in the 7-day free trial?",
+    question: "When does the seven-day trial begin?",
     answer:
-      "Three things, set up for your detailing business: a professional multi-section landing page, an online booking system and a basic CRM. Services such as SEO, Google Business Profile work and marketing campaigns are separate and not part of the trial.",
+      "When your setup is ready for you to use. Applying doesn't start it, and the time we spend preparing it doesn't count.",
   },
   {
-    question: "Is there any payment required?",
-    answer: "No. The seven days are free, and we don't ask for a credit card.",
-  },
-  {
-    question: "When does my seven-day trial begin?",
+    question: "Do I need to give payment details?",
     answer:
-      "When your setup is ready for you to use. Applying doesn't start it, and the time we spend building doesn't count.",
+      "No. We don't ask for a card or any other payment details, and no payment is taken during the trial.",
   },
   {
     question: "Do I need an existing website?",
     answer:
-      "No. Your landing page is part of the trial. If you already have a website or a social profile, share it so we can see how you present your business today.",
+      "No. A landing page is part of the trial. If you already have a website or a social profile, share it so we can see how you present your business today.",
   },
   {
-    question: "What information do you need from my business?",
+    question: "What do you need from me?",
     answer:
-      "To apply, just your name, business name and email. If we go ahead, we'll ask for your services, contact details and how you take bookings. A logo, photos of your work and genuine customer reviews help too, if you have them.",
+      "To apply, your name, business name, email and the area you serve. If we go ahead, we'll ask for your services, contact details and how you take bookings. A logo and photos of your work help too.",
   },
   {
-    question: "What happens after the trial? Am I required to continue?",
+    question: "What happens after the seven days?",
     answer:
-      "You're not required to continue. Before the trial ends, we'll go through your options with you, including what continuing would involve and any cost. Nothing is charged automatically, because we don't take payment details.",
+      "Before the trial ends, we explain your options, including what continuing would involve and any cost. Nothing is charged automatically, and you are not required to continue.",
+  },
+  {
+    question: "Can I ask about SEO or other services as well?",
+    answer:
+      "Yes. Choose the services you're interested in when you apply. They are not part of the trial, so we discuss them with you separately and agree any work in writing.",
   },
 ] as const;

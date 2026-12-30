@@ -1,13 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
-import { BlurWords } from "@/components/site/reveal";
-import { useRevealState } from "@/lib/use-reveal-state";
+import type { MouseEvent, ReactNode } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { TRIAL_CTA } from "@/lib/free-trial";
 import { cn } from "@/lib/utils";
 import type { GuidePath } from "@/lib/guides";
-import type { ContactTopic, ServicePath } from "@/lib/site";
+import type { InterestId, ServicePath } from "@/lib/site";
 
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */
@@ -93,8 +91,8 @@ type ButtonLinkProps = {
   /** Analytics: name and location of this call to action. */
   track?: { name: string; location: string };
   arrow?: boolean;
-  /** Preselects a topic on the contact form. Only used when `to` is "/contact". */
-  topic?: ContactTopic;
+  /** Service to preselect in the application form. Only used when `to` is "/free-trial". */
+  interest?: InterestId;
 };
 
 export function ButtonLink({
@@ -105,16 +103,22 @@ export function ButtonLink({
   className,
   track,
   arrow = false,
-  topic,
+  interest,
 }: ButtonLinkProps) {
   return (
     <Link
       to={to}
       {...(hash ? { hash } : {})}
-      {...(topic && to === "/contact" ? { search: { topic } } : {})}
+      {...(interest && to === "/free-trial" ? { search: { interest } } : {})}
       onClick={(event) => {
         jumpAgain(event, hash);
-        if (track) trackEvent("cta_click", { cta_name: track.name, location: track.location });
+        if (track)
+          trackEvent("cta_click", {
+            cta_name: track.name,
+            location: track.location,
+            // Which service page sent them, never what they typed.
+            ...(interest ? { service: interest } : {}),
+          });
       }}
       className={buttonClass(variant, arrow, className)}
     >
@@ -163,10 +167,19 @@ export function TextLink({
 }
 
 /** Link inside a sentence. It wraps with the text and has no arrow; use TextLink on its own line. */
-export function InlineLink({ to, children }: { to: SitePath; children: ReactNode }) {
+export function InlineLink({
+  to,
+  hash,
+  children,
+}: {
+  to: SitePath;
+  hash?: string;
+  children: ReactNode;
+}) {
   return (
     <Link
       to={to}
+      {...(hash ? { hash } : {})}
       className="rounded-sm text-foreground underline underline-offset-4 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       {children}
@@ -247,74 +260,84 @@ export function StepNumber({ value }: { value: number | string }) {
   return <span data-n={value} className="before:content-[attr(data-n)]" />;
 }
 
+/** Heading block of a section: optional label, h2 and a short introduction. */
+export function SectionHeading({
+  id,
+  eyebrow,
+  title,
+  children,
+  className,
+}: {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("max-w-[44rem]", className)}>
+      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+      <h2 id={id} className={cn("type-section", eyebrow && "mt-4")}>
+        {title}
+      </h2>
+      {children && <p className="lede mt-4 max-w-[38rem] text-pretty">{children}</p>}
+    </div>
+  );
+}
+
 /**
- * The closing prompt used at the end of every page. Words change with the page; the design stays
- * the same. It leads to the contact form, or with `trial` to the free trial.
+ * The closing prompt used at the end of a page. Words change with the page; the design and the
+ * destination stay the same: the free trial page and its application form.
  */
 export function ClosingCta({
-  title = "Let's make it easier for customers to enquire and book.",
-  body = "Show us your website, Instagram page or current booking process. We'll review your setup and discuss what could work better for your detailing business.",
+  title,
+  body,
   location,
-  trial = false,
-  cta = trial ? TRIAL_CTA : "Request a Booking Audit",
-  topic,
+  cta = TRIAL_CTA,
+  interest,
   showDemo = true,
 }: {
-  title?: string;
-  body?: string;
+  title: string;
+  body: string;
   location: string;
-  /** Links to /free-trial instead of the contact form. */
-  trial?: boolean;
-  /** Button label; the default depends on `trial`. */
   cta?: string;
-  /** Preselects this topic on the contact form. */
-  topic?: ContactTopic;
+  /** Preselects this service and goes straight to the form. */
+  interest?: InterestId;
   /** Offers the interactive demo beside the main button. */
   showDemo?: boolean;
 }) {
-  const reveal = useRevealState<HTMLDivElement>(0.35);
   return (
     <section
       aria-labelledby="closing-cta-title"
       className="page-container py-[calc(var(--section-space)*0.8)]"
     >
-      <div
-        ref={reveal.ref}
-        data-reveal={reveal.state}
-        className="rounded-[1.25rem] bg-frame px-5 py-9 text-ink-foreground sm:rounded-[1.75rem] sm:px-10 sm:py-14 lg:px-16 lg:py-[4.5rem]"
-      >
-        <p className="fade-item flex items-center gap-2.5 text-[0.6875rem] font-medium tracking-[0.07em] text-ink-muted uppercase sm:text-[0.75rem] sm:tracking-[0.14em]">
-          <span aria-hidden="true" className="h-px w-6 shrink-0 bg-accent" />
-          {trial ? "7 days free" : "Let's talk about your setup"}
-        </p>
-        <div className="mt-4 grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <h2 id="closing-cta-title" className="max-w-[20ch] type-section lg:col-span-6">
-            <BlurWords text={title} start={80} />
-          </h2>
-          <div className="fade-item lg:col-span-6" style={{ "--d": "260ms" } as CSSProperties}>
-            <p className="max-w-[32rem] leading-relaxed text-pretty text-ink-muted">{body}</p>
-            <div className="mt-6 flex flex-col gap-x-7 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <ButtonLink
-                to={trial ? "/free-trial" : "/contact"}
-                variant="accent"
-                arrow
-                className="justify-between sm:justify-center"
-                track={{ name: trial ? "free_trial" : "lets_talk", location }}
-                {...(topic ? { topic } : {})}
+      <div className="grid gap-5 rounded-[1.25rem] bg-frame px-5 py-9 text-ink-foreground sm:px-10 sm:py-14 lg:grid-cols-12 lg:items-end lg:gap-12 lg:px-16 lg:py-[4.5rem]">
+        <h2 id="closing-cta-title" className="max-w-[20ch] type-section lg:col-span-6">
+          {title}
+        </h2>
+        <div className="lg:col-span-6">
+          <p className="max-w-[32rem] leading-relaxed text-pretty text-ink-muted">{body}</p>
+          <div className="mt-6 flex flex-col gap-x-7 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <ButtonLink
+              to="/free-trial"
+              variant="accent"
+              arrow
+              className="justify-between sm:justify-center"
+              track={{ name: "free_trial", location }}
+              {...(interest ? { interest, hash: "apply" } : {})}
+            >
+              {cta}
+            </ButtonLink>
+            {showDemo && (
+              <TextLink
+                to="/demo"
+                inverse
+                className="min-h-11 self-start sm:self-auto"
+                track={{ name: "start_demo", location }}
               >
-                {cta}
-              </ButtonLink>
-              {showDemo && (
-                <TextLink
-                  to="/demo"
-                  inverse
-                  className="min-h-11 self-start sm:self-auto"
-                  track={{ name: "start_demo", location }}
-                >
-                  Explore the Demo
-                </TextLink>
-              )}
-            </div>
+                Explore the interactive demo
+              </TextLink>
+            )}
           </div>
         </div>
       </div>

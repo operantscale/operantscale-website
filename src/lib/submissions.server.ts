@@ -1,6 +1,6 @@
 /*
- * What happens to a validated form on the server: spam checks, storage, then email. Shared by the
- * contact form and the free trial application, which differ only in what they save and send.
+ * What happens to a validated form on the server: spam checks, storage, then email. The form
+ * itself decides what is saved and sent (see trial.functions.ts).
  */
 import { getRequestIP } from "@tanstack/react-start/server";
 

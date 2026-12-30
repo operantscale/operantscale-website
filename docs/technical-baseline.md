@@ -2,6 +2,20 @@
 
 Only observed results are recorded here. Re-run and update after any dependency or toolchain change.
 
+## Run of 2026-12-30 (whole-site refinement)
+
+Lighthouse, local production builds (`vite preview`), median of 3 runs, before → after. CLS is 0 on every page. INP needs real visitors and was not measured.
+
+| Page                   | Mobile score | Mobile LCP (ms) | Desktop score | Desktop LCP (ms) | Accessibility |
+| ---------------------- | ------------ | --------------- | ------------- | ---------------- | ------------- |
+| `/`                    | 94 → 98      | 2744 → 2121     | 99 → 98       | 793 → 1038       | 100 → 100     |
+| `/free-trial`          | 88 → 97      | 3842 → 2452     | 99 → 100      | 829 → 795        | 100 → 100     |
+| `/demo`                | 99 → 99      | 1887 → 1857     | 100 → 100     | 515 → 527        | 100 → 100     |
+| Website design service | 85 → 98      | 4279 → 2332     | 99 → 99       | 965 → 896        | 100 → 100     |
+| Local SEO service      | 90 → 99      | 3452 → 2029     | 100 → 100     | 606 → 559        | 93 → 100      |
+
+What helped: the consent banner is in the server HTML (it was the slowest element on phones), hero text no longer fades in, the unused 300 font weight is not preloaded, smaller hero captures. Best Practices stays at 93 because Vercel's analytics scripts exist only on Vercel.
+
 ## Run of 2026-12-18 (Phase 2)
 
 ### Repository state

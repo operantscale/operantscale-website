@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Plus } from "lucide-react";
+import { Check, Minus, Plus } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import { FaqList } from "@/components/site/faq-list";
 import {
@@ -15,31 +15,51 @@ import {
   cardClass,
   controlClass,
 } from "@/components/site/form";
-import { Breadcrumbs, ButtonLink } from "@/components/site/primitives";
+import {
+  Breadcrumbs,
+  ButtonLink,
+  InlineLink,
+  SectionHeading,
+  TextLink,
+} from "@/components/site/primitives";
 import { serviceSchemas } from "@/components/site/service-page";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { TrialSteps } from "@/components/site/trial";
 import { TrialPreview } from "@/components/site/trial-visuals";
-import { TRIAL_CTA, TRIAL_FAQS, TRIAL_SERVICES } from "@/lib/free-trial";
+import {
+  TRIAL_CTA,
+  TRIAL_DELIVERABLES,
+  TRIAL_EXCLUDED,
+  TRIAL_FAQS,
+  TRIAL_SERVICES,
+} from "@/lib/free-trial";
 import { pageHead } from "@/lib/seo";
+import { BOOKING_METHODS, INTERESTS, isInterest, type InterestId } from "@/lib/site";
 import { TRIAL_LIMITS, submitTrialApplication, trialSchema } from "@/lib/trial.functions";
 import { useRevealState } from "@/lib/use-reveal-state";
 import { useSiteForm } from "@/lib/use-site-form";
 import { cn } from "@/lib/utils";
 
 /*
- * The 7-day free trial and its application form: the offer with one product
- * preview, what's included, the steps, the application and questions. The offer is exactly three deliverables; see lib/free-trial.ts.
+ * The 7-day free trial and the site's only application form. Order: the offer with one product
+ * preview, what is and isn't included, the steps, the demo, questions, the form. The offer is
+ * exactly three deliverables; see lib/free-trial.ts. Links may name a service to preselect in the
+ * form: /free-trial?interest=local-seo#apply.
  */
 
 const PATH = "/free-trial";
 const DESCRIPTION =
-  "Get a professional detailing business landing page, online booking system and basic CRM. Apply for the OperantScale 7-day free trial.";
+  "Try a professional landing page, online booking and a basic CRM, set up for your detailing business. Free for 7 days, no payment details needed.";
 
 export const Route = createFileRoute("/free-trial")({
+  // An unknown value is set to undefined, not left out: the router would keep the raw one.
+  validateSearch: (search: Record<string, unknown>): { interest?: InterestId | undefined } => ({
+    interest: isInterest(search["interest"]) ? search["interest"] : undefined,
+  }),
   head: () => ({
     ...pageHead({
-      title: "7-Day Free Trial for Detailers | OperantScale",
+      title: "Free Website, Booking & CRM Trial for Detailers | OperantScale",
       description: DESCRIPTION,
       path: PATH,
     }),
@@ -59,44 +79,30 @@ const rise = (ms: number) => ({ animationDelay: `${ms}ms` }) as CSSProperties;
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 const band = "page-container py-[calc(var(--section-space)*0.8)]";
 
-const DELIVERABLES = [
-  {
-    name: "Your Business Website",
-    body: "A professional multi-section landing page with your services, business information, work and contact details.",
-    points: ["Your branding throughout", "Service information", "Booking and contact buttons"],
-  },
-  {
-    name: "Online Booking",
-    body: "A straightforward way for customers to explore your services and ask for an appointment.",
-    points: ["Service selection", "Customer and vehicle details", "Preferred date and time"],
-  },
-  {
-    name: "Basic CRM",
-    body: "One simple dashboard for your customers, their appointment requests and booking statuses.",
-    points: ["Customer records", "Appointment information", "Booking management"],
-  },
-] as const;
-
 function FreeTrialPage() {
   return (
     <>
       <SiteHeader />
-      {/* This page sets its text and buttons in the deepest brand navy. */}
-      <main id="main" className="pt-[4.5rem] text-foreground [--foreground:var(--frame)]">
+      <main id="main" className="pt-[4.5rem]">
         <Hero />
         <Included />
-        <Steps />
-        <Apply />
-        <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20">
+        <TrialSteps />
+        <DemoInvitation />
+        <section
+          id="faq"
+          aria-labelledby="faq-title"
+          className="scroll-mt-20 border-t border-border"
+        >
           <div className={cn(band, "grid gap-7 lg:grid-cols-12 lg:gap-12")}>
             <h2 id="faq-title" className="max-w-[16ch] type-section lg:col-span-4">
-              Questions About the Free Trial?
+              Before you apply
             </h2>
             <div className="lg:col-span-8">
               <FaqList faqs={TRIAL_FAQS} numbered={false} />
             </div>
           </div>
         </section>
+        <Apply />
       </main>
       <SiteFooter />
     </>
@@ -116,12 +122,11 @@ function Hero() {
           id="page-title"
           className="hero-rise text-[clamp(2.125rem,5vw,3.75rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-balance"
         >
-          A Better Online Setup for Your Detailing Business.
+          Try your landing page, booking and CRM free for seven days.
         </h1>
         <p className="hero-rise lede mt-5 max-w-[36rem] text-pretty" style={rise(80)}>
-          Get a professional landing page, online booking system, and basic CRM, built around your
-          detailing business.{" "}
-          <span className="font-medium text-foreground">Free for seven days.</span>
+          We set up a landing page, online booking and a basic CRM around your detailing business.
+          You use them for a week, then decide.
         </p>
         <div
           className="hero-rise mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
@@ -141,21 +146,20 @@ function Hero() {
             variant="secondary"
             track={{ name: "start_demo", location: "trial_hero" }}
           >
-            Explore the Demo
+            Explore the interactive demo
           </ButtonLink>
         </div>
         <p
           className="hero-rise mt-5 text-[0.9375rem] text-balance text-muted-foreground"
           style={rise(210)}
         >
-          No payment or credit card. Your seven days begin once your setup is ready.
+          No payment details needed. Your seven days begin when your setup is ready.
         </p>
       </div>
       <figure className="hero-rise mx-auto mt-10 max-w-[68rem] sm:mt-14" style={rise(260)}>
         <TrialPreview />
         <figcaption className="mx-auto mt-4 max-w-[40rem] text-center text-[0.875rem] text-balance text-muted-foreground">
-          Example screens with demo data. The interactive demo is a broader build than the three
-          parts included in your trial.
+          Example screens with demo data. Your trial uses your own services, details and branding.
         </figcaption>
       </figure>
     </section>
@@ -172,22 +176,16 @@ function Included() {
       className="scroll-mt-16 border-t border-border bg-card"
     >
       <div ref={reveal.ref} data-reveal={reveal.state} className={band}>
-        <h2 id="included-title" className="fade-item type-section" style={d(0)}>
-          {/* Breaks between the two sentences when it needs two lines. */}
-          <span className="inline-block">Three Things.</span>{" "}
-          <span className="inline-block">One Complete Setup.</span>
-        </h2>
+        <SectionHeading id="included-title" title="What's included in the free trial" />
         <ul className="mt-8 grid gap-y-9 md:grid-cols-3 md:gap-x-8 lg:mt-12 lg:gap-x-14">
-          {DELIVERABLES.map(({ name, body, points }, index) => (
+          {TRIAL_DELIVERABLES.map(({ name, summary, points }, index) => (
             <li
               key={name}
               className="fade-item border-t border-foreground pt-5"
               style={d(60 + index * 60)}
             >
-              <h3 className="text-[1.375rem] leading-tight font-medium tracking-[-0.018em] lg:text-[1.5rem]">
-                {name}
-              </h3>
-              <p className="mt-3 text-pretty text-muted-foreground">{body}</p>
+              <h3 className="type-title">{name}</h3>
+              <p className="mt-3 text-pretty text-muted-foreground">{summary}</p>
               <ul className="mt-5 space-y-2 text-[0.9375rem]">
                 {points.map((point) => (
                   <li key={point} className="flex gap-2.5">
@@ -203,55 +201,62 @@ function Included() {
             </li>
           ))}
         </ul>
+        <div className="mt-10 grid gap-x-12 gap-y-4 rounded-2xl border border-border bg-background p-5 sm:p-7 lg:mt-14 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h3 className="text-[1.1875rem] font-medium tracking-[-0.012em]">
+              Not included in the trial
+            </h3>
+            <p className="mt-2 text-[0.9375rem] text-pretty text-muted-foreground">
+              These are separate services with their own scope. Tell us in the application if you'd
+              like to discuss one, or see{" "}
+              <InlineLink to="/" hash="what-we-do">
+                our services
+              </InlineLink>
+              .
+            </p>
+          </div>
+          <ul className="grid gap-x-8 gap-y-2 text-[0.9375rem] sm:grid-cols-2 lg:col-span-7 lg:self-center">
+            {TRIAL_EXCLUDED.map((item) => (
+              <li key={item} className="flex gap-2.5">
+                <Minus
+                  aria-hidden="true"
+                  className="mt-[0.3em] size-4 shrink-0 text-muted-foreground"
+                />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
 }
 
-const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
-
-/** The track shows when the seven days start: after the setup is built, not on application. */
-function Steps() {
-  const reveal = useRevealState<HTMLDivElement>(0.2);
-  const title = "mt-5 type-title";
-  const text = "mt-2 max-w-[28rem] text-pretty text-ink-muted";
+function DemoInvitation() {
   return (
-    <section
-      id="how-it-works"
-      aria-labelledby="steps-title"
-      className="scroll-mt-16 bg-frame text-ink-foreground"
-    >
-      <div ref={reveal.ref} data-reveal={reveal.state} className={band}>
-        <h2 id="steps-title" className="fade-item type-section" style={d(0)}>
-          From Application to Your Own Setup.
-        </h2>
-        <ol className="mt-9 grid gap-x-1.5 gap-y-10 lg:mt-14 lg:grid-cols-[3fr_4fr_7fr]">
-          <li className="fade-item lg:pr-8" style={d(80)}>
-            <span aria-hidden="true" className="block h-2 rounded-full bg-ink-border" />
-            <h3 className={title}>Apply</h3>
-            <p className={text}>Share your name, business details and the best way to reach you.</p>
-          </li>
-          <li className="fade-item lg:pr-8" style={d(180)}>
-            <span aria-hidden="true" className="block h-2 rounded-full bg-ink-border" />
-            <h3 className={title}>We Build</h3>
-            <p className={text}>
-              We ask for your services, logo and photos, then prepare your setup. This time doesn't
-              count towards your seven days.
-            </p>
-          </li>
-          <li className="fade-item" style={d(280)}>
-            <span aria-hidden="true" className="grid grid-cols-7 gap-1.5">
-              {DAYS.map((day) => (
-                <span key={day} className="h-2 rounded-full bg-accent" />
-              ))}
-            </span>
-            <h3 className={title}>Try It Free for Seven Days</h3>
-            <p className={text}>
-              Your seven days begin when everything is ready. Explore and use your website, booking
-              system and CRM.
-            </p>
-          </li>
-        </ol>
+    <section aria-labelledby="demo-title">
+      <div
+        className={cn(
+          band,
+          "flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-12",
+        )}
+      >
+        <div>
+          <h2 id="demo-title" className="type-title">
+            Want to try something right now?
+          </h2>
+          <p className="mt-2 max-w-[42rem] text-pretty text-muted-foreground">
+            Send a booking in the interactive demo and watch it arrive in the CRM. No account
+            needed. The demo shows more than the basic CRM in the trial.
+          </p>
+        </div>
+        <TextLink
+          to="/demo"
+          className="min-h-11 shrink-0"
+          track={{ name: "start_demo", location: "trial_demo" }}
+        >
+          Open the booking and CRM demo
+        </TextLink>
       </div>
     </section>
   );
@@ -266,42 +271,64 @@ const FORM_NAME = "free_trial_application"; // Reported to GA4 with every form e
 const FIELD_LABELS = {
   fullName: "Full name",
   businessName: "Business name",
-  workEmail: "Best email address",
-  website: "Website or social profile",
+  workEmail: "Business email",
+  location: "Business location or service area",
+  interests: "Interested in anything beyond the trial?",
   phone: "Phone or WhatsApp",
-  services: "Services you offer",
-  message: "Anything else we should know?",
+  website: "Current website",
+  social: "Instagram or Facebook page",
+  services: "Your main detailing services",
+  bookingMethod: "How do customers contact or book you now?",
+  message: "Additional information",
 };
 
 type Service = (typeof TRIAL_SERVICES)[number];
-type Values = Record<Exclude<keyof typeof FIELD_LABELS, "services">, string> & {
+type Values = Record<Exclude<keyof typeof FIELD_LABELS, "services" | "interests">, string> & {
   services: Service[];
+  interests: InterestId[];
 };
 
 const EMPTY: Values = {
   fullName: "",
   businessName: "",
   workEmail: "",
-  website: "",
+  location: "",
+  interests: [],
   phone: "",
+  website: "",
+  social: "",
   services: [],
+  bookingMethod: "",
   message: "",
 };
 
-/** Behind "Add more details", so the form opens with three fields. */
-const EXTRA: readonly string[] = ["website", "phone", "services", "message"];
+const INTEREST_IDS = INTERESTS.map(({ id }) => id);
+const interestLabel = (id: InterestId) => INTERESTS.find((item) => item.id === id)?.label ?? id;
+
+/** Behind "Add more details", so the form opens with four fields and one choice. */
+const EXTRA: readonly string[] = [
+  "phone",
+  "website",
+  "social",
+  "services",
+  "bookingMethod",
+  "message",
+];
 
 function Apply() {
   return (
-    <section id="apply" aria-labelledby="apply-title" className="scroll-mt-16 bg-surface">
+    <section
+      id="apply"
+      aria-labelledby="apply-title"
+      className="scroll-mt-16 border-t border-border bg-surface"
+    >
       <div className={band}>
         <div className="mx-auto max-w-[44rem]">
           <h2 id="apply-title" className="type-section sm:text-center">
-            Let's Get Your Business Set Up.
+            Start your free trial
           </h2>
           <p className="lede mx-auto mt-4 max-w-[34rem] text-pretty sm:text-center">
-            Tell us a little about your detailing business. We'll review your application and
-            contact you about the next steps.
+            Tell us about your business. We'll review it and email you about the next step.
           </p>
           <div className="mt-8 lg:mt-10">
             <TrialForm />
@@ -314,9 +341,11 @@ function Apply() {
 
 function TrialForm() {
   const submit = useServerFn(submitTrialApplication);
+  const { interest } = Route.useSearch();
   const form = useSiteForm<Values>({
     formName: FORM_NAME,
-    initial: EMPTY,
+    service: interest,
+    initial: interest ? { ...EMPTY, interests: [interest] } : EMPTY,
     labels: FIELD_LABELS,
     schema: trialSchema,
     send: (values, spam) => submit({ data: { ...values, ...spam } }),
@@ -327,17 +356,23 @@ function TrialForm() {
 
   if (status === "sent") {
     return (
-      <SentCard title="Your Application Has Been Received.">
-        <p>Thanks for your interest in the OperantScale 7-day free trial.</p>
+      <SentCard title="Your application has been received.">
         <p>
-          We'll review your business details and contact you about the next steps.{" "}
+          Next, we review your details and contact you to agree what your setup needs.{" "}
           {form.confirmationSent ? "A short confirmation is on its way to " : "We'll write to "}
           <span className="font-medium break-words text-foreground">{values.workEmail.trim()}</span>
           .
         </p>
         <p className="border-l-2 border-accent pl-4 text-foreground">
-          Your seven-day trial hasn't started yet. It begins once your setup is ready.
+          Your seven days haven't started. They begin when your setup is ready to use.
         </p>
+        <TextLink
+          to="/demo"
+          className="min-h-11"
+          track={{ name: "start_demo", location: "trial_success" }}
+        >
+          Explore the interactive demo while you wait
+        </TextLink>
       </SentCard>
     );
   }
@@ -363,8 +398,7 @@ function TrialForm() {
           form={form}
           name="workEmail"
           required
-          hint="A personal address is fine."
-          className="sm:col-span-2"
+          hint="A personal address is fine if you use it for work."
         >
           {(props) => (
             <input
@@ -377,6 +411,30 @@ function TrialForm() {
             />
           )}
         </Field>
+        <Field
+          form={form}
+          name="location"
+          required
+          hint="Such as Leeds, UK, or the towns you cover."
+        >
+          {(props) => <input {...props} type="text" autoComplete="off" className={input} />}
+        </Field>
+      </div>
+
+      <div className="mt-7 border-t border-border pt-6">
+        <ChipGroup
+          name="interests"
+          label={FIELD_LABELS.interests}
+          options={INTEREST_IDS}
+          labelOf={interestLabel}
+          value={values.interests}
+          error={form.errors.interests}
+          onChange={(interests) => form.update("interests", interests)}
+        />
+        <p className="mt-3 text-[0.875rem] text-pretty text-muted-foreground">
+          These are separate from the free trial. Choosing one lets us discuss it with you; it
+          doesn't commit you to anything.
+        </p>
       </div>
 
       <details
@@ -404,7 +462,12 @@ function TrialForm() {
           />
         </summary>
         <div className="grid gap-x-4 gap-y-6 pt-3 sm:grid-cols-2">
-          <Field form={form} name="website" hint="Or your Instagram or Facebook page.">
+          <Field form={form} name="phone" hint="With your country code, such as +44.">
+            {(props) => (
+              <input {...props} type="tel" inputMode="tel" autoComplete="tel" className={input} />
+            )}
+          </Field>
+          <Field form={form} name="website" hint="Leave empty if you don't have one.">
             {(props) => (
               <input
                 {...props}
@@ -416,9 +479,21 @@ function TrialForm() {
               />
             )}
           </Field>
-          <Field form={form} name="phone" hint="With your country code, such as +44.">
+          <Field
+            form={form}
+            name="social"
+            hint="A link or a handle like @mydetailing."
+            className="sm:col-span-2"
+          >
             {(props) => (
-              <input {...props} type="tel" inputMode="tel" autoComplete="tel" className={input} />
+              <input
+                {...props}
+                {...address}
+                type="text"
+                inputMode="url"
+                autoComplete="off"
+                className={input}
+              />
             )}
           </Field>
           <div className="sm:col-span-2">
@@ -431,6 +506,16 @@ function TrialForm() {
               onChange={(services) => form.update("services", services)}
             />
           </div>
+          <Field form={form} name="bookingMethod" className="sm:col-span-2">
+            {(props) => (
+              <select {...props} className={input}>
+                <option value="">Choose one</option>
+                {BOOKING_METHODS.map((method) => (
+                  <option key={method}>{method}</option>
+                ))}
+              </select>
+            )}
+          </Field>
           <Field form={form} name="message" max={TRIAL_LIMITS.message} className="sm:col-span-2">
             {(props) => (
               <textarea
@@ -448,7 +533,7 @@ function TrialForm() {
       <SubmitRow
         status={status}
         label={TRIAL_CTA}
-        privacy="By applying, you agree that we may use these details to review your application, contact you about it and prepare your setup. Applying doesn't start your seven days."
+        privacy="By applying, you agree that we may use these details to review your application, contact you about it and prepare your setup."
       />
     </form>
   );
